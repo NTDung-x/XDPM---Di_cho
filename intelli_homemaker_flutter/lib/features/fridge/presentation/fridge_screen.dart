@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../app/app_theme.dart';
 import '../application/fridge_controller.dart';
 import '../domain/fridge_item.dart';
 import '../domain/fridge_view_mode.dart';
+import 'widgets/fridge_2_5d_view.dart';
 import 'widgets/fridge_item_card.dart';
 import 'widgets/fridge_mode_switcher.dart';
 import 'widgets/fridge_search_dropbar.dart';
@@ -25,10 +27,13 @@ class FridgeScreen extends StatefulWidget {
 
 class _FridgeScreenState extends State<FridgeScreen> {
   final ScrollController _scrollController = ScrollController();
+  String? _highlightedItemId;
+  Timer? _highlightTimer;
 
   @override
   void dispose() {
     _scrollController.dispose();
+    _highlightTimer?.cancel();
     super.dispose();
   }
 
@@ -38,7 +43,6 @@ class _FridgeScreenState extends State<FridgeScreen> {
 
     final sorted = List<FridgeItem>.from(items);
     sorted.sort((a, b) {
-      // 1. Status priority: Expired < 0, Today == 0, Soon 1..3, Later > 3, Null
       int getPriority(FridgeItem item) {
         if (item.expiryDate == null) return 4;
         final exp = DateTime(
@@ -57,13 +61,11 @@ class _FridgeScreenState extends State<FridgeScreen> {
       final pB = getPriority(b);
       if (pA != pB) return pA.compareTo(pB);
 
-      // If both have expiry date and same priority, sort by date ascending
       if (a.expiryDate != null && b.expiryDate != null) {
         final dateCmp = a.expiryDate!.compareTo(b.expiryDate!);
         if (dateCmp != 0) return dateCmp;
       }
 
-      // Finally sort by name
       return a.name.compareTo(b.name);
     });
 
@@ -71,7 +73,6 @@ class _FridgeScreenState extends State<FridgeScreen> {
   }
 
   void _scrollToItem(FridgeItem item) {
-    // In list mode, if item exists, scroll smoothly
     if (widget.controller.selectedMode == FridgeViewMode.list) {
       showFridgeItemDetailSheet(
         context: context,
@@ -80,6 +81,19 @@ class _FridgeScreenState extends State<FridgeScreen> {
           widget.onOpenEditSheet?.call(item);
         },
       );
+    } else {
+      // In 2.5D mode, highlight item briefly
+      setState(() {
+        _highlightedItemId = item.id;
+      });
+      _highlightTimer?.cancel();
+      _highlightTimer = Timer(const Duration(seconds: 3), () {
+        if (mounted) {
+          setState(() {
+            _highlightedItemId = null;
+          });
+        }
+      });
     }
   }
 
@@ -105,9 +119,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
                   child: const Icon(Icons.notifications_outlined),
                 ),
                 tooltip: 'Nhắc nhở',
-                onPressed: () {
-                  // Switch or scroll to reminder tab if shell allows
-                },
+                onPressed: () {},
               ),
               const SizedBox(width: 8),
               const CircleAvatar(
@@ -161,7 +173,13 @@ class _FridgeScreenState extends State<FridgeScreen> {
               Expanded(
                 child: widget.controller.selectedMode == FridgeViewMode.list
                     ? _buildListView(sortedItems)
-                    : _buildCabinetView(),
+                    : FridgeCabinetView(
+                        controller: widget.controller,
+                        highlightedItemId: _highlightedItemId,
+                        onOpenEditSheet: (item) {
+                          widget.onOpenEditSheet?.call(item);
+                        },
+                      ),
               ),
             ],
           ),
@@ -255,19 +273,6 @@ class _FridgeScreenState extends State<FridgeScreen> {
           },
         );
       },
-    );
-  }
-
-  Widget _buildCabinetView() {
-    return const Center(
-      child: Text(
-        'Chế độ tủ lạnh 2.5D',
-        style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textSecondary,
-        ),
-      ),
     );
   }
 }
