@@ -2,10 +2,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../app/app_theme.dart';
 import '../application/fridge_controller.dart';
+import '../domain/food_catalog_item.dart';
 import '../domain/fridge_item.dart';
 import '../domain/fridge_view_mode.dart';
+import 'widgets/catalog_food_picker_sheet.dart';
 import 'widgets/fridge_2_5d_view.dart';
 import 'widgets/fridge_item_card.dart';
+import 'widgets/fridge_item_editor_sheet.dart';
 import 'widgets/fridge_mode_switcher.dart';
 import 'widgets/fridge_search_dropbar.dart';
 
@@ -72,13 +75,66 @@ class _FridgeScreenState extends State<FridgeScreen> {
     return sorted;
   }
 
+  void _openAddFlow() {
+    if (widget.onOpenAddSheet != null) {
+      widget.onOpenAddSheet!();
+      return;
+    }
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return CatalogFoodPickerSheet(
+          controller: widget.controller,
+          onSelectFood: (FoodCatalogItem food) {
+            Navigator.pop(context);
+            _openEditorSheet(catalogItem: food);
+          },
+          onSelectExistingItemForEdit: (FridgeItem existing) {
+            Navigator.pop(context);
+            _openEditorSheet(itemToEdit: existing);
+          },
+        );
+      },
+    );
+  }
+
+  void _openEditorSheet({
+    FoodCatalogItem? catalogItem,
+    FridgeItem? itemToEdit,
+  }) {
+    if (widget.onOpenEditSheet != null && itemToEdit != null) {
+      widget.onOpenEditSheet!(itemToEdit);
+      return;
+    }
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return FridgeItemEditorSheet(
+          controller: widget.controller,
+          catalogItem: catalogItem,
+          itemToEdit: itemToEdit,
+        );
+      },
+    );
+  }
+
   void _scrollToItem(FridgeItem item) {
     if (widget.controller.selectedMode == FridgeViewMode.list) {
       showFridgeItemDetailSheet(
         context: context,
         item: item,
         onEdit: () {
-          widget.onOpenEditSheet?.call(item);
+          _openEditorSheet(itemToEdit: item);
         },
       );
     } else {
@@ -161,9 +217,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
                       onQueryChanged: widget.controller.setSearchQuery,
                       items: widget.controller.items,
                       onItemSelected: _scrollToItem,
-                      onAddFromCatalog: () {
-                        widget.onOpenAddSheet?.call();
-                      },
+                      onAddFromCatalog: _openAddFlow,
                     ),
                   ],
                 ),
@@ -177,7 +231,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
                         controller: widget.controller,
                         highlightedItemId: _highlightedItemId,
                         onOpenEditSheet: (item) {
-                          widget.onOpenEditSheet?.call(item);
+                          _openEditorSheet(itemToEdit: item);
                         },
                       ),
               ),
@@ -186,9 +240,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
           floatingActionButton:
               widget.controller.selectedMode == FridgeViewMode.list
               ? FloatingActionButton.extended(
-                  onPressed: () {
-                    widget.onOpenAddSheet?.call();
-                  },
+                  onPressed: _openAddFlow,
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
                   icon: const Icon(Icons.add_rounded),
@@ -240,7 +292,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
-                onPressed: () => widget.onOpenAddSheet?.call(),
+                onPressed: _openAddFlow,
                 icon: const Icon(Icons.add_rounded),
                 label: const Text('Thêm thực phẩm'),
                 style: ElevatedButton.styleFrom(
@@ -267,7 +319,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
               context: context,
               item: item,
               onEdit: () {
-                widget.onOpenEditSheet?.call(item);
+                _openEditorSheet(itemToEdit: item);
               },
             );
           },
