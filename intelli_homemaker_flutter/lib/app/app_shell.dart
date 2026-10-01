@@ -37,7 +37,14 @@ class _AppShellState extends State<AppShell> {
         index: _currentIndex,
         children: [
           FridgeScreen(controller: _controller),
-          RemindersScreen(controller: _controller),
+          RemindersScreen(
+            controller: _controller,
+            onNavigateToFridge: () {
+              setState(() {
+                _currentIndex = 0;
+              });
+            },
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
