@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'app/app_shell.dart';
+import 'app/app_theme.dart';
 import 'client.dart';
+import 'features/fridge/data/mock_fridge_repository.dart';
+import 'screens/sign_in_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,11 +17,12 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Serverpod App',
-      themeMode: ThemeMode.system,
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Home')),
-        body: const Center(child: Text('Clean Architecture')),
+      title: 'Intelli Homemaker',
+      theme: AppTheme.lightTheme,
+      home: SignInScreen(
+        child: AppShell(
+          repository: MockFridgeRepository(),
+        ),
       ),
     );
   }
