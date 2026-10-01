@@ -17,6 +17,12 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import 'category.dart' as _issw2w8j;
+import 'food_item.dart' as _iqti4kgg;
+import 'measuring_unit.dart' as _ildps4zx;
+export 'category.dart';
+export 'food_item.dart';
+export 'measuring_unit.dart';
 
 class Protocol extends _is.DatabaseSerializationManager {
   Protocol._();
@@ -26,6 +32,168 @@ class Protocol extends _is.DatabaseSerializationManager {
   static final Protocol _instance = Protocol._().._registerHostProtocols();
 
   static List<_isp.TableDefinition> get targetTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'category',
+      dartName: 'Category',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'description',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'food_item',
+      dartName: 'FoodItem',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'description',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'measuringunitId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'food_item_fk_0',
+          columns: ['measuringunitId'],
+          referenceTable: 'measuring_unit',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'measuring_unit',
+      dartName: 'MeasuringUnit',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'largerunitId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lowerunitId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'scalefactor',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: true,
+          dartType: 'double?',
+          columnDefault: '10',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'measuring_unit_fk_0',
+          columns: ['largerunitId'],
+          referenceTable: 'measuring_unit',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'measuring_unit_fk_1',
+          columns: ['lowerunitId'],
+          referenceTable: 'measuring_unit',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
     ..._iais.Protocol.targetTableDefinitions,
     ..._iacs.Protocol.targetTableDefinitions,
     ..._isp.Protocol.targetTableDefinitions,
@@ -58,6 +226,25 @@ class Protocol extends _is.DatabaseSerializationManager {
       }
     }
 
+    if (t == _issw2w8j.Category) {
+      return _issw2w8j.Category.fromJson(data) as T;
+    }
+    if (t == _iqti4kgg.FoodItem) {
+      return _iqti4kgg.FoodItem.fromJson(data) as T;
+    }
+    if (t == _ildps4zx.MeasuringUnit) {
+      return _ildps4zx.MeasuringUnit.fromJson(data) as T;
+    }
+    if (t == _is.getType<_issw2w8j.Category?>()) {
+      return (data != null ? _issw2w8j.Category.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iqti4kgg.FoodItem?>()) {
+      return (data != null ? _iqti4kgg.FoodItem.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ildps4zx.MeasuringUnit?>()) {
+      return (data != null ? _ildps4zx.MeasuringUnit.fromJson(data) : null)
+          as T;
+    }
     try {
       return _iais.Protocol().deserialize<T>(data, t);
     } on _is.DeserializationTypeNotFoundException catch (_) {}
@@ -72,6 +259,9 @@ class Protocol extends _is.DatabaseSerializationManager {
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _issw2w8j.Category => 'Category',
+      _iqti4kgg.FoodItem => 'FoodItem',
+      _ildps4zx.MeasuringUnit => 'MeasuringUnit',
       _ => null,
     };
   }
@@ -88,6 +278,14 @@ class Protocol extends _is.DatabaseSerializationManager {
       );
     }
 
+    switch (data) {
+      case _issw2w8j.Category():
+        return 'Category';
+      case _iqti4kgg.FoodItem():
+        return 'FoodItem';
+      case _ildps4zx.MeasuringUnit():
+        return 'MeasuringUnit';
+    }
     className = _iais.Protocol().getClassNameForObject(data);
     if (className != null) {
       return className.contains('.')
@@ -112,6 +310,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'Category') {
+      return deserialize<_issw2w8j.Category>(data['data']);
+    }
+    if (dataClassName == 'FoodItem') {
+      return deserialize<_iqti4kgg.FoodItem>(data['data']);
+    }
+    if (dataClassName == 'MeasuringUnit') {
+      return deserialize<_ildps4zx.MeasuringUnit>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       data['className'] = dataClassName.substring(19);
@@ -152,6 +359,14 @@ class Protocol extends _is.DatabaseSerializationManager {
       if (table != null) {
         return table;
       }
+    }
+    switch (t) {
+      case _issw2w8j.Category:
+        return _issw2w8j.Category.t;
+      case _iqti4kgg.FoodItem:
+        return _iqti4kgg.FoodItem.t;
+      case _ildps4zx.MeasuringUnit:
+        return _ildps4zx.MeasuringUnit.t;
     }
     return null;
   }
