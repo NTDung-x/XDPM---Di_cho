@@ -6,4 +6,6 @@ enum MealType {
   const MealType(this.label);
 
   final String label;
+
+  String get title => label;
 }

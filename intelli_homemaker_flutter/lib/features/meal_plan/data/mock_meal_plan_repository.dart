@@ -121,13 +121,11 @@ class MockMealPlanRepository implements MealPlanRepository {
 
   @override
   Future<List<MealDish>> getAvailableDishes() async {
-    await Future<void>.delayed(const Duration(milliseconds: 10));
     return List.unmodifiable(_dishes);
   }
 
   @override
   Future<List<PlannedMeal>> getPlanForDate(DateTime date) async {
-    await Future<void>.delayed(const Duration(milliseconds: 10));
     final target = _normalize(date);
     return List.unmodifiable(
       _plans.where((p) => _normalize(p.date) == target).toList(),
@@ -140,7 +138,6 @@ class MockMealPlanRepository implements MealPlanRepository {
     required MealType mealType,
     required String dishId,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 10));
     final target = _normalize(date);
     final exists = _plans.any(
       (p) =>
@@ -159,7 +156,6 @@ class MockMealPlanRepository implements MealPlanRepository {
     required MealType mealType,
     required String dishId,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 10));
     final target = _normalize(date);
     _plans.removeWhere(
       (p) =>
