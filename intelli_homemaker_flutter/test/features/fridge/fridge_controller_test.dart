@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intelli_homemaker_flutter/features/fridge/application/fridge_controller.dart';
 import 'package:intelli_homemaker_flutter/features/fridge/data/mock_fridge_repository.dart';
+import 'package:intelli_homemaker_flutter/features/fridge/domain/food_catalog_item.dart';
+import 'package:intelli_homemaker_flutter/features/fridge/domain/fridge_item.dart';
 import 'package:intelli_homemaker_flutter/features/fridge/domain/fridge_item_draft.dart';
 import 'package:intelli_homemaker_flutter/features/fridge/domain/reminder_preferences.dart';
 
@@ -103,5 +105,98 @@ void main() {
       expect(controller.preferences.enabled, isTrue);
       expect(controller.preferences.reminderHour, 9);
     });
+
+    test('category and query compose and clear independently', () async {
+      final customRepo = _CategoryTestFridgeRepository();
+      final customController = FridgeController(repository: customRepo);
+      await customController.load();
+
+      customController.setCategory('Rau củ');
+      customController.setSearchQuery('cà');
+      expect(customController.filteredItems.map((item) => item.id), [
+        'item_tomato',
+      ]);
+      customController.setSearchQuery('');
+      expect(
+        customController.filteredItems.every(
+          (item) => item.foodId != 'food_milk',
+        ),
+        isTrue,
+      );
+      customController.setCategory(null);
+      expect(
+        customController.filteredItems.length,
+        customController.items.length,
+      );
+    });
+
+    test(
+      'exposes distinct categories and unknown category returns empty',
+      () async {
+        await controller.load();
+        expect(controller.categories, contains('Rau củ'));
+        expect(controller.categories, contains('Sữa & Bơ sữa'));
+
+        controller.setCategory('Không tồn tại');
+        expect(controller.filteredItems, isEmpty);
+
+        controller.clearFilters();
+        expect(controller.selectedCategory, isNull);
+        expect(controller.searchQuery, isEmpty);
+        expect(controller.filteredItems.length, controller.items.length);
+      },
+    );
   });
+}
+
+class _CategoryTestFridgeRepository implements MockFridgeRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
+  @override
+  Future<List<FoodCatalogItem>> getCatalogFoods() async {
+    return [
+      const FoodCatalogItem(
+        id: 'food_tomato',
+        name: 'Cà chua',
+        categoryName: 'Rau củ',
+        tracksQuantity: true,
+        iconKey: 'tomato',
+      ),
+      const FoodCatalogItem(
+        id: 'food_milk',
+        name: 'Sữa tươi',
+        categoryName: 'Sữa & Bơ sữa',
+        tracksQuantity: true,
+        iconKey: 'milk',
+      ),
+    ];
+  }
+
+  @override
+  Future<List<FridgeItem>> getFridgeItems() async {
+    return [
+      FridgeItem(
+        id: 'item_tomato',
+        foodId: 'food_tomato',
+        name: 'Cà chua',
+        iconKey: 'tomato',
+        quantity: 3,
+        note: '',
+      ),
+      FridgeItem(
+        id: 'item_milk',
+        foodId: 'food_milk',
+        name: 'Sữa tươi',
+        iconKey: 'milk',
+        quantity: 1,
+        note: '',
+      ),
+    ];
+  }
+
+  @override
+  Future<ReminderPreferences> getReminderPreferences() async {
+    return const ReminderPreferences();
+  }
 }

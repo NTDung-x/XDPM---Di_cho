@@ -14,6 +14,7 @@ class FridgeController extends ChangeNotifier {
   List<FoodCatalogItem> _catalogFoods = const [];
   ReminderPreferences _preferences = const ReminderPreferences();
   String _searchQuery = '';
+  String? _selectedCategory;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -21,21 +22,52 @@ class FridgeController extends ChangeNotifier {
   List<FoodCatalogItem> get catalogFoods => List.unmodifiable(_catalogFoods);
   ReminderPreferences get preferences => _preferences;
   String get searchQuery => _searchQuery;
+  String? get selectedCategory => _selectedCategory;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
+  List<String> get categories {
+    final set = <String>{};
+    for (final c in _catalogFoods) {
+      if (c.categoryName.trim().isNotEmpty) {
+        set.add(c.categoryName.trim());
+      }
+    }
+    return List.unmodifiable(set.toList());
+  }
+
+  FoodCatalogItem? getCatalogItem(String foodId) {
+    try {
+      return _catalogFoods.firstWhere((c) => c.id == foodId);
+    } catch (_) {
+      return null;
+    }
+  }
+
   List<FridgeItem> get filteredItems {
     final query = _searchQuery.trim().toLowerCase();
-    if (query.isEmpty) {
-      return items;
-    }
-    return _items
-        .where(
-          (item) =>
-              item.name.toLowerCase().contains(query) ||
-              item.note.toLowerCase().contains(query),
-        )
-        .toList();
+    final category = _selectedCategory;
+
+    final catalogCategoryMap = {
+      for (final c in _catalogFoods) c.id: c.categoryName,
+    };
+
+    return _items.where((item) {
+      if (category != null) {
+        final itemCategory = catalogCategoryMap[item.foodId];
+        if (itemCategory != category) {
+          return false;
+        }
+      }
+      if (query.isNotEmpty) {
+        final matchesName = item.name.toLowerCase().contains(query);
+        final matchesNote = item.note.toLowerCase().contains(query);
+        if (!matchesName && !matchesNote) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
   }
 
   int get attentionCount {
@@ -78,6 +110,17 @@ class FridgeController extends ChangeNotifier {
 
   void setSearchQuery(String query) {
     _searchQuery = query;
+    notifyListeners();
+  }
+
+  void setCategory(String? category) {
+    _selectedCategory = category;
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    _searchQuery = '';
+    _selectedCategory = null;
     notifyListeners();
   }
 
