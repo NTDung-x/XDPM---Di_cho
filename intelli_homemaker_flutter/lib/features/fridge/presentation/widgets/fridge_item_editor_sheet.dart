@@ -4,7 +4,6 @@ import '../../application/fridge_controller.dart';
 import '../../domain/food_catalog_item.dart';
 import '../../domain/fridge_item.dart';
 import '../../domain/fridge_item_draft.dart';
-import '../../domain/fridge_zone.dart';
 import 'food_icon.dart';
 
 class FridgeItemEditorSheet extends StatefulWidget {
@@ -13,14 +12,12 @@ class FridgeItemEditorSheet extends StatefulWidget {
     required this.controller,
     this.catalogItem,
     this.itemToEdit,
-    this.initialZone,
     this.onSaved,
   });
 
   final FridgeController controller;
   final FoodCatalogItem? catalogItem;
   final FridgeItem? itemToEdit;
-  final FridgeZone? initialZone;
   final VoidCallback? onSaved;
 
   @override
@@ -33,7 +30,6 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
   double? _quantity;
   DateTime? _expiryDate;
   late final TextEditingController _noteController;
-  late FridgeZone _selectedZone;
   bool _isSaving = false;
   String? _errorMessage;
 
@@ -58,13 +54,11 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
       _quantity = item.quantity;
       _expiryDate = item.expiryDate;
       _noteController = TextEditingController(text: item.note);
-      _selectedZone = item.zone;
     } else {
       _catalogFood = widget.catalogItem!;
       _quantity = _catalogFood.tracksQuantity ? 1.0 : null;
       _expiryDate = DateTime.now().add(const Duration(days: 3));
       _noteController = TextEditingController();
-      _selectedZone = widget.initialZone ?? FridgeZone.fresh;
     }
   }
 
@@ -122,9 +116,6 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
           quantity: _quantity,
           expiryDate: _expiryDate,
           note: _noteController.text.trim(),
-          zone: _selectedZone,
-          x: 0.5,
-          y: 0.5,
         );
         final success = await widget.controller.addItem(draft);
         if (!success) {
@@ -382,49 +373,6 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                 ),
               ),
               const SizedBox(height: 18),
-
-              // Zone Selection (only for new item add)
-              if (!_isEditing) ...[
-                const Text(
-                  'Vị trí trong tủ lạnh',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: FridgeZone.values.map((zone) {
-                    final isSel = _selectedZone == zone;
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: ChoiceChip(
-                          label: Text(
-                            zone.label,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: isSel
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                            ),
-                          ),
-                          selected: isSel,
-                          onSelected: (selected) {
-                            if (selected) {
-                              setState(() {
-                                _selectedZone = zone;
-                              });
-                            }
-                          },
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 18),
-              ],
 
               // Note Field
               const Text(

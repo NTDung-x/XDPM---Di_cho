@@ -3,8 +3,6 @@ import '../data/fridge_repository.dart';
 import '../domain/food_catalog_item.dart';
 import '../domain/fridge_item.dart';
 import '../domain/fridge_item_draft.dart';
-import '../domain/fridge_view_mode.dart';
-import '../domain/fridge_zone.dart';
 import '../domain/reminder_preferences.dart';
 
 class FridgeController extends ChangeNotifier {
@@ -15,7 +13,6 @@ class FridgeController extends ChangeNotifier {
   List<FridgeItem> _items = const [];
   List<FoodCatalogItem> _catalogFoods = const [];
   ReminderPreferences _preferences = const ReminderPreferences();
-  FridgeViewMode _selectedMode = FridgeViewMode.list;
   String _searchQuery = '';
   bool _isLoading = false;
   String? _errorMessage;
@@ -23,7 +20,6 @@ class FridgeController extends ChangeNotifier {
   List<FridgeItem> get items => List.unmodifiable(_items);
   List<FoodCatalogItem> get catalogFoods => List.unmodifiable(_catalogFoods);
   ReminderPreferences get preferences => _preferences;
-  FridgeViewMode get selectedMode => _selectedMode;
   String get searchQuery => _searchQuery;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -80,13 +76,6 @@ class FridgeController extends ChangeNotifier {
     }
   }
 
-  void setMode(FridgeViewMode mode) {
-    if (_selectedMode != mode) {
-      _selectedMode = mode;
-      notifyListeners();
-    }
-  }
-
   void setSearchQuery(String query) {
     _searchQuery = query;
     notifyListeners();
@@ -105,31 +94,6 @@ class FridgeController extends ChangeNotifier {
     await repository.updateFridgeItem(item);
     _items = await repository.getFridgeItems();
     notifyListeners();
-  }
-
-  void moveItem({
-    required String itemId,
-    required FridgeZone zone,
-    required double x,
-    required double y,
-  }) {
-    final index = _items.indexWhere((i) => i.id == itemId);
-    if (index != -1) {
-      final maxZ = _items.fold<int>(
-        0,
-        (prev, i) => i.zIndex > prev ? i.zIndex : prev,
-      );
-      final current = _items[index];
-      final updated = current.copyWith(
-        zone: zone,
-        x: x.clamp(0.05, 0.95),
-        y: y.clamp(0.05, 0.95),
-        zIndex: maxZ + 1,
-      );
-      _items = List.of(_items)..[index] = updated;
-      repository.updateFridgeItem(updated);
-      notifyListeners();
-    }
   }
 
   Future<void> savePreferences(ReminderPreferences value) async {

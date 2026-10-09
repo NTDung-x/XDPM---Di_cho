@@ -29,8 +29,6 @@ void main() {
 
         expect(find.text('Tủ lạnh'), findsOneWidget);
         expect(find.textContaining('loại'), findsOneWidget);
-        expect(find.text('Danh sách'), findsOneWidget);
-        expect(find.text('Tủ 2.5D'), findsOneWidget);
 
         expect(find.text('Sữa tươi'), findsWidgets);
         expect(find.text('Trứng gà'), findsWidgets);

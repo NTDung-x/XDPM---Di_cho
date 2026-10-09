@@ -1,7 +1,6 @@
 import '../domain/food_catalog_item.dart';
 import '../domain/fridge_item.dart';
 import '../domain/fridge_item_draft.dart';
-import '../domain/fridge_zone.dart';
 import '../domain/reminder_preferences.dart';
 import 'fridge_repository.dart';
 
@@ -87,10 +86,6 @@ class MockFridgeRepository implements FridgeRepository {
         quantity: 1,
         expiryDate: today, // Today
         note: 'Dùng cho bữa sáng',
-        zone: FridgeZone.fresh,
-        x: 0.28,
-        y: 0.40,
-        zIndex: 1,
       ),
       FridgeItem(
         id: 'item_2',
@@ -101,10 +96,6 @@ class MockFridgeRepository implements FridgeRepository {
         quantity: 6,
         expiryDate: today.add(const Duration(days: 2)), // 2 days left
         note: 'Bảo quản ngăn mát',
-        zone: FridgeZone.fresh,
-        x: 0.70,
-        y: 0.40,
-        zIndex: 2,
       ),
       FridgeItem(
         id: 'item_3',
@@ -117,10 +108,6 @@ class MockFridgeRepository implements FridgeRepository {
           const Duration(days: 1),
         ), // Expired yesterday
         note: 'Mua từ đầu tuần',
-        zone: FridgeZone.produce,
-        x: 0.25,
-        y: 0.45,
-        zIndex: 1,
       ),
       FridgeItem(
         id: 'item_4',
@@ -131,10 +118,6 @@ class MockFridgeRepository implements FridgeRepository {
         quantity: 4,
         expiryDate: null, // No expiry date configured
         note: 'Dùng nấu súp',
-        zone: FridgeZone.produce,
-        x: 0.72,
-        y: 0.45,
-        zIndex: 2,
       ),
       FridgeItem(
         id: 'item_5',
@@ -145,10 +128,6 @@ class MockFridgeRepository implements FridgeRepository {
         quantity: null,
         expiryDate: null,
         note: 'Làm đá uống nước',
-        zone: FridgeZone.freezer,
-        x: 0.28,
-        y: 0.45,
-        zIndex: 1,
       ),
       FridgeItem(
         id: 'item_6',
@@ -159,10 +138,6 @@ class MockFridgeRepository implements FridgeRepository {
         quantity: 1,
         expiryDate: today.add(const Duration(days: 7)),
         note: 'Gà ta làm sạch',
-        zone: FridgeZone.freezer,
-        x: 0.70,
-        y: 0.45,
-        zIndex: 2,
       ),
     ];
   }
@@ -199,10 +174,6 @@ class MockFridgeRepository implements FridgeRepository {
       quantity: draft.quantity,
       expiryDate: draft.expiryDate,
       note: draft.note,
-      zone: draft.zone,
-      x: draft.x,
-      y: draft.y,
-      zIndex: draft.zIndex,
     );
 
     _items.add(newItem);

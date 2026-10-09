@@ -1,15 +1,11 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../app/app_theme.dart';
 import '../application/fridge_controller.dart';
 import '../domain/food_catalog_item.dart';
 import '../domain/fridge_item.dart';
-import '../domain/fridge_view_mode.dart';
 import 'widgets/catalog_food_picker_sheet.dart';
-import 'widgets/fridge_2_5d_view.dart';
 import 'widgets/fridge_item_card.dart';
 import 'widgets/fridge_item_editor_sheet.dart';
-import 'widgets/fridge_mode_switcher.dart';
 import 'widgets/fridge_search_dropbar.dart';
 
 class FridgeScreen extends StatefulWidget {
@@ -30,13 +26,9 @@ class FridgeScreen extends StatefulWidget {
 
 class _FridgeScreenState extends State<FridgeScreen> {
   final ScrollController _scrollController = ScrollController();
-  String? _highlightedItemId;
-  Timer? _highlightTimer;
-
   @override
   void dispose() {
     _scrollController.dispose();
-    _highlightTimer?.cancel();
     super.dispose();
   }
 
@@ -129,28 +121,13 @@ class _FridgeScreenState extends State<FridgeScreen> {
   }
 
   void _scrollToItem(FridgeItem item) {
-    if (widget.controller.selectedMode == FridgeViewMode.list) {
-      showFridgeItemDetailSheet(
-        context: context,
-        item: item,
-        onEdit: () {
-          _openEditorSheet(itemToEdit: item);
-        },
-      );
-    } else {
-      // In 2.5D mode, highlight item briefly
-      setState(() {
-        _highlightedItemId = item.id;
-      });
-      _highlightTimer?.cancel();
-      _highlightTimer = Timer(const Duration(seconds: 3), () {
-        if (mounted) {
-          setState(() {
-            _highlightedItemId = null;
-          });
-        }
-      });
-    }
+    showFridgeItemDetailSheet(
+      context: context,
+      item: item,
+      onEdit: () {
+        _openEditorSheet(itemToEdit: item);
+      },
+    );
   }
 
   @override
@@ -207,11 +184,6 @@ class _FridgeScreenState extends State<FridgeScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    FridgeModeSwitcher(
-                      selectedMode: widget.controller.selectedMode,
-                      onModeChanged: widget.controller.setMode,
-                    ),
-                    const SizedBox(height: 12),
                     FridgeSearchDropbar(
                       query: widget.controller.searchQuery,
                       onQueryChanged: widget.controller.setSearchQuery,
@@ -223,33 +195,21 @@ class _FridgeScreenState extends State<FridgeScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              // Body mode switcher view
               Expanded(
-                child: widget.controller.selectedMode == FridgeViewMode.list
-                    ? _buildListView(sortedItems)
-                    : FridgeCabinetView(
-                        controller: widget.controller,
-                        highlightedItemId: _highlightedItemId,
-                        onOpenEditSheet: (item) {
-                          _openEditorSheet(itemToEdit: item);
-                        },
-                      ),
+                child: _buildListView(sortedItems),
               ),
             ],
           ),
-          floatingActionButton:
-              widget.controller.selectedMode == FridgeViewMode.list
-              ? FloatingActionButton.extended(
-                  onPressed: _openAddFlow,
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.onPrimary,
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text(
-                    'Thêm thực phẩm',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                )
-              : null,
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: _openAddFlow,
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.onPrimary,
+            icon: const Icon(Icons.add_rounded),
+            label: const Text(
+              'Thêm thực phẩm',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
         );
       },
     );

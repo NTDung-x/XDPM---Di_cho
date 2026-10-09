@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'fridge_zone.dart';
 
 @immutable
 class FridgeItem {
@@ -12,10 +11,6 @@ class FridgeItem {
     this.quantity,
     this.expiryDate,
     required this.note,
-    required this.zone,
-    required this.x,
-    required this.y,
-    required this.zIndex,
   });
 
   final String id;
@@ -26,10 +21,6 @@ class FridgeItem {
   final double? quantity;
   final DateTime? expiryDate;
   final String note;
-  final FridgeZone zone;
-  final double x; // normalized 0..1 in zone
-  final double y; // normalized 0..1 in zone
-  final int zIndex;
 
   FridgeItem copyWith({
     String? id,
@@ -40,10 +31,6 @@ class FridgeItem {
     double? quantity,
     DateTime? expiryDate,
     String? note,
-    FridgeZone? zone,
-    double? x,
-    double? y,
-    int? zIndex,
   }) {
     return FridgeItem(
       id: id ?? this.id,
@@ -54,10 +41,6 @@ class FridgeItem {
       quantity: quantity ?? this.quantity,
       expiryDate: expiryDate ?? this.expiryDate,
       note: note ?? this.note,
-      zone: zone ?? this.zone,
-      x: x ?? this.x,
-      y: y ?? this.y,
-      zIndex: zIndex ?? this.zIndex,
     );
   }
 

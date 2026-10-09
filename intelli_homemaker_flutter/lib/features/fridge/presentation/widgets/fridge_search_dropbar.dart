@@ -281,7 +281,9 @@ class _FridgeSearchDropbarState extends State<FridgeSearchDropbar> {
                                   ),
                                 ),
                                 subtitle: Text(
-                                  '${item.zone.label}${item.quantity != null ? ' · ${item.quantity!.toStringAsFixed(item.quantity! % 1 == 0 ? 0 : 1)} ${item.unitName ?? ''}' : ''}',
+                                  item.quantity != null
+                                      ? '${item.quantity!.toStringAsFixed(item.quantity! % 1 == 0 ? 0 : 1)} ${item.unitName ?? ''}'
+                                      : (item.note.isNotEmpty ? item.note : 'Đang lưu trữ'),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: AppColors.textSecondary,
