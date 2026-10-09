@@ -3,6 +3,7 @@ import 'app/app_shell.dart';
 import 'app/app_theme.dart';
 import 'client.dart';
 import 'features/fridge/data/mock_fridge_repository.dart';
+import 'features/meal_plan/data/mock_meal_plan_repository.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +25,8 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       debugShowCheckedModeBanner: false,
       home: AppShell(
-        repository: MockFridgeRepository(),
+        fridgeRepository: MockFridgeRepository(),
+        mealPlanRepository: MockMealPlanRepository(),
       ),
     );
   }
