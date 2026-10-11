@@ -3,12 +3,14 @@ import '../../shared/theme/app_colors.dart';
 
 class DeleteConfirmDialog extends StatelessWidget {
   final String itemName;
+  final String message;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
 
   const DeleteConfirmDialog({
     super.key,
     required this.itemName,
+    required this.message,
     required this.onCancel,
     required this.onConfirm,
   });
@@ -32,7 +34,6 @@ class DeleteConfirmDialog extends StatelessWidget {
               child: const Icon(Icons.close, color: AppColors.danger, size: 28),
             ),
             const SizedBox(height: 16),
-            
             const Text(
               'Delete this item?',
               style: TextStyle(
@@ -42,9 +43,9 @@ class DeleteConfirmDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            
+
             Text(
-              '"$itemName" will be removed from your fridge. This can\'t be undone.',
+              message,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 14,
@@ -71,7 +72,7 @@ class DeleteConfirmDialog extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: onConfirm,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFEF4444), 
+                      backgroundColor: const Color(0xFFEF4444),
                       foregroundColor: Colors.white,
                     ),
                     child: const Text('Delete'),
