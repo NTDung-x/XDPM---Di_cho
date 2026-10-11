@@ -1,4 +1,3 @@
-// Tệp: dish_card.dart
 import 'package:flutter/material.dart';
 import '../../shared/theme/app_colors.dart';
 import '../mock/meal_plan_model.dart';
@@ -6,7 +5,7 @@ import '../mock/meal_plan_model.dart';
 class DishCard extends StatelessWidget {
   final Dish dish;
   final VoidCallback onRemove;
-  final VoidCallback onTap; // Dành cho Dialog Recipe sau này
+  final VoidCallback onTap;
 
   const DishCard({
     super.key,

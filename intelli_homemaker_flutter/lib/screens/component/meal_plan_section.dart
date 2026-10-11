@@ -1,16 +1,16 @@
-// Tệp: meal_area_section.dart
 import 'package:flutter/material.dart';
-import '../../shared/theme/app_colors.dart';
+import '../../shared/theme/app_colors.dart'; 
 import '../mock/meal_plan_model.dart';
 import 'meal_plan_dish_card.dart';
 import 'meal_plan_add_form.dart';
 
 class MealAreaSection extends StatelessWidget {
-  final String title; // "Breakfast", "Lunch", "Dinner"
-  final List<Dish> plannedDishes; // Các món đã lên plan
-  final List<Dish> allAvailableDishes; // Truyền từ FE để đổ vào bottom sheet
+  final String title; 
+  final List<Dish> plannedDishes; 
+  final List<Dish> allAvailableDishes; 
   final Function(Dish) onRemoveDish;
   final Function(Dish) onAddDish;
+  final Function(Dish) onDishTap;
 
   const MealAreaSection({
     super.key,
@@ -19,12 +19,13 @@ class MealAreaSection extends StatelessWidget {
     required this.allAvailableDishes,
     required this.onRemoveDish,
     required this.onAddDish,
+    required this.onDishTap,
   });
 
   void _openAddDishModal(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
+      isScrollControlled: true, 
       backgroundColor: Colors.transparent,
       builder: (ctx) => AddDishForm(
         mealType: title,
@@ -44,7 +45,6 @@ class MealAreaSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -59,7 +59,6 @@ class MealAreaSection extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         
-        // Card hoặc Empty State
         if (plannedDishes.isEmpty)
           _buildEmptyState(context)
         else
@@ -67,9 +66,7 @@ class MealAreaSection extends StatelessWidget {
             children: plannedDishes.map((dish) => DishCard(
               dish: dish,
               onRemove: () => onRemoveDish(dish),
-              onTap: () {
-                 // Logic gọi Recipe Dialog, chưa làm:DD 
-              },
+              onTap: () => onDishTap(dish),
             )).toList(),
           ),
         const SizedBox(height: 16),
@@ -77,7 +74,6 @@ class MealAreaSection extends StatelessWidget {
     );
   }
 
-  // Placeholder: Nothing planned yet
   Widget _buildEmptyState(BuildContext context) {
     return GestureDetector(
       onTap: () => _openAddDishModal(context),
