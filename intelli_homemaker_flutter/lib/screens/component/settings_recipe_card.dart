@@ -6,8 +6,15 @@ class RecipeData {
   final String name;
   final String imageUrl;
   final String lastUsed;
+  final String? mealType; // Bổ sung tham số tùy chọn cho màn hình Home
 
-  RecipeData({required this.id, required this.name, required this.imageUrl, required this.lastUsed});
+  RecipeData({
+    required this.id, 
+    required this.name, 
+    required this.imageUrl, 
+    required this.lastUsed,
+    this.mealType, // Không bắt buộc (màn Settings sẽ không truyền cái này)
+  });
 }
 
 class RecipeCard extends StatelessWidget {
@@ -36,7 +43,7 @@ class RecipeCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
               child: Image.network(
                 recipe.imageUrl,
                 height: 110,
@@ -53,10 +60,19 @@ class RecipeCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Nếu có truyền mealType (ở màn hình Home), hiển thị tag này
+                  if (recipe.mealType != null) ...[
+                    Text(
+                      recipe.mealType!.toUpperCase(),
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary, letterSpacing: 0.5),
+                    ),
+                    const SizedBox(height: 2),
+                  ],
                   Text(
                     recipe.name,
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                    maxLines: 2, overflow: TextOverflow.ellipsis,
+                    maxLines: recipe.mealType != null ? 1 : 2, // Ở Home thu dòng lại cho gọn
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
                   Text(
