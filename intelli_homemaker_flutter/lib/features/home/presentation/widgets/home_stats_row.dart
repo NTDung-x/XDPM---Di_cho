@@ -70,10 +70,12 @@ class HomeStatsRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.outline.withOpacity(0.5)),
+              border: Border.all(
+                color: AppColors.outline.withValues(alpha: 0.5),
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.textPrimary.withOpacity(0.04),
+                  color: AppColors.textPrimary.withValues(alpha: 0.04),
                   blurRadius: 4,
                   offset: const Offset(0, 2),
                 ),

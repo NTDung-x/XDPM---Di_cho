@@ -4,10 +4,9 @@ import '../domain/recipe.dart';
 import '../domain/recipe_draft.dart';
 
 class RecipesController extends ChangeNotifier {
-  RecipesController({required SettingsRepository repository})
-    : _repository = repository;
+  RecipesController({required this.repository});
 
-  final SettingsRepository _repository;
+  final SettingsRepository repository;
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -25,7 +24,7 @@ class RecipesController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _recipes = await _repository.getRecipes();
+      _recipes = await repository.getRecipes();
       _errorMessage = null;
     } catch (e) {
       _errorMessage = 'Không thể tải danh sách công thức: $e';
@@ -44,7 +43,7 @@ class RecipesController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _selectedRecipe = await _repository.getRecipe(recipeId);
+      _selectedRecipe = await repository.getRecipe(recipeId);
     } catch (e) {
       _errorMessage = 'Không thể tải chi tiết công thức: $e';
     } finally {
@@ -61,7 +60,7 @@ class RecipesController extends ChangeNotifier {
   Future<Recipe> addRecipe(RecipeDraft draft) async {
     draft.validate();
     try {
-      final created = await _repository.addRecipe(draft);
+      final created = await repository.addRecipe(draft);
       _recipes = [created, ..._recipes];
       notifyListeners();
       return created;
@@ -73,7 +72,7 @@ class RecipesController extends ChangeNotifier {
 
   Future<Recipe> updateRecipe(Recipe recipe) async {
     try {
-      final updated = await _repository.updateRecipe(recipe);
+      final updated = await repository.updateRecipe(recipe);
       final index = _recipes.indexWhere((r) => r.id == updated.id);
       if (index != -1) {
         final list = List<Recipe>.from(_recipes);
@@ -93,7 +92,7 @@ class RecipesController extends ChangeNotifier {
 
   Future<void> removeRecipe(String recipeId) async {
     try {
-      await _repository.removeRecipe(recipeId);
+      await repository.removeRecipe(recipeId);
       _recipes = _recipes.where((r) => r.id != recipeId).toList();
       if (_selectedRecipe?.id == recipeId) {
         _selectedRecipe = null;

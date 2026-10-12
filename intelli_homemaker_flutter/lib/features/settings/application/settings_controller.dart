@@ -5,10 +5,9 @@ import '../domain/family_member_draft.dart';
 import '../domain/profile.dart';
 
 class SettingsController extends ChangeNotifier {
-  SettingsController({required SettingsRepository repository})
-    : _repository = repository;
+  SettingsController({required this.repository});
 
-  final SettingsRepository _repository;
+  final SettingsRepository repository;
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -33,8 +32,8 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _profile = await _repository.getProfile();
-      _familyMembers = await _repository.getFamilyMembers();
+      _profile = await repository.getProfile();
+      _familyMembers = await repository.getFamilyMembers();
       _errorMessage = null;
     } catch (e) {
       _errorMessage = 'Không thể tải thông tin cài đặt: $e';
@@ -51,7 +50,7 @@ class SettingsController extends ChangeNotifier {
   Future<FamilyMember> addMember(FamilyMemberDraft draft) async {
     draft.validate();
     try {
-      final created = await _repository.addFamilyMember(draft);
+      final created = await repository.addFamilyMember(draft);
       _familyMembers = [..._familyMembers, created];
       notifyListeners();
       return created;
@@ -63,7 +62,7 @@ class SettingsController extends ChangeNotifier {
 
   Future<FamilyMember> updateMember(FamilyMember member) async {
     try {
-      final updated = await _repository.updateFamilyMember(member);
+      final updated = await repository.updateFamilyMember(member);
       final index = _familyMembers.indexWhere((m) => m.id == updated.id);
       if (index != -1) {
         final list = List<FamilyMember>.from(_familyMembers);
@@ -89,7 +88,7 @@ class SettingsController extends ChangeNotifier {
     }
 
     try {
-      await _repository.removeFamilyMember(memberId);
+      await repository.removeFamilyMember(memberId);
       _familyMembers = _familyMembers.where((m) => m.id != memberId).toList();
       notifyListeners();
     } catch (e) {

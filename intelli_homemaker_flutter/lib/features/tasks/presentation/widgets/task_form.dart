@@ -277,7 +277,7 @@ class _TaskFormState extends State<TaskForm> {
                         ),
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String>(
-                          value: _selectedUnit,
+                          initialValue: _selectedUnit,
                           items: _units
                               .map(
                                 (e) =>
@@ -285,8 +285,9 @@ class _TaskFormState extends State<TaskForm> {
                               )
                               .toList(),
                           onChanged: (val) {
-                            if (val != null)
+                            if (val != null) {
                               setState(() => _selectedUnit = val);
+                            }
                           },
                         ),
                       ],

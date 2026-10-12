@@ -7,7 +7,6 @@ import 'package:intelli_homemaker_flutter/features/home/data/mock_home_repositor
 import 'package:intelli_homemaker_flutter/features/meal_plan/data/mock_meal_plan_repository.dart';
 import 'package:intelli_homemaker_flutter/features/settings/data/mock_settings_repository.dart';
 import 'package:intelli_homemaker_flutter/features/tasks/data/mock_task_repository.dart';
-import 'package:intelli_homemaker_flutter/features/tasks/domain/task_item.dart';
 
 void main() {
   group('AppShell 5-tab navigation and state retention', () {

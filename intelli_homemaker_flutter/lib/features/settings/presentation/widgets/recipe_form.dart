@@ -224,7 +224,7 @@ class _RecipeFormState extends State<RecipeForm> {
                         ),
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String>(
-                          value: _mealType,
+                          initialValue: _mealType,
                           items: _mealTypes
                               .map(
                                 (e) =>
@@ -232,7 +232,9 @@ class _RecipeFormState extends State<RecipeForm> {
                               )
                               .toList(),
                           onChanged: (val) {
-                            if (val != null) setState(() => _mealType = val);
+                            if (val != null) {
+                              setState(() => _mealType = val);
+                            }
                           },
                         ),
                       ],

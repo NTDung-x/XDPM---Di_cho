@@ -5,10 +5,9 @@ import '../domain/task_draft.dart';
 import '../domain/task_item.dart';
 
 class TasksController extends ChangeNotifier {
-  TasksController({required TaskRepository repository})
-    : _repository = repository;
+  TasksController({required this.repository});
 
-  final TaskRepository _repository;
+  final TaskRepository repository;
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -31,8 +30,8 @@ class TasksController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _assignees = await _repository.getAssignees();
-      _tasks = await _repository.getTasks(_selectedScope);
+      _assignees = await repository.getAssignees();
+      _tasks = await repository.getTasks(_selectedScope);
       _errorMessage = null;
     } catch (e) {
       _errorMessage = 'Không thể tải danh sách công việc: $e';
@@ -53,7 +52,7 @@ class TasksController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _tasks = await _repository.getTasks(_selectedScope);
+      _tasks = await repository.getTasks(_selectedScope);
       _errorMessage = null;
     } catch (e) {
       _errorMessage = 'Không thể chuyển danh mục công việc: $e';
@@ -66,7 +65,7 @@ class TasksController extends ChangeNotifier {
   Future<TaskItem> addTask(TaskDraft draft) async {
     draft.validate();
     try {
-      final created = await _repository.addTask(draft);
+      final created = await repository.addTask(draft);
       if (created.scope == _selectedScope) {
         _tasks = [created, ..._tasks];
         notifyListeners();
@@ -80,7 +79,7 @@ class TasksController extends ChangeNotifier {
 
   Future<TaskItem> updateTask(TaskItem task) async {
     try {
-      final updated = await _repository.updateTask(task);
+      final updated = await repository.updateTask(task);
       final index = _tasks.indexWhere((t) => t.id == updated.id);
       if (index != -1) {
         final list = List<TaskItem>.from(_tasks);
@@ -102,7 +101,7 @@ class TasksController extends ChangeNotifier {
   Future<void> toggleTask(String taskId) async {
     final target = _tasks.firstWhere((t) => t.id == taskId);
     try {
-      final updated = await _repository.setTaskDone(taskId, !target.isDone);
+      final updated = await repository.setTaskDone(taskId, !target.isDone);
       final index = _tasks.indexWhere((t) => t.id == taskId);
       if (index != -1) {
         final list = List<TaskItem>.from(_tasks);
@@ -118,7 +117,7 @@ class TasksController extends ChangeNotifier {
 
   Future<void> deleteTask(String taskId) async {
     try {
-      await _repository.deleteTask(taskId);
+      await repository.deleteTask(taskId);
       _tasks = _tasks.where((t) => t.id != taskId).toList();
       notifyListeners();
     } catch (e) {

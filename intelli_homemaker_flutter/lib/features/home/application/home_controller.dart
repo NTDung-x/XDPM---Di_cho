@@ -3,10 +3,9 @@ import '../data/home_repository.dart';
 import '../domain/home_summary.dart';
 
 class HomeController extends ChangeNotifier {
-  HomeController({required HomeRepository repository})
-    : _repository = repository;
+  HomeController({required this.repository});
 
-  final HomeRepository _repository;
+  final HomeRepository repository;
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -27,7 +26,7 @@ class HomeController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _summary = await _repository.loadSummary(_selectedDate);
+      _summary = await repository.loadSummary(_selectedDate);
       _errorMessage = null;
     } catch (e) {
       _errorMessage = 'Không thể tải tổng quan trang chủ: $e';

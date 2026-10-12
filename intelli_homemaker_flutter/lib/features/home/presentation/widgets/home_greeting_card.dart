@@ -27,7 +27,7 @@ class HomeGreetingCard extends StatelessWidget {
                 width: 140,
                 height: 140,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
+                  color: Colors.white.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -58,7 +58,7 @@ class HomeGreetingCard extends StatelessWidget {
                     '$expiringItemsCount thực phẩm trong tủ lạnh cần dùng sớm.',
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                     ),
                   ),
                 ],

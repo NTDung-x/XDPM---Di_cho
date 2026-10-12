@@ -161,7 +161,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 color: AppColors.surface,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: AppColors.outline.withOpacity(0.5),
+                                  color: AppColors.outline.withValues(
+                                    alpha: 0.5,
+                                  ),
                                 ),
                               ),
                               child: const Text(
@@ -184,7 +186,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     color: AppColors.surface,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: AppColors.outline.withOpacity(0.5),
+                                      color: AppColors.outline.withValues(
+                                        alpha: 0.5,
+                                      ),
                                     ),
                                   ),
                                   child: Row(
@@ -253,7 +257,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 color: AppColors.surface,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: AppColors.outline.withOpacity(0.5),
+                                  color: AppColors.outline.withValues(
+                                    alpha: 0.5,
+                                  ),
                                 ),
                               ),
                               child: const Text(
@@ -276,7 +282,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     color: AppColors.surface,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: AppColors.outline.withOpacity(0.5),
+                                      color: AppColors.outline.withValues(
+                                        alpha: 0.5,
+                                      ),
                                     ),
                                   ),
                                   child: Row(

@@ -200,12 +200,14 @@ class _FamilyMemberFormState extends State<FamilyMemberForm> {
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: _familyRole,
+                initialValue: _familyRole,
                 items: _familyRoles
                     .map((e) => DropdownMenuItem(value: e, child: Text(e)))
                     .toList(),
                 onChanged: (val) {
-                  if (val != null) setState(() => _familyRole = val);
+                  if (val != null) {
+                    setState(() => _familyRole = val);
+                  }
                 },
               ),
               const SizedBox(height: 16),
@@ -237,7 +239,9 @@ class _FamilyMemberFormState extends State<FamilyMemberForm> {
                             boxShadow: isActive
                                 ? [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.05),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.05,
+                                      ),
                                       blurRadius: 2,
                                     ),
                                   ]
@@ -286,8 +290,8 @@ class _FamilyMemberFormState extends State<FamilyMemberForm> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.danger,
                       side: BorderSide.none,
-                      backgroundColor: AppColors.dangerContainer.withOpacity(
-                        0.5,
+                      backgroundColor: AppColors.dangerContainer.withValues(
+                        alpha: 0.5,
                       ),
                     ),
                     icon: const Icon(Icons.delete_outline, size: 18),

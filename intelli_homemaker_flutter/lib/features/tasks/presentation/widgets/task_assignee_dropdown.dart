@@ -17,7 +17,7 @@ class TaskAssigneeDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<TaskAssignee>(
-      value: selectedAssignee,
+      initialValue: selectedAssignee,
       icon: const Icon(
         Icons.keyboard_arrow_down,
         color: AppColors.textSecondary,
