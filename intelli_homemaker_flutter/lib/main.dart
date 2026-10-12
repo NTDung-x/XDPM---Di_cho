@@ -4,6 +4,8 @@ import 'app/app_theme.dart';
 import 'client.dart';
 import 'features/fridge/data/mock_fridge_repository.dart';
 import 'features/meal_plan/data/mock_meal_plan_repository.dart';
+import 'features/settings/data/mock_settings_repository.dart';
+import 'features/tasks/data/mock_task_repository.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +29,8 @@ class MyApp extends StatelessWidget {
       home: AppShell(
         fridgeRepository: MockFridgeRepository(),
         mealPlanRepository: MockMealPlanRepository(),
+        taskRepository: MockTaskRepository(),
+        settingsRepository: MockSettingsRepository(),
       ),
     );
   }

@@ -115,6 +115,7 @@ class TasksScreen extends StatelessWidget {
             ),
           ),
           floatingActionButton: FloatingActionButton(
+            heroTag: 'tasks_add_fab',
             onPressed: () => _openAddTask(context),
             backgroundColor: AppColors.primary,
             foregroundColor: AppColors.onPrimary,
