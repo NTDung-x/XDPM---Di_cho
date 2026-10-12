@@ -1,0 +1,55 @@
+class Recipe {
+  const Recipe({
+    required this.id,
+    required this.name,
+    this.imageAsset,
+    required this.mealType,
+    this.prepTimeMinutes,
+    this.servings,
+    this.lastUsed,
+    this.ingredients = const [],
+    this.instructions = const [],
+  });
+
+  final String id;
+  final String name;
+  final String? imageAsset;
+  final String mealType;
+  final int? prepTimeMinutes;
+  final int? servings;
+  final String? lastUsed;
+  final List<String> ingredients;
+  final List<String> instructions;
+
+  Recipe copyWith({
+    String? id,
+    String? name,
+    String? imageAsset,
+    String? mealType,
+    int? prepTimeMinutes,
+    int? servings,
+    String? lastUsed,
+    List<String>? ingredients,
+    List<String>? instructions,
+  }) {
+    return Recipe(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      imageAsset: imageAsset ?? this.imageAsset,
+      mealType: mealType ?? this.mealType,
+      prepTimeMinutes: prepTimeMinutes ?? this.prepTimeMinutes,
+      servings: servings ?? this.servings,
+      lastUsed: lastUsed ?? this.lastUsed,
+      ingredients: ingredients ?? this.ingredients,
+      instructions: instructions ?? this.instructions,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Recipe && runtimeType == other.runtimeType && id == other.id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
