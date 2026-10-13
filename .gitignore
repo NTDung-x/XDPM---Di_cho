@@ -21,3 +21,6 @@ pubspec_overrides.yaml
 # Build artifacts
 build/
 
+# Project documentation (kept local)
+docs/
+
