@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: intelli_homemaker
-      POSTGRES_PASSWORD: "dgeWUgKmRi_nJzovGGRl-s87oB3X1Ylu"
+      POSTGRES_PASSWORD: "Kk6c5cc4diLwo4M8"
     volumes:
       - intelli_homemaker_data:/var/lib/postgresql/data
 
