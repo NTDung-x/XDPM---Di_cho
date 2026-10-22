@@ -20,7 +20,7 @@ class FoodFilterBar extends StatelessWidget {
     final allCategories = ['Tất cả', ...categories];
 
     return SizedBox(
-      height: 44,
+      height: 52,
       child: Row(
         children: [
           Expanded(
@@ -37,36 +37,36 @@ class FoodFilterBar extends StatelessWidget {
 
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: GestureDetector(
-                      onTap: () {
-                        if (isAll) {
-                          onCategorySelected(null);
-                        } else {
-                          onCategorySelected(category);
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
+                    child: Semantics(
+                      selected: isActive,
+                      button: true,
+                      label: category,
+                      child: Material(
+                        color: isActive ? AppColors.primary : AppColors.surface,
+                        shape: StadiumBorder(
+                          side: isActive
+                              ? BorderSide.none
+                              : const BorderSide(color: AppColors.outline),
                         ),
-                        decoration: BoxDecoration(
-                          color: isActive
-                              ? AppColors.primary
-                              : AppColors.surface,
-                          borderRadius: BorderRadius.circular(20),
-                          border: isActive
-                              ? null
-                              : Border.all(color: AppColors.outline),
-                        ),
-                        child: Text(
-                          category,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: isActive
-                                ? AppColors.onPrimary
-                                : AppColors.textSecondary,
+                        child: InkWell(
+                          onTap: () => onCategorySelected(
+                            isAll ? null : category,
+                          ),
+                          customBorder: const StadiumBorder(),
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 44),
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            alignment: Alignment.center,
+                            child: Text(
+                              category,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: isActive
+                                    ? AppColors.onPrimary
+                                    : AppColors.textSecondary,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -81,7 +81,7 @@ class FoodFilterBar extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: onAddFoodPressed,
               style: ElevatedButton.styleFrom(
-                minimumSize: const Size(64, 36),
+                minimumSize: const Size(64, 44),
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.onPrimary,
                 elevation: 0,

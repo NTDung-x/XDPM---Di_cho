@@ -133,14 +133,7 @@ class SettingsScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text(
-              'Overview & Family',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
-              ),
-            ),
+            title: const Text('Overview & Family'),
           ),
           body: SafeArea(
             child: hasSettingsError
@@ -270,8 +263,8 @@ class SettingsScreen extends StatelessWidget {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
+                                const SliverGridDelegateWithMaxCrossAxisExtent(
+                                  maxCrossAxisExtent: 240,
                                   childAspectRatio: 0.82,
                                   crossAxisSpacing: 12,
                                   mainAxisSpacing: 12,

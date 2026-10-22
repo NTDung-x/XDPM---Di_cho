@@ -105,14 +105,7 @@ class TasksScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text(
-              'Tasks',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
-              ),
-            ),
+            title: const Text('Tasks'),
           ),
           floatingActionButton: FloatingActionButton(
             heroTag: 'tasks_add_fab',
@@ -158,13 +151,13 @@ class TasksScreen extends StatelessWidget {
                 : RefreshIndicator(
                     onRefresh: controller.retry,
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
                       children: [
                         TaskSwitch(
                           currentScope: controller.selectedScope,
                           onScopeChanged: controller.setScope,
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 20),
                         TaskSection(
                           sectionTitle: 'TO BUY',
                           tasks: controller.toBuyTasks,

@@ -145,14 +145,14 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       // Calendar strip
                       MealPlanCalendar(
                         selectedDate: date,
                         datesWithPlans: widget.controller.datesWithPlans,
                         onDateSelected: widget.controller.selectDate,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 20),
 
                       // Section list
                       Padding(

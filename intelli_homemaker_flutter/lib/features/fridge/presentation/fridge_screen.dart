@@ -176,7 +176,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
             children: [
               // Header section: Inventory count summary & Mode switcher
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -188,7 +188,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     FridgeSearchDropbar(
                       query: widget.controller.searchQuery,
                       onQueryChanged: widget.controller.setSearchQuery,
@@ -199,11 +199,14 @@ class _FridgeScreenState extends State<FridgeScreen> {
                   ],
                 ),
               ),
-              FoodFilterBar(
-                categories: widget.controller.categories,
-                selectedCategory: widget.controller.selectedCategory,
-                onCategorySelected: widget.controller.setCategory,
-                onAddFoodPressed: _openAddFlow,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: FoodFilterBar(
+                  categories: widget.controller.categories,
+                  selectedCategory: widget.controller.selectedCategory,
+                  onCategorySelected: widget.controller.setCategory,
+                  onAddFoodPressed: _openAddFlow,
+                ),
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 2),
@@ -339,11 +342,11 @@ class _FridgeScreenState extends State<FridgeScreen> {
     return GridView.builder(
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 260,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 0.74,
+        childAspectRatio: 0.78,
       ),
       itemCount: sortedItems.length,
       itemBuilder: (context, index) {

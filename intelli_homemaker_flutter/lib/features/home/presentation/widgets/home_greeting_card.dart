@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../shared/theme/app_colors.dart';
+import '../../../../shared/theme/app_theme.dart';
 
 class HomeGreetingCard extends StatelessWidget {
   const HomeGreetingCard({
@@ -14,7 +14,7 @@ class HomeGreetingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(AppRadii.sheet),
       child: Container(
         color: AppColors.primary,
         width: double.infinity,
@@ -33,7 +33,7 @@ class HomeGreetingCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -42,22 +42,20 @@ class HomeGreetingCard extends StatelessWidget {
                     color: Colors.white70,
                     size: 20,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Chào bạn, $userName.',
-                    style: const TextStyle(
-                      fontSize: 24,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: Colors.white,
                       height: 1.2,
                       letterSpacing: -0.5,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     '$expiringItemsCount thực phẩm trong tủ lạnh cần dùng sớm.',
-                    style: TextStyle(
-                      fontSize: 14,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.white.withValues(alpha: 0.9),
                     ),
                   ),
