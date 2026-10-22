@@ -16,6 +16,12 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'category.dart' as _issw2w8j;
+import 'food_item.dart' as _iqti4kgg;
+import 'measuring_unit.dart' as _ildps4zx;
+export 'category.dart';
+export 'food_item.dart';
+export 'measuring_unit.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager {
@@ -52,6 +58,25 @@ class Protocol extends _isc.SerializationManager {
       }
     }
 
+    if (t == _issw2w8j.Category) {
+      return _issw2w8j.Category.fromJson(data) as T;
+    }
+    if (t == _iqti4kgg.FoodItem) {
+      return _iqti4kgg.FoodItem.fromJson(data) as T;
+    }
+    if (t == _ildps4zx.MeasuringUnit) {
+      return _ildps4zx.MeasuringUnit.fromJson(data) as T;
+    }
+    if (t == _isc.getType<_issw2w8j.Category?>()) {
+      return (data != null ? _issw2w8j.Category.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iqti4kgg.FoodItem?>()) {
+      return (data != null ? _iqti4kgg.FoodItem.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ildps4zx.MeasuringUnit?>()) {
+      return (data != null ? _ildps4zx.MeasuringUnit.fromJson(data) : null)
+          as T;
+    }
     try {
       return _iaic.Protocol().deserialize<T>(data, t);
     } on _isc.DeserializationTypeNotFoundException catch (_) {}
@@ -63,6 +88,9 @@ class Protocol extends _isc.SerializationManager {
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _issw2w8j.Category => 'Category',
+      _iqti4kgg.FoodItem => 'FoodItem',
+      _ildps4zx.MeasuringUnit => 'MeasuringUnit',
       _ => null,
     };
   }
@@ -79,6 +107,14 @@ class Protocol extends _isc.SerializationManager {
       );
     }
 
+    switch (data) {
+      case _issw2w8j.Category():
+        return 'Category';
+      case _iqti4kgg.FoodItem():
+        return 'FoodItem';
+      case _ildps4zx.MeasuringUnit():
+        return 'MeasuringUnit';
+    }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
       return className.contains('.')
@@ -99,6 +135,15 @@ class Protocol extends _isc.SerializationManager {
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'Category') {
+      return deserialize<_issw2w8j.Category>(data['data']);
+    }
+    if (dataClassName == 'FoodItem') {
+      return deserialize<_iqti4kgg.FoodItem>(data['data']);
+    }
+    if (dataClassName == 'MeasuringUnit') {
+      return deserialize<_ildps4zx.MeasuringUnit>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       data['className'] = dataClassName.substring(19);

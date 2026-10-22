@@ -33,9 +33,12 @@ database:
   port: 8090
   name: intelli_homemaker
   user: postgres
+  # host: aws-0-ap-south-1.pooler.supabase.com
+  # port: 5432
+  # name: postgres
+  # user: postgres.pjajlmrjgqtcyeozootl
   #requireSsl: true # defaults to false
   #isUnixSocket: true # defaults to false
-  dataPath: .serverpod/development/pgdata
   #maxConnectionCount: 10 # Defaults to 10, a negative or null value removes the limit
 
 
