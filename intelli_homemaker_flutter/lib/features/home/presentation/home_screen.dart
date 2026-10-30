@@ -13,12 +13,14 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenTasks,
     required this.onOpenFridge,
     required this.onOpenPlan,
+    this.topContent,
   });
 
   final HomeController controller;
   final VoidCallback onOpenTasks;
   final VoidCallback onOpenFridge;
   final VoidCallback onOpenPlan;
+  final Widget? topContent;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -89,6 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
         }
 
         return Scaffold(
+          appBar: AppBar(title: const Text('Cá nhân')),
           body: SafeArea(
             child: RefreshIndicator(
               onRefresh: () => controller.load(),
@@ -106,6 +109,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          if (widget.topContent != null) ...[
+                            widget.topContent!,
+                          ],
                           if (controller.errorMessage != null)
                             Container(
                               margin: const EdgeInsets.only(bottom: 12),

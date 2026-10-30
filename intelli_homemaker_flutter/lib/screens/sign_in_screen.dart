@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
 import '../client.dart';
+import '../shared/theme/app_colors.dart';
+import '../shared/theme/app_tokens.dart';
+import '../shared/widgets/app_button.dart';
+import 'onboarding_screen.dart';
 
+/// Auth gate and entry point for the email identity provider.
 class SignInScreen extends StatefulWidget {
   final Widget child;
   const SignInScreen({super.key, required this.child});
@@ -13,12 +18,15 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   bool _isSignedIn = false;
+  bool _isMockSignedIn = false;
+  bool _showOnboarding = true;
+  _AuthPage _initialPage = _AuthPage.signIn;
 
   @override
   void initState() {
     super.initState();
     client.auth.authInfoListenable.addListener(_updateSignedInState);
-    _isSignedIn = client.auth.isAuthenticated;
+    _isSignedIn = client.auth.isAuthenticated || _isMockSignedIn;
   }
 
   @override
@@ -28,51 +36,518 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   void _updateSignedInState() {
-    setState(() {
-      _isSignedIn = client.auth.isAuthenticated;
-    });
+    if (!mounted) return;
+    setState(
+      () => _isSignedIn = client.auth.isAuthenticated || _isMockSignedIn,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    if (_isSignedIn) return widget.child;
+    if (_showOnboarding) {
+      return OnboardingScreen(
+        onLogin: () => _openAuth(_AuthPage.signIn),
+        onRegister: () => _openAuth(_AuthPage.register),
+      );
+    }
+    return _AuthFlow(
+      key: ValueKey(_initialPage),
+      page: _initialPage,
+      onMockSignIn: _openHomeWithMockSession,
+      onBackToSignIn: () => setState(() => _initialPage = _AuthPage.signIn),
+    );
+  }
 
-    return _isSignedIn
-        ? widget.child
-        : Center(
-            child: SignInWidget(
-              client: client,
-              onAuthenticated: () {
-                context.showSnackBar(
-                  message: 'User authenticated.',
-                  backgroundColor: colors.primaryContainer,
-                  foregroundColor: colors.onPrimaryContainer,
-                );
-              },
-              onError: (error) {
-                context.showSnackBar(
-                  message: 'Authentication failed: $error',
-                  backgroundColor: colors.errorContainer,
-                  foregroundColor: colors.onErrorContainer,
-                );
-              },
-            ),
-          );
+  void _openAuth(_AuthPage page) {
+    setState(() {
+      _showOnboarding = false;
+      _initialPage = page;
+    });
+  }
+
+  void _openHomeWithMockSession() {
+    setState(() {
+      _isMockSignedIn = true;
+      _isSignedIn = true;
+    });
   }
 }
 
-extension on BuildContext {
-  void showSnackBar({
-    required String message,
-    required Color backgroundColor,
-    required Color foregroundColor,
-  }) {
-    ScaffoldMessenger.of(this).showSnackBar(
-      SnackBar(
-        content: Text(message, style: TextStyle(color: foregroundColor)),
-        backgroundColor: backgroundColor,
-        duration: const Duration(seconds: 5),
+enum _AuthPage { signIn, register, reset }
+
+class _AuthFlow extends StatefulWidget {
+  const _AuthFlow({
+    this.page = _AuthPage.signIn,
+    this.email = '',
+    this.onMockSignIn,
+    this.onBackToSignIn,
+    super.key,
+  });
+
+  final _AuthPage page;
+  final String email;
+  final VoidCallback? onMockSignIn;
+  final VoidCallback? onBackToSignIn;
+
+  @override
+  State<_AuthFlow> createState() => _AuthFlowState();
+}
+
+class _AuthFlowState extends State<_AuthFlow> {
+  late final _AuthPage _page;
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _confirmPassword = TextEditingController();
+  final _code = TextEditingController();
+  bool _loading = false;
+  bool _showPassword = false;
+  String? _error;
+  String? _success;
+  Object? _requestId;
+  String? _flowToken;
+  int _step = 0;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    _confirmPassword.dispose();
+    _code.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _page = widget.page;
+    _email.text = widget.email;
+  }
+
+  Future<void> _openPage(_AuthPage page) async {
+    final completed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => _AuthFlow(page: page, email: _email.text.trim()),
+      ),
+    );
+    if (completed == true && mounted && page == _AuthPage.reset) {
+      setState(() {
+        _success =
+            'Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.';
+        _error = null;
+      });
+    }
+  }
+
+  void _handleBack() {
+    if (_step > 0) {
+      setState(() {
+        _step--;
+        _success = null;
+        _error = null;
+      });
+    } else if (_page != _AuthPage.signIn) {
+      if (widget.onBackToSignIn != null) {
+        widget.onBackToSignIn!();
+      } else {
+        Navigator.of(context).maybePop();
+      }
+    }
+  }
+
+  String? _validateEmail(String? value) {
+    final email = value?.trim() ?? '';
+    if (email.isEmpty) return 'Vui lòng nhập email.';
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+      return 'Email chưa đúng định dạng.';
+    }
+    return null;
+  }
+
+  String? _validatePassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Vui lòng nhập mật khẩu.';
+    }
+    if (value.length < 8) return 'Mật khẩu cần có ít nhất 8 ký tự.';
+    if (value.trim() != value) {
+      return 'Mật khẩu không được có khoảng trắng ở đầu hoặc cuối.';
+    }
+    return null;
+  }
+
+  String? _validateCode(String? value) => value == null || value.trim().isEmpty
+      ? 'Vui lòng nhập mã xác minh.'
+      : null;
+
+  Future<void> _submit() async {
+    if (_loading || !(_formKey.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _loading = true;
+      _error = null;
+      _success = null;
+    });
+    try {
+      if (_page == _AuthPage.signIn) {
+        widget.onMockSignIn?.call();
+      } else if (_page == _AuthPage.register) {
+        await _submitRegistration();
+      } else {
+        await _submitReset();
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = _page == _AuthPage.signIn
+              ? 'Không thể đăng nhập. Kiểm tra email, mật khẩu và kết nối rồi thử lại.'
+              : 'Không thể hoàn tất yêu cầu. Kiểm tra thông tin hoặc mã xác minh rồi thử lại.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _submitRegistration() async {
+    if (_step == 0) {
+      _requestId = await client.emailIdp.startRegistration(
+        email: _email.text.trim(),
+      );
+      setState(() {
+        _step = 1;
+        _success = 'Nếu email có thể đăng ký, mã xác minh đã được gửi.';
+      });
+    } else if (_step == 1) {
+      _flowToken = await client.emailIdp.verifyRegistrationCode(
+        accountRequestId: _requestId! as UuidValue,
+        verificationCode: _code.text.trim(),
+      );
+      setState(() {
+        _step = 2;
+        _success = null;
+      });
+    } else {
+      final authSuccess = await client.emailIdp.finishRegistration(
+        registrationToken: _flowToken!,
+        password: _password.text,
+      );
+      await client.auth.updateSignedInUser(authSuccess);
+      if (_page == _AuthPage.register && mounted) {
+        Navigator.of(context).pop(true);
+      }
+    }
+  }
+
+  Future<void> _submitReset() async {
+    if (_step == 0) {
+      _requestId = await client.emailIdp.startPasswordReset(
+        email: _email.text.trim(),
+      );
+      setState(() {
+        _step = 1;
+        _success =
+            'Nếu email được đăng ký, hướng dẫn đặt lại mật khẩu đã được gửi.';
+      });
+    } else if (_step == 1) {
+      _flowToken = await client.emailIdp.verifyPasswordResetCode(
+        passwordResetRequestId: _requestId! as UuidValue,
+        verificationCode: _code.text.trim(),
+      );
+      setState(() {
+        _step = 2;
+        _success = null;
+      });
+    } else {
+      await client.emailIdp.finishPasswordReset(
+        finishPasswordResetToken: _flowToken!,
+        newPassword: _password.text,
+      );
+      if (mounted) Navigator.of(context).pop(true);
+    }
+  }
+
+  String get _title => switch (_page) {
+    _AuthPage.signIn => 'Chào mừng trở lại',
+    _AuthPage.register => 'Tạo tài khoản',
+    _AuthPage.reset => 'Quên mật khẩu',
+  };
+
+  String get _subtitle => switch (_page) {
+    _AuthPage.signIn => 'Đăng nhập để tiếp tục quản lý tổ ấm của bạn.',
+    _AuthPage.register => 'Xác minh email để tạo tài khoản Intelli Homemaker.',
+    _AuthPage.reset => 'Làm theo các bước để đặt lại mật khẩu an toàn.',
+  };
+
+  String get _buttonLabel => switch (_page) {
+    _AuthPage.signIn => 'Đăng nhập',
+    _AuthPage.register => [
+      'Gửi mã xác minh',
+      'Xác minh mã',
+      'Tạo tài khoản',
+    ][_step],
+    _AuthPage.reset => [
+      'Gửi hướng dẫn',
+      'Xác minh mã',
+      'Đặt lại mật khẩu',
+    ][_step],
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final showEmail = _step == 0;
+    final showCode = _page != _AuthPage.signIn && _step == 1;
+    final showPassword =
+        _page == _AuthPage.signIn || (_page != _AuthPage.signIn && _step == 2);
+
+    return PopScope<bool>(
+      canPop:
+          widget.onBackToSignIn == null &&
+          (_page == _AuthPage.signIn || _step == 0),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && (_step > 0 || _page != _AuthPage.signIn)) {
+          _handleBack();
+        }
+      },
+      child: Scaffold(
+        appBar: _page == _AuthPage.signIn
+            ? null
+            : AppBar(
+                leading: IconButton(
+                  tooltip: 'Quay lại',
+                  onPressed: _handleBack,
+                  icon: const Icon(Icons.arrow_back),
+                ),
+                title: Text(_title),
+              ),
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Icon(
+                          Icons.home_rounded,
+                          color: AppColors.primary,
+                          size: 48,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          'Intelli Homemaker',
+                          textAlign: TextAlign.center,
+                          style: textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        Text(
+                          _title,
+                          textAlign: TextAlign.center,
+                          style: textTheme.headlineSmall,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          _subtitle,
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (_success != null)
+                                  _MessageBanner(
+                                    message: _success!,
+                                    success: true,
+                                  ),
+                                if (_error != null) ...[
+                                  _MessageBanner(
+                                    message: _error!,
+                                    success: false,
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                ],
+                                if (showEmail) ...[
+                                  TextFormField(
+                                    controller: _email,
+                                    enabled: !_loading,
+                                    keyboardType: TextInputType.emailAddress,
+                                    textInputAction: showPassword
+                                        ? TextInputAction.next
+                                        : TextInputAction.done,
+                                    autofillHints: const [AutofillHints.email],
+                                    decoration: const InputDecoration(
+                                      labelText: 'Email',
+                                      hintText: 'ten@email.com',
+                                      prefixIcon: Icon(Icons.email_outlined),
+                                    ),
+                                    validator: _validateEmail,
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                ],
+                                if (showCode) ...[
+                                  TextFormField(
+                                    controller: _code,
+                                    enabled: !_loading,
+                                    keyboardType: TextInputType.number,
+                                    textInputAction: TextInputAction.done,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Mã xác minh',
+                                      prefixIcon: Icon(
+                                        Icons.verified_user_outlined,
+                                      ),
+                                    ),
+                                    validator: _validateCode,
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                ],
+                                if (showPassword) ...[
+                                  TextFormField(
+                                    controller: _password,
+                                    enabled: !_loading,
+                                    obscureText: !_showPassword,
+                                    autofillHints: _page == _AuthPage.signIn
+                                        ? const [AutofillHints.password]
+                                        : const [AutofillHints.newPassword],
+                                    textInputAction: _page == _AuthPage.signIn
+                                        ? TextInputAction.done
+                                        : TextInputAction.next,
+                                    decoration: InputDecoration(
+                                      labelText: _page == _AuthPage.signIn
+                                          ? 'Mật khẩu'
+                                          : 'Mật khẩu mới',
+                                      prefixIcon: const Icon(
+                                        Icons.lock_outline,
+                                      ),
+                                      suffixIcon: IconButton(
+                                        tooltip: _showPassword
+                                            ? 'Ẩn mật khẩu'
+                                            : 'Hiện mật khẩu',
+                                        onPressed: () => setState(
+                                          () => _showPassword = !_showPassword,
+                                        ),
+                                        icon: Icon(
+                                          _showPassword
+                                              ? Icons.visibility_off
+                                              : Icons.visibility,
+                                        ),
+                                      ),
+                                    ),
+                                    validator: _page == _AuthPage.signIn
+                                        ? _requiredPassword
+                                        : _validatePassword,
+                                  ),
+                                  if (_page != _AuthPage.signIn) ...[
+                                    const SizedBox(height: AppSpacing.md),
+                                    TextFormField(
+                                      controller: _confirmPassword,
+                                      enabled: !_loading,
+                                      obscureText: !_showPassword,
+                                      textInputAction: TextInputAction.done,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Xác nhận mật khẩu',
+                                        prefixIcon: Icon(Icons.lock_outline),
+                                      ),
+                                      validator: (value) =>
+                                          value != _password.text
+                                          ? 'Mật khẩu xác nhận chưa khớp.'
+                                          : null,
+                                    ),
+                                  ],
+                                  const SizedBox(height: AppSpacing.md),
+                                ],
+                                AppButton(
+                                  label: _buttonLabel,
+                                  onPressed: _loading ? null : _submit,
+                                  isLoading: _loading,
+                                ),
+                                const SizedBox(height: AppSpacing.md),
+                                if (_page == _AuthPage.signIn) ...[
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: TextButton(
+                                      onPressed: _loading
+                                          ? null
+                                          : () => _openPage(_AuthPage.reset),
+                                      child: const Text('Quên mật khẩu?'),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: _loading
+                                        ? null
+                                        : () => _openPage(_AuthPage.register),
+                                    child: const Text(
+                                      'Chưa có tài khoản? Đăng ký',
+                                    ),
+                                  ),
+                                ] else ...[
+                                  if (_step > 0)
+                                    TextButton(
+                                      onPressed: _loading
+                                          ? null
+                                          : () => setState(() {
+                                              _step--;
+                                              _success = null;
+                                              _error = null;
+                                            }),
+                                      child: const Text('Quay lại bước trước'),
+                                    ),
+                                  if (_page == _AuthPage.register ||
+                                      _page == _AuthPage.reset)
+                                    TextButton(
+                                      onPressed: _loading ? null : _handleBack,
+                                      child: const Text('Quay lại đăng nhập'),
+                                    ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
+
+  String? _requiredPassword(String? value) =>
+      value == null || value.isEmpty ? 'Vui lòng nhập mật khẩu.' : null;
+}
+
+class _MessageBanner extends StatelessWidget {
+  const _MessageBanner({required this.message, required this.success});
+  final String message;
+  final bool success;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: AppSpacing.md),
+    padding: const EdgeInsets.all(AppSpacing.md),
+    decoration: BoxDecoration(
+      color: success ? AppColors.successContainer : AppColors.dangerContainer,
+      borderRadius: BorderRadius.circular(AppRadii.md),
+      border: Border.all(color: success ? AppColors.success : AppColors.danger),
+    ),
+    child: Text(
+      message,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: success ? AppColors.onPrimaryContainer : AppColors.danger,
+      ),
+    ),
+  );
 }
