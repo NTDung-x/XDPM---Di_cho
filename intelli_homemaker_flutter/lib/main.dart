@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
+import 'app/app_shell.dart';
+import 'app/app_theme.dart';
 import 'client.dart';
+import 'features/fridge/data/mock_fridge_repository.dart';
+import 'features/meal_plan/data/mock_meal_plan_repository.dart';
+import 'features/settings/data/mock_settings_repository.dart';
+import 'features/tasks/data/mock_task_repository.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeClient();
+  try {
+    await initializeClient();
+  } catch (e) {
+    debugPrint('Serverpod client initialization skipped: $e');
+  }
   runApp(const MyApp());
 }
 
@@ -13,11 +23,14 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Serverpod App',
-      themeMode: ThemeMode.system,
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Home')),
-        body: const Center(child: Text('Clean Architecture')),
+      title: 'Intelli Homemaker',
+      theme: AppTheme.lightTheme,
+      debugShowCheckedModeBanner: false,
+      home: AppShell(
+        fridgeRepository: MockFridgeRepository(),
+        mealPlanRepository: MockMealPlanRepository(),
+        taskRepository: MockTaskRepository(),
+        settingsRepository: MockSettingsRepository(),
       ),
     );
   }
