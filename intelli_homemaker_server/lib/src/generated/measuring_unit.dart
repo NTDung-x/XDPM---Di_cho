@@ -21,22 +21,18 @@ abstract class MeasuringUnit
   MeasuringUnit._({
     this.id,
     required this.name,
-    required this.largerunitId,
-    this.largerunit,
-    required this.lowerunitId,
-    this.lowerunit,
-    this.scalefactor,
+    required this.baseUnitId,
+    this.baseUnit,
+    this.scaleFactor,
     this.createdAt,
   });
 
   factory MeasuringUnit({
     _is.UuidValue? id,
     required String name,
-    required _is.UuidValue largerunitId,
-    _ildps4zx.MeasuringUnit? largerunit,
-    required _is.UuidValue lowerunitId,
-    _ildps4zx.MeasuringUnit? lowerunit,
-    double? scalefactor,
+    required _is.UuidValue baseUnitId,
+    _ildps4zx.MeasuringUnit? baseUnit,
+    double? scaleFactor,
     DateTime? createdAt,
   }) = _MeasuringUnitImpl;
 
@@ -46,23 +42,15 @@ abstract class MeasuringUnit
           ? null
           : _is.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
       name: jsonSerialization['name'] as String,
-      largerunitId: _is.UuidValueJsonExtension.fromJson(
-        jsonSerialization['largerunitId'],
+      baseUnitId: _is.UuidValueJsonExtension.fromJson(
+        jsonSerialization['baseUnitId'],
       ),
-      largerunit: jsonSerialization['largerunit'] == null
+      baseUnit: jsonSerialization['baseUnit'] == null
           ? null
           : _i6dd99fd.Protocol().deserialize<_ildps4zx.MeasuringUnit>(
-              jsonSerialization['largerunit'],
+              jsonSerialization['baseUnit'],
             ),
-      lowerunitId: _is.UuidValueJsonExtension.fromJson(
-        jsonSerialization['lowerunitId'],
-      ),
-      lowerunit: jsonSerialization['lowerunit'] == null
-          ? null
-          : _i6dd99fd.Protocol().deserialize<_ildps4zx.MeasuringUnit>(
-              jsonSerialization['lowerunit'],
-            ),
-      scalefactor: (jsonSerialization['scalefactor'] as num?)?.toDouble(),
+      scaleFactor: (jsonSerialization['scaleFactor'] as num?)?.toDouble(),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -78,15 +66,11 @@ abstract class MeasuringUnit
 
   String name;
 
-  _is.UuidValue largerunitId;
+  _is.UuidValue baseUnitId;
 
-  _ildps4zx.MeasuringUnit? largerunit;
+  _ildps4zx.MeasuringUnit? baseUnit;
 
-  _is.UuidValue lowerunitId;
-
-  _ildps4zx.MeasuringUnit? lowerunit;
-
-  double? scalefactor;
+  double? scaleFactor;
 
   DateTime? createdAt;
 
@@ -99,11 +83,9 @@ abstract class MeasuringUnit
   MeasuringUnit copyWith({
     _is.UuidValue? id,
     String? name,
-    _is.UuidValue? largerunitId,
-    _ildps4zx.MeasuringUnit? largerunit,
-    _is.UuidValue? lowerunitId,
-    _ildps4zx.MeasuringUnit? lowerunit,
-    double? scalefactor,
+    _is.UuidValue? baseUnitId,
+    _ildps4zx.MeasuringUnit? baseUnit,
+    double? scaleFactor,
     DateTime? createdAt,
   });
   @override
@@ -112,11 +94,9 @@ abstract class MeasuringUnit
       '__className__': 'MeasuringUnit',
       if (id != null) 'id': id?.toJson(),
       'name': name,
-      'largerunitId': largerunitId.toJson(),
-      if (largerunit != null) 'largerunit': largerunit?.toJson(),
-      'lowerunitId': lowerunitId.toJson(),
-      if (lowerunit != null) 'lowerunit': lowerunit?.toJson(),
-      if (scalefactor != null) 'scalefactor': scalefactor,
+      'baseUnitId': baseUnitId.toJson(),
+      if (baseUnit != null) 'baseUnit': baseUnit?.toJson(),
+      if (scaleFactor != null) 'scaleFactor': scaleFactor,
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
     };
   }
@@ -127,23 +107,17 @@ abstract class MeasuringUnit
       '__className__': 'MeasuringUnit',
       if (id != null) 'id': id?.toJson(),
       'name': name,
-      'largerunitId': largerunitId.toJson(),
-      if (largerunit != null) 'largerunit': largerunit?.toJsonForProtocol(),
-      'lowerunitId': lowerunitId.toJson(),
-      if (lowerunit != null) 'lowerunit': lowerunit?.toJsonForProtocol(),
-      if (scalefactor != null) 'scalefactor': scalefactor,
+      'baseUnitId': baseUnitId.toJson(),
+      if (baseUnit != null) 'baseUnit': baseUnit?.toJsonForProtocol(),
+      if (scaleFactor != null) 'scaleFactor': scaleFactor,
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
     };
   }
 
   static MeasuringUnitInclude include({
-    _ildps4zx.MeasuringUnitInclude? largerunit,
-    _ildps4zx.MeasuringUnitInclude? lowerunit,
+    _ildps4zx.MeasuringUnitInclude? baseUnit,
   }) {
-    return MeasuringUnitInclude._(
-      largerunit: largerunit,
-      lowerunit: lowerunit,
-    );
+    return MeasuringUnitInclude._(baseUnit: baseUnit);
   }
 
   static MeasuringUnitIncludeList includeList({
@@ -176,20 +150,16 @@ class _MeasuringUnitImpl extends MeasuringUnit {
   _MeasuringUnitImpl({
     _is.UuidValue? id,
     required String name,
-    required _is.UuidValue largerunitId,
-    _ildps4zx.MeasuringUnit? largerunit,
-    required _is.UuidValue lowerunitId,
-    _ildps4zx.MeasuringUnit? lowerunit,
-    double? scalefactor,
+    required _is.UuidValue baseUnitId,
+    _ildps4zx.MeasuringUnit? baseUnit,
+    double? scaleFactor,
     DateTime? createdAt,
   }) : super._(
          id: id,
          name: name,
-         largerunitId: largerunitId,
-         largerunit: largerunit,
-         lowerunitId: lowerunitId,
-         lowerunit: lowerunit,
-         scalefactor: scalefactor,
+         baseUnitId: baseUnitId,
+         baseUnit: baseUnit,
+         scaleFactor: scaleFactor,
          createdAt: createdAt,
        );
 
@@ -200,25 +170,19 @@ class _MeasuringUnitImpl extends MeasuringUnit {
   MeasuringUnit copyWith({
     Object? id = _Undefined,
     String? name,
-    _is.UuidValue? largerunitId,
-    Object? largerunit = _Undefined,
-    _is.UuidValue? lowerunitId,
-    Object? lowerunit = _Undefined,
-    Object? scalefactor = _Undefined,
+    _is.UuidValue? baseUnitId,
+    Object? baseUnit = _Undefined,
+    Object? scaleFactor = _Undefined,
     Object? createdAt = _Undefined,
   }) {
     return MeasuringUnit(
       id: id is _is.UuidValue? ? id : this.id,
       name: name ?? this.name,
-      largerunitId: largerunitId ?? this.largerunitId,
-      largerunit: largerunit is _ildps4zx.MeasuringUnit?
-          ? largerunit
-          : this.largerunit?.copyWith(),
-      lowerunitId: lowerunitId ?? this.lowerunitId,
-      lowerunit: lowerunit is _ildps4zx.MeasuringUnit?
-          ? lowerunit
-          : this.lowerunit?.copyWith(),
-      scalefactor: scalefactor is double? ? scalefactor : this.scalefactor,
+      baseUnitId: baseUnitId ?? this.baseUnitId,
+      baseUnit: baseUnit is _ildps4zx.MeasuringUnit?
+          ? baseUnit
+          : this.baseUnit?.copyWith(),
+      scaleFactor: scaleFactor is double? ? scaleFactor : this.scaleFactor,
       createdAt: createdAt is DateTime? ? createdAt : this.createdAt,
     );
   }
@@ -232,22 +196,15 @@ class MeasuringUnitUpdateTable extends _is.UpdateTable<MeasuringUnitTable> {
     value,
   );
 
-  _is.ColumnValue<_is.UuidValue, _is.UuidValue> largerunitId(
+  _is.ColumnValue<_is.UuidValue, _is.UuidValue> baseUnitId(
     _is.UuidValue value,
   ) => _is.ColumnValue(
-    table.largerunitId,
+    table.baseUnitId,
     value,
   );
 
-  _is.ColumnValue<_is.UuidValue, _is.UuidValue> lowerunitId(
-    _is.UuidValue value,
-  ) => _is.ColumnValue(
-    table.lowerunitId,
-    value,
-  );
-
-  _is.ColumnValue<double, double> scalefactor(double? value) => _is.ColumnValue(
-    table.scalefactor,
+  _is.ColumnValue<double, double> scaleFactor(double? value) => _is.ColumnValue(
+    table.scaleFactor,
     value,
   );
 
@@ -266,16 +223,12 @@ class MeasuringUnitTable extends _is.Table<_is.UuidValue?> {
       'name',
       this,
     );
-    largerunitId = _is.ColumnUuid(
-      'largerunitId',
+    baseUnitId = _is.ColumnUuid(
+      'baseUnitId',
       this,
     );
-    lowerunitId = _is.ColumnUuid(
-      'lowerunitId',
-      this,
-    );
-    scalefactor = _is.ColumnDouble(
-      'scalefactor',
+    scaleFactor = _is.ColumnDouble(
+      'scaleFactor',
       this,
       hasDefault: true,
     );
@@ -290,84 +243,54 @@ class MeasuringUnitTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnString name;
 
-  late final _is.ColumnUuid largerunitId;
+  late final _is.ColumnUuid baseUnitId;
 
-  _ildps4zx.MeasuringUnitTable? _largerunit;
+  _ildps4zx.MeasuringUnitTable? _baseUnit;
 
-  late final _is.ColumnUuid lowerunitId;
-
-  _ildps4zx.MeasuringUnitTable? _lowerunit;
-
-  late final _is.ColumnDouble scalefactor;
+  late final _is.ColumnDouble scaleFactor;
 
   late final _is.ColumnDateTime createdAt;
 
-  _ildps4zx.MeasuringUnitTable get largerunit {
-    if (_largerunit != null) return _largerunit!;
-    _largerunit = _is.createRelationTable(
-      relationFieldName: 'largerunit',
-      field: MeasuringUnit.t.largerunitId,
+  _ildps4zx.MeasuringUnitTable get baseUnit {
+    if (_baseUnit != null) return _baseUnit!;
+    _baseUnit = _is.createRelationTable(
+      relationFieldName: 'baseUnit',
+      field: MeasuringUnit.t.baseUnitId,
       foreignField: _ildps4zx.MeasuringUnit.t.id,
       tableRelation: tableRelation,
       createTable: (foreignTableRelation) =>
           _ildps4zx.MeasuringUnitTable(tableRelation: foreignTableRelation),
     );
-    return _largerunit!;
-  }
-
-  _ildps4zx.MeasuringUnitTable get lowerunit {
-    if (_lowerunit != null) return _lowerunit!;
-    _lowerunit = _is.createRelationTable(
-      relationFieldName: 'lowerunit',
-      field: MeasuringUnit.t.lowerunitId,
-      foreignField: _ildps4zx.MeasuringUnit.t.id,
-      tableRelation: tableRelation,
-      createTable: (foreignTableRelation) =>
-          _ildps4zx.MeasuringUnitTable(tableRelation: foreignTableRelation),
-    );
-    return _lowerunit!;
+    return _baseUnit!;
   }
 
   @override
   List<_is.Column> get columns => [
     id,
     name,
-    largerunitId,
-    lowerunitId,
-    scalefactor,
+    baseUnitId,
+    scaleFactor,
     createdAt,
   ];
 
   @override
   _is.Table? getRelationTable(String relationField) {
-    if (relationField == 'largerunit') {
-      return largerunit;
-    }
-    if (relationField == 'lowerunit') {
-      return lowerunit;
+    if (relationField == 'baseUnit') {
+      return baseUnit;
     }
     return null;
   }
 }
 
 class MeasuringUnitInclude extends _is.IncludeObject {
-  MeasuringUnitInclude._({
-    _ildps4zx.MeasuringUnitInclude? largerunit,
-    _ildps4zx.MeasuringUnitInclude? lowerunit,
-  }) {
-    _largerunit = largerunit;
-    _lowerunit = lowerunit;
+  MeasuringUnitInclude._({_ildps4zx.MeasuringUnitInclude? baseUnit}) {
+    _baseUnit = baseUnit;
   }
 
-  _ildps4zx.MeasuringUnitInclude? _largerunit;
-
-  _ildps4zx.MeasuringUnitInclude? _lowerunit;
+  _ildps4zx.MeasuringUnitInclude? _baseUnit;
 
   @override
-  Map<String, _is.Include?> get includes => {
-    'largerunit': _largerunit,
-    'lowerunit': _lowerunit,
-  };
+  Map<String, _is.Include?> get includes => {'baseUnit': _baseUnit};
 
   @override
   _is.Table<_is.UuidValue?> get table => MeasuringUnit.t;
@@ -799,47 +722,24 @@ class MeasuringUnitAttachRowRepository {
   const MeasuringUnitAttachRowRepository._();
 
   /// Creates a relation between the given [MeasuringUnit] and [MeasuringUnit]
-  /// by setting the [MeasuringUnit]'s foreign key `largerunitId` to refer to the [MeasuringUnit].
-  Future<void> largerunit(
+  /// by setting the [MeasuringUnit]'s foreign key `baseUnitId` to refer to the [MeasuringUnit].
+  Future<void> baseUnit(
     _is.DatabaseSession session,
     MeasuringUnit measuringUnit,
-    _ildps4zx.MeasuringUnit largerunit, {
+    _ildps4zx.MeasuringUnit baseUnit, {
     _is.Transaction? transaction,
   }) async {
     if (measuringUnit.id == null) {
       throw ArgumentError.notNull('measuringUnit.id');
     }
-    if (largerunit.id == null) {
-      throw ArgumentError.notNull('largerunit.id');
+    if (baseUnit.id == null) {
+      throw ArgumentError.notNull('baseUnit.id');
     }
 
-    var $measuringUnit = measuringUnit.copyWith(largerunitId: largerunit.id);
+    var $measuringUnit = measuringUnit.copyWith(baseUnitId: baseUnit.id);
     await session.db.updateRow<MeasuringUnit>(
       $measuringUnit,
-      columns: [MeasuringUnit.t.largerunitId],
-      transaction: transaction,
-    );
-  }
-
-  /// Creates a relation between the given [MeasuringUnit] and [MeasuringUnit]
-  /// by setting the [MeasuringUnit]'s foreign key `lowerunitId` to refer to the [MeasuringUnit].
-  Future<void> lowerunit(
-    _is.DatabaseSession session,
-    MeasuringUnit measuringUnit,
-    _ildps4zx.MeasuringUnit lowerunit, {
-    _is.Transaction? transaction,
-  }) async {
-    if (measuringUnit.id == null) {
-      throw ArgumentError.notNull('measuringUnit.id');
-    }
-    if (lowerunit.id == null) {
-      throw ArgumentError.notNull('lowerunit.id');
-    }
-
-    var $measuringUnit = measuringUnit.copyWith(lowerunitId: lowerunit.id);
-    await session.db.updateRow<MeasuringUnit>(
-      $measuringUnit,
-      columns: [MeasuringUnit.t.lowerunitId],
+      columns: [MeasuringUnit.t.baseUnitId],
       transaction: transaction,
     );
   }

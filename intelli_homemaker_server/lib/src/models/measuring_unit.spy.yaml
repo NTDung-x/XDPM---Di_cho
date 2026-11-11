@@ -3,7 +3,6 @@ table: measuring_unit
 fields:
   id: UuidValue?, defaultPersist=random_v7
   name: String  
-  largerunit: MeasuringUnit?, relation
-  lowerunit: MeasuringUnit?, relation
-  scalefactor: double?, defaultPersist=10           # Factor used for deriving smaller units
+  baseUnit: MeasuringUnit?, relation
+  scaleFactor: double?, defaultPersist=1
   createdAt: DateTime?, defaultPersist=now
