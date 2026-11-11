@@ -8,13 +8,9 @@
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
 // ignore_for_file: invalid_use_of_internal_member
-// ignore_for_file: dead_code, unnecessary_null_comparison
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:intelli_homemaker_server/src/generated/protocol.dart'
-    as _i6dd99fd;
 import 'package:serverpod/serverpod.dart' as _is;
-import 'measuring_unit.dart' as _ildps4zx;
 
 abstract class FoodItem
     implements _is.TableRow<_is.UuidValue?>, _is.ProtocolSerialization {
@@ -22,8 +18,6 @@ abstract class FoodItem
     this.id,
     required this.name,
     this.description,
-    required this.measuringunitId,
-    this.measuringunit,
     this.createdAt,
   });
 
@@ -31,8 +25,6 @@ abstract class FoodItem
     _is.UuidValue? id,
     required String name,
     String? description,
-    required _is.UuidValue measuringunitId,
-    _ildps4zx.MeasuringUnit? measuringunit,
     DateTime? createdAt,
   }) = _FoodItemImpl;
 
@@ -43,14 +35,6 @@ abstract class FoodItem
           : _is.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
       name: jsonSerialization['name'] as String,
       description: jsonSerialization['description'] as String?,
-      measuringunitId: _is.UuidValueJsonExtension.fromJson(
-        jsonSerialization['measuringunitId'],
-      ),
-      measuringunit: jsonSerialization['measuringunit'] == null
-          ? null
-          : _i6dd99fd.Protocol().deserialize<_ildps4zx.MeasuringUnit>(
-              jsonSerialization['measuringunit'],
-            ),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -68,10 +52,6 @@ abstract class FoodItem
 
   String? description;
 
-  _is.UuidValue measuringunitId;
-
-  _ildps4zx.MeasuringUnit? measuringunit;
-
   DateTime? createdAt;
 
   @override
@@ -84,8 +64,6 @@ abstract class FoodItem
     _is.UuidValue? id,
     String? name,
     String? description,
-    _is.UuidValue? measuringunitId,
-    _ildps4zx.MeasuringUnit? measuringunit,
     DateTime? createdAt,
   });
   @override
@@ -95,8 +73,6 @@ abstract class FoodItem
       if (id != null) 'id': id?.toJson(),
       'name': name,
       if (description != null) 'description': description,
-      'measuringunitId': measuringunitId.toJson(),
-      if (measuringunit != null) 'measuringunit': measuringunit?.toJson(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
     };
   }
@@ -108,17 +84,12 @@ abstract class FoodItem
       if (id != null) 'id': id?.toJson(),
       'name': name,
       if (description != null) 'description': description,
-      'measuringunitId': measuringunitId.toJson(),
-      if (measuringunit != null)
-        'measuringunit': measuringunit?.toJsonForProtocol(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
     };
   }
 
-  static FoodItemInclude include({
-    _ildps4zx.MeasuringUnitInclude? measuringunit,
-  }) {
-    return FoodItemInclude._(measuringunit: measuringunit);
+  static FoodItemInclude include() {
+    return FoodItemInclude._();
   }
 
   static FoodItemIncludeList includeList({
@@ -152,15 +123,11 @@ class _FoodItemImpl extends FoodItem {
     _is.UuidValue? id,
     required String name,
     String? description,
-    required _is.UuidValue measuringunitId,
-    _ildps4zx.MeasuringUnit? measuringunit,
     DateTime? createdAt,
   }) : super._(
          id: id,
          name: name,
          description: description,
-         measuringunitId: measuringunitId,
-         measuringunit: measuringunit,
          createdAt: createdAt,
        );
 
@@ -172,18 +139,12 @@ class _FoodItemImpl extends FoodItem {
     Object? id = _Undefined,
     String? name,
     Object? description = _Undefined,
-    _is.UuidValue? measuringunitId,
-    Object? measuringunit = _Undefined,
     Object? createdAt = _Undefined,
   }) {
     return FoodItem(
       id: id is _is.UuidValue? ? id : this.id,
       name: name ?? this.name,
       description: description is String? ? description : this.description,
-      measuringunitId: measuringunitId ?? this.measuringunitId,
-      measuringunit: measuringunit is _ildps4zx.MeasuringUnit?
-          ? measuringunit
-          : this.measuringunit?.copyWith(),
       createdAt: createdAt is DateTime? ? createdAt : this.createdAt,
     );
   }
@@ -199,13 +160,6 @@ class FoodItemUpdateTable extends _is.UpdateTable<FoodItemTable> {
 
   _is.ColumnValue<String, String> description(String? value) => _is.ColumnValue(
     table.description,
-    value,
-  );
-
-  _is.ColumnValue<_is.UuidValue, _is.UuidValue> measuringunitId(
-    _is.UuidValue value,
-  ) => _is.ColumnValue(
-    table.measuringunitId,
     value,
   );
 
@@ -226,10 +180,7 @@ class FoodItemTable extends _is.Table<_is.UuidValue?> {
     description = _is.ColumnString(
       'description',
       this,
-    );
-    measuringunitId = _is.ColumnUuid(
-      'measuringunitId',
-      this,
+      hasDefault: true,
     );
     createdAt = _is.ColumnDateTime(
       'createdAt',
@@ -244,52 +195,22 @@ class FoodItemTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnString description;
 
-  late final _is.ColumnUuid measuringunitId;
-
-  _ildps4zx.MeasuringUnitTable? _measuringunit;
-
   late final _is.ColumnDateTime createdAt;
-
-  _ildps4zx.MeasuringUnitTable get measuringunit {
-    if (_measuringunit != null) return _measuringunit!;
-    _measuringunit = _is.createRelationTable(
-      relationFieldName: 'measuringunit',
-      field: FoodItem.t.measuringunitId,
-      foreignField: _ildps4zx.MeasuringUnit.t.id,
-      tableRelation: tableRelation,
-      createTable: (foreignTableRelation) =>
-          _ildps4zx.MeasuringUnitTable(tableRelation: foreignTableRelation),
-    );
-    return _measuringunit!;
-  }
 
   @override
   List<_is.Column> get columns => [
     id,
     name,
     description,
-    measuringunitId,
     createdAt,
   ];
-
-  @override
-  _is.Table? getRelationTable(String relationField) {
-    if (relationField == 'measuringunit') {
-      return measuringunit;
-    }
-    return null;
-  }
 }
 
 class FoodItemInclude extends _is.IncludeObject {
-  FoodItemInclude._({_ildps4zx.MeasuringUnitInclude? measuringunit}) {
-    _measuringunit = measuringunit;
-  }
-
-  _ildps4zx.MeasuringUnitInclude? _measuringunit;
+  FoodItemInclude._();
 
   @override
-  Map<String, _is.Include?> get includes => {'measuringunit': _measuringunit};
+  Map<String, _is.Include?> get includes => {};
 
   @override
   _is.Table<_is.UuidValue?> get table => FoodItem.t;
@@ -316,8 +237,6 @@ class FoodItemIncludeList extends _is.IncludeList {
 
 class FoodItemRepository {
   const FoodItemRepository._();
-
-  final attachRow = const FoodItemAttachRowRepository._();
 
   /// Returns a list of [FoodItem]s matching the given query parameters.
   ///
@@ -349,7 +268,6 @@ class FoodItemRepository {
     _is.OrderByBuilder<FoodItemTable>? orderBy,
     _is.OrderByListBuilder<FoodItemTable>? orderByList,
     _is.Transaction? transaction,
-    FoodItemInclude? include,
     _is.LockMode? lockMode,
     _is.LockBehavior? lockBehavior,
   }) async {
@@ -360,7 +278,6 @@ class FoodItemRepository {
       limit: limit,
       offset: offset,
       transaction: transaction,
-      include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
     );
@@ -390,7 +307,6 @@ class FoodItemRepository {
     _is.OrderByBuilder<FoodItemTable>? orderBy,
     _is.OrderByListBuilder<FoodItemTable>? orderByList,
     _is.Transaction? transaction,
-    FoodItemInclude? include,
     _is.LockMode? lockMode,
     _is.LockBehavior? lockBehavior,
   }) async {
@@ -400,7 +316,6 @@ class FoodItemRepository {
       orderByList: orderByList?.call(FoodItem.t),
       offset: offset,
       transaction: transaction,
-      include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
     );
@@ -411,14 +326,12 @@ class FoodItemRepository {
     _is.DatabaseSession session,
     _is.UuidValue id, {
     _is.Transaction? transaction,
-    FoodItemInclude? include,
     _is.LockMode? lockMode,
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findById<FoodItem>(
       id,
       transaction: transaction,
-      include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
     );
@@ -712,33 +625,6 @@ class FoodItemRepository {
       where: where(FoodItem.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,
-      transaction: transaction,
-    );
-  }
-}
-
-class FoodItemAttachRowRepository {
-  const FoodItemAttachRowRepository._();
-
-  /// Creates a relation between the given [FoodItem] and [MeasuringUnit]
-  /// by setting the [FoodItem]'s foreign key `measuringunitId` to refer to the [MeasuringUnit].
-  Future<void> measuringunit(
-    _is.DatabaseSession session,
-    FoodItem foodItem,
-    _ildps4zx.MeasuringUnit measuringunit, {
-    _is.Transaction? transaction,
-  }) async {
-    if (foodItem.id == null) {
-      throw ArgumentError.notNull('foodItem.id');
-    }
-    if (measuringunit.id == null) {
-      throw ArgumentError.notNull('measuringunit.id');
-    }
-
-    var $foodItem = foodItem.copyWith(measuringunitId: measuringunit.id);
-    await session.db.updateRow<FoodItem>(
-      $foodItem,
-      columns: [FoodItem.t.measuringunitId],
       transaction: transaction,
     );
   }

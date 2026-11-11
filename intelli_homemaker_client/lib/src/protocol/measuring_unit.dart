@@ -20,22 +20,18 @@ abstract class MeasuringUnit
   MeasuringUnit._({
     this.id,
     required this.name,
-    required this.largerunitId,
-    this.largerunit,
-    required this.lowerunitId,
-    this.lowerunit,
-    this.scalefactor,
+    required this.baseUnitId,
+    this.baseUnit,
+    this.scaleFactor,
     this.createdAt,
   });
 
   factory MeasuringUnit({
     _isc.UuidValue? id,
     required String name,
-    required _isc.UuidValue largerunitId,
-    _ildps4zx.MeasuringUnit? largerunit,
-    required _isc.UuidValue lowerunitId,
-    _ildps4zx.MeasuringUnit? lowerunit,
-    double? scalefactor,
+    required _isc.UuidValue baseUnitId,
+    _ildps4zx.MeasuringUnit? baseUnit,
+    double? scaleFactor,
     DateTime? createdAt,
   }) = _MeasuringUnitImpl;
 
@@ -45,23 +41,15 @@ abstract class MeasuringUnit
           ? null
           : _isc.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
       name: jsonSerialization['name'] as String,
-      largerunitId: _isc.UuidValueJsonExtension.fromJson(
-        jsonSerialization['largerunitId'],
+      baseUnitId: _isc.UuidValueJsonExtension.fromJson(
+        jsonSerialization['baseUnitId'],
       ),
-      largerunit: jsonSerialization['largerunit'] == null
+      baseUnit: jsonSerialization['baseUnit'] == null
           ? null
           : _ihwr3b3k.Protocol().deserialize<_ildps4zx.MeasuringUnit>(
-              jsonSerialization['largerunit'],
+              jsonSerialization['baseUnit'],
             ),
-      lowerunitId: _isc.UuidValueJsonExtension.fromJson(
-        jsonSerialization['lowerunitId'],
-      ),
-      lowerunit: jsonSerialization['lowerunit'] == null
-          ? null
-          : _ihwr3b3k.Protocol().deserialize<_ildps4zx.MeasuringUnit>(
-              jsonSerialization['lowerunit'],
-            ),
-      scalefactor: (jsonSerialization['scalefactor'] as num?)?.toDouble(),
+      scaleFactor: (jsonSerialization['scaleFactor'] as num?)?.toDouble(),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -75,15 +63,11 @@ abstract class MeasuringUnit
 
   String name;
 
-  _isc.UuidValue largerunitId;
+  _isc.UuidValue baseUnitId;
 
-  _ildps4zx.MeasuringUnit? largerunit;
+  _ildps4zx.MeasuringUnit? baseUnit;
 
-  _isc.UuidValue lowerunitId;
-
-  _ildps4zx.MeasuringUnit? lowerunit;
-
-  double? scalefactor;
+  double? scaleFactor;
 
   DateTime? createdAt;
 
@@ -93,11 +77,9 @@ abstract class MeasuringUnit
   MeasuringUnit copyWith({
     _isc.UuidValue? id,
     String? name,
-    _isc.UuidValue? largerunitId,
-    _ildps4zx.MeasuringUnit? largerunit,
-    _isc.UuidValue? lowerunitId,
-    _ildps4zx.MeasuringUnit? lowerunit,
-    double? scalefactor,
+    _isc.UuidValue? baseUnitId,
+    _ildps4zx.MeasuringUnit? baseUnit,
+    double? scaleFactor,
     DateTime? createdAt,
   });
   @override
@@ -106,11 +88,9 @@ abstract class MeasuringUnit
       '__className__': 'MeasuringUnit',
       if (id != null) 'id': id?.toJson(),
       'name': name,
-      'largerunitId': largerunitId.toJson(),
-      if (largerunit != null) 'largerunit': largerunit?.toJson(),
-      'lowerunitId': lowerunitId.toJson(),
-      if (lowerunit != null) 'lowerunit': lowerunit?.toJson(),
-      if (scalefactor != null) 'scalefactor': scalefactor,
+      'baseUnitId': baseUnitId.toJson(),
+      if (baseUnit != null) 'baseUnit': baseUnit?.toJson(),
+      if (scaleFactor != null) 'scaleFactor': scaleFactor,
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
     };
   }
@@ -121,11 +101,9 @@ abstract class MeasuringUnit
       '__className__': 'MeasuringUnit',
       if (id != null) 'id': id?.toJson(),
       'name': name,
-      'largerunitId': largerunitId.toJson(),
-      if (largerunit != null) 'largerunit': largerunit?.toJsonForProtocol(),
-      'lowerunitId': lowerunitId.toJson(),
-      if (lowerunit != null) 'lowerunit': lowerunit?.toJsonForProtocol(),
-      if (scalefactor != null) 'scalefactor': scalefactor,
+      'baseUnitId': baseUnitId.toJson(),
+      if (baseUnit != null) 'baseUnit': baseUnit?.toJsonForProtocol(),
+      if (scaleFactor != null) 'scaleFactor': scaleFactor,
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
     };
   }
@@ -142,20 +120,16 @@ class _MeasuringUnitImpl extends MeasuringUnit {
   _MeasuringUnitImpl({
     _isc.UuidValue? id,
     required String name,
-    required _isc.UuidValue largerunitId,
-    _ildps4zx.MeasuringUnit? largerunit,
-    required _isc.UuidValue lowerunitId,
-    _ildps4zx.MeasuringUnit? lowerunit,
-    double? scalefactor,
+    required _isc.UuidValue baseUnitId,
+    _ildps4zx.MeasuringUnit? baseUnit,
+    double? scaleFactor,
     DateTime? createdAt,
   }) : super._(
          id: id,
          name: name,
-         largerunitId: largerunitId,
-         largerunit: largerunit,
-         lowerunitId: lowerunitId,
-         lowerunit: lowerunit,
-         scalefactor: scalefactor,
+         baseUnitId: baseUnitId,
+         baseUnit: baseUnit,
+         scaleFactor: scaleFactor,
          createdAt: createdAt,
        );
 
@@ -166,25 +140,19 @@ class _MeasuringUnitImpl extends MeasuringUnit {
   MeasuringUnit copyWith({
     Object? id = _Undefined,
     String? name,
-    _isc.UuidValue? largerunitId,
-    Object? largerunit = _Undefined,
-    _isc.UuidValue? lowerunitId,
-    Object? lowerunit = _Undefined,
-    Object? scalefactor = _Undefined,
+    _isc.UuidValue? baseUnitId,
+    Object? baseUnit = _Undefined,
+    Object? scaleFactor = _Undefined,
     Object? createdAt = _Undefined,
   }) {
     return MeasuringUnit(
       id: id is _isc.UuidValue? ? id : this.id,
       name: name ?? this.name,
-      largerunitId: largerunitId ?? this.largerunitId,
-      largerunit: largerunit is _ildps4zx.MeasuringUnit?
-          ? largerunit
-          : this.largerunit?.copyWith(),
-      lowerunitId: lowerunitId ?? this.lowerunitId,
-      lowerunit: lowerunit is _ildps4zx.MeasuringUnit?
-          ? lowerunit
-          : this.lowerunit?.copyWith(),
-      scalefactor: scalefactor is double? ? scalefactor : this.scalefactor,
+      baseUnitId: baseUnitId ?? this.baseUnitId,
+      baseUnit: baseUnit is _ildps4zx.MeasuringUnit?
+          ? baseUnit
+          : this.baseUnit?.copyWith(),
+      scaleFactor: scaleFactor is double? ? scaleFactor : this.scaleFactor,
       createdAt: createdAt is DateTime? ? createdAt : this.createdAt,
     );
   }

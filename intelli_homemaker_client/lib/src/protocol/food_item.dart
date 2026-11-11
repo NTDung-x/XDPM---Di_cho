@@ -10,10 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:intelli_homemaker_client/src/protocol/protocol.dart'
-    as _ihwr3b3k;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
-import 'measuring_unit.dart' as _ildps4zx;
 
 abstract class FoodItem
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
@@ -21,8 +18,6 @@ abstract class FoodItem
     this.id,
     required this.name,
     this.description,
-    required this.measuringunitId,
-    this.measuringunit,
     this.createdAt,
   });
 
@@ -30,8 +25,6 @@ abstract class FoodItem
     _isc.UuidValue? id,
     required String name,
     String? description,
-    required _isc.UuidValue measuringunitId,
-    _ildps4zx.MeasuringUnit? measuringunit,
     DateTime? createdAt,
   }) = _FoodItemImpl;
 
@@ -42,14 +35,6 @@ abstract class FoodItem
           : _isc.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
       name: jsonSerialization['name'] as String,
       description: jsonSerialization['description'] as String?,
-      measuringunitId: _isc.UuidValueJsonExtension.fromJson(
-        jsonSerialization['measuringunitId'],
-      ),
-      measuringunit: jsonSerialization['measuringunit'] == null
-          ? null
-          : _ihwr3b3k.Protocol().deserialize<_ildps4zx.MeasuringUnit>(
-              jsonSerialization['measuringunit'],
-            ),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -65,10 +50,6 @@ abstract class FoodItem
 
   String? description;
 
-  _isc.UuidValue measuringunitId;
-
-  _ildps4zx.MeasuringUnit? measuringunit;
-
   DateTime? createdAt;
 
   /// Returns a shallow copy of this [FoodItem]
@@ -78,8 +59,6 @@ abstract class FoodItem
     _isc.UuidValue? id,
     String? name,
     String? description,
-    _isc.UuidValue? measuringunitId,
-    _ildps4zx.MeasuringUnit? measuringunit,
     DateTime? createdAt,
   });
   @override
@@ -89,8 +68,6 @@ abstract class FoodItem
       if (id != null) 'id': id?.toJson(),
       'name': name,
       if (description != null) 'description': description,
-      'measuringunitId': measuringunitId.toJson(),
-      if (measuringunit != null) 'measuringunit': measuringunit?.toJson(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
     };
   }
@@ -102,9 +79,6 @@ abstract class FoodItem
       if (id != null) 'id': id?.toJson(),
       'name': name,
       if (description != null) 'description': description,
-      'measuringunitId': measuringunitId.toJson(),
-      if (measuringunit != null)
-        'measuringunit': measuringunit?.toJsonForProtocol(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
     };
   }
@@ -122,15 +96,11 @@ class _FoodItemImpl extends FoodItem {
     _isc.UuidValue? id,
     required String name,
     String? description,
-    required _isc.UuidValue measuringunitId,
-    _ildps4zx.MeasuringUnit? measuringunit,
     DateTime? createdAt,
   }) : super._(
          id: id,
          name: name,
          description: description,
-         measuringunitId: measuringunitId,
-         measuringunit: measuringunit,
          createdAt: createdAt,
        );
 
@@ -142,18 +112,12 @@ class _FoodItemImpl extends FoodItem {
     Object? id = _Undefined,
     String? name,
     Object? description = _Undefined,
-    _isc.UuidValue? measuringunitId,
-    Object? measuringunit = _Undefined,
     Object? createdAt = _Undefined,
   }) {
     return FoodItem(
       id: id is _isc.UuidValue? ? id : this.id,
       name: name ?? this.name,
       description: description is String? ? description : this.description,
-      measuringunitId: measuringunitId ?? this.measuringunitId,
-      measuringunit: measuringunit is _ildps4zx.MeasuringUnit?
-          ? measuringunit
-          : this.measuringunit?.copyWith(),
       createdAt: createdAt is DateTime? ? createdAt : this.createdAt,
     );
   }
