@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 /// Reusable section title with color indicator bar.
 class SectionHeader extends StatelessWidget {
@@ -8,8 +8,8 @@ class SectionHeader extends StatelessWidget {
     required this.title,
     this.color = AppColors.primary,
     this.indicatorWidth = 4,
-    this.indicatorHeight = 14,
-    this.fontSize = 12,
+    this.indicatorHeight = 18,
+    this.fontSize = 13,
   });
 
   final String title;
@@ -36,7 +36,7 @@ class SectionHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: fontSize,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.6,
+            letterSpacing: 0.4,
             color: color,
           ),
         ),

@@ -1,0 +1,266 @@
+import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
+import '../../../../screens/component/share_delete_dialog.dart';
+import '../application/recipes_controller.dart';
+import '../domain/recipe.dart';
+import 'widgets/recipe_form.dart';
+
+class RecipeDetailScreen extends StatelessWidget {
+  const RecipeDetailScreen({
+    super.key,
+    required this.recipe,
+    required this.recipesController,
+  });
+
+  final Recipe recipe;
+  final RecipesController recipesController;
+
+  void _openEditRecipe(BuildContext context, Recipe currentRecipe) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (bottomSheetContext) => RecipeForm(
+        initialRecipe: currentRecipe,
+        onClose: () => Navigator.pop(bottomSheetContext),
+        onSave: (draft) async {
+          final updated = currentRecipe.copyWith(
+            name: draft.name,
+            mealType: draft.mealType,
+            prepTimeMinutes: draft.prepTimeMinutes,
+            servings: draft.servings,
+            ingredients: draft.ingredients,
+            instructions: draft.instructions,
+            lastUsed: draft.lastUsed,
+          );
+          await recipesController.updateRecipe(updated);
+          if (bottomSheetContext.mounted) {
+            Navigator.pop(bottomSheetContext);
+          }
+        },
+      ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context, Recipe currentRecipe) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => DeleteConfirmDialog(
+        itemName: currentRecipe.name,
+        message:
+            'Bạn có chắc chắn muốn xóa "${currentRecipe.name}" không? Hành động này không thể hoàn tác.',
+        onCancel: () => Navigator.pop(dialogContext),
+        onConfirm: () async {
+          Navigator.pop(dialogContext);
+          try {
+            await recipesController.removeRecipe(currentRecipe.id);
+            if (context.mounted) {
+              Navigator.pop(context);
+            }
+          } catch (e) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Không thể xóa công thức: $e')),
+              );
+            }
+          }
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: recipesController,
+      builder: (context, _) {
+        final currentRecipe =
+            recipesController.selectedRecipe ??
+            recipesController.recipes.cast<Recipe?>().firstWhere(
+              (r) => r?.id == recipe.id,
+              orElse: () => recipe,
+            ) ??
+            recipe;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(currentRecipe.name),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.edit_outlined),
+                tooltip: 'Chỉnh sửa công thức',
+                onPressed: () => _openEditRecipe(context, currentRecipe),
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+                tooltip: 'Xóa công thức',
+                onPressed: () => _confirmDelete(context, currentRecipe),
+              ),
+            ],
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: currentRecipe.imageAsset != null
+                        ? Image.asset(
+                            currentRecipe.imageAsset!,
+                            height: 200,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (ctx, err, stack) =>
+                                _buildPlaceholder(),
+                          )
+                        : _buildPlaceholder(),
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      _buildTag(currentRecipe.mealType, isPrimary: true),
+                      if (currentRecipe.prepTimeMinutes != null)
+                        _buildTag('${currentRecipe.prepTimeMinutes} phút'),
+                      if (currentRecipe.lastUsed != null)
+                        _buildTag(currentRecipe.lastUsed!),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  const Text(
+                    'Ingredients',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (currentRecipe.ingredients.isEmpty)
+                    const Text(
+                      'Chưa có nguyên liệu.',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    )
+                  else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: currentRecipe.ingredients
+                          .map(
+                            (ing) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceVariant,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Text(
+                                ing,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  const SizedBox(height: 24),
+                  const Text(
+                    'Instructions',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (currentRecipe.instructions.isEmpty)
+                    const Text(
+                      'Chưa có hướng dẫn.',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    )
+                  else
+                    Column(
+                      children: currentRecipe.instructions.asMap().entries.map((
+                        entry,
+                      ) {
+                        final stepNum = entry.key + 1;
+                        final text = entry.value;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              CircleAvatar(
+                                radius: 12,
+                                backgroundColor: AppColors.primary,
+                                child: Text(
+                                  '$stepNum',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  text,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: AppColors.textSecondary,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPlaceholder() {
+    return Container(
+      height: 180,
+      width: double.infinity,
+      color: AppColors.surfaceVariant,
+      child: const Center(
+        child: Icon(Icons.restaurant_menu, color: AppColors.primary, size: 48),
+      ),
+    );
+  }
+
+  Widget _buildTag(String text, {bool isPrimary = false}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: isPrimary
+            ? AppColors.primaryContainer
+            : AppColors.surfaceVariant,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: isPrimary ? AppColors.primary : AppColors.textSecondary,
+        ),
+      ),
+    );
+  }
+}

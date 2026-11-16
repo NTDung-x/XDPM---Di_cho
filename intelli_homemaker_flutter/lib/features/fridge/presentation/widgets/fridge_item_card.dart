@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../app/app_theme.dart';
 import '../../domain/fridge_item.dart';
-import '../../domain/fridge_zone.dart';
 import 'food_icon.dart';
 
 class FridgeItemCard extends StatelessWidget {
@@ -139,23 +138,15 @@ class FridgeItemCard extends StatelessWidget {
                                 color: AppColors.textSecondary,
                               ),
                             ),
-                            const Text(
-                              ' · ',
-                              style: TextStyle(color: AppColors.textSecondary),
-                            ),
                           ],
-                          Text(
-                            item.zone.label,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
                           if (item.expiryDate != null) ...[
-                            const Text(
-                              ' · ',
-                              style: TextStyle(color: AppColors.textSecondary),
-                            ),
+                            if (item.quantity != null)
+                              const Text(
+                                ' · ',
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
                             Text(
                               'Hạn ${_formatDate(item.expiryDate!)}',
                               style: const TextStyle(
@@ -195,7 +186,6 @@ void showFridgeItemDetailSheet({
   required BuildContext context,
   required FridgeItem item,
   required VoidCallback onEdit,
-  ValueChanged<FridgeZone>? onMoveZone,
 }) {
   showModalBottomSheet<void>(
     context: context,
@@ -242,13 +232,6 @@ void showFridgeItemDetailSheet({
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        Text(
-                          item.zone.label,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -282,27 +265,12 @@ void showFridgeItemDetailSheet({
                     ? '${item.expiryDate!.day.toString().padLeft(2, '0')}/${item.expiryDate!.month.toString().padLeft(2, '0')}/${item.expiryDate!.year}'
                     : 'Chưa có ngày hết hạn',
               ),
-              _DetailRow(
-                label: 'Vị trí ngăn',
-                value: item.zone.label,
-              ),
               if (item.note.trim().isNotEmpty)
                 _DetailRow(
                   label: 'Ghi chú',
                   value: item.note.trim(),
                 ),
               const SizedBox(height: 20),
-              if (onMoveZone != null) ...[
-                OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    _showMoveZoneDialog(context, item, onMoveZone);
-                  },
-                  icon: const Icon(Icons.swap_horiz_rounded),
-                  label: const Text('Di chuyển tới ngăn…'),
-                ),
-                const SizedBox(height: 10),
-              ],
               ElevatedButton.icon(
                 onPressed: () {
                   Navigator.pop(context);
@@ -314,57 +282,6 @@ void showFridgeItemDetailSheet({
             ],
           ),
         ),
-      );
-    },
-  );
-}
-
-void _showMoveZoneDialog(
-  BuildContext context,
-  FridgeItem item,
-  ValueChanged<FridgeZone> onMoveZone,
-) {
-  showDialog<void>(
-    context: context,
-    builder: (context) {
-      return AlertDialog(
-        title: const Text('Di chuyển tới ngăn…'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: FridgeZone.values.map((zone) {
-            final isCurrent = zone == item.zone;
-            return ListTile(
-              leading: Icon(
-                zone == FridgeZone.fresh
-                    ? Icons.kitchen_rounded
-                    : zone == FridgeZone.produce
-                    ? Icons.eco_rounded
-                    : Icons.ac_unit_rounded,
-                color: isCurrent ? AppColors.primary : AppColors.textSecondary,
-              ),
-              title: Text(zone.label),
-              subtitle: Text(
-                zone.accessibleLabel,
-                style: const TextStyle(fontSize: 11),
-              ),
-              trailing: isCurrent
-                  ? const Icon(Icons.check_rounded, color: AppColors.primary)
-                  : null,
-              onTap: () {
-                Navigator.pop(context);
-                if (!isCurrent) {
-                  onMoveZone(zone);
-                }
-              },
-            );
-          }).toList(),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Đóng'),
-          ),
-        ],
       );
     },
   );

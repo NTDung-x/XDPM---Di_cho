@@ -1,0 +1,47 @@
+class RecipeDraft {
+  const RecipeDraft({
+    required this.name,
+    required this.mealType,
+    this.imageAsset,
+    this.prepTimeMinutes,
+    this.servings,
+    this.lastUsed,
+    this.ingredients = const [],
+    this.instructions = const [],
+  });
+
+  final String name;
+  final String mealType;
+  final String? imageAsset;
+  final int? prepTimeMinutes;
+  final int? servings;
+  final String? lastUsed;
+  final List<String> ingredients;
+  final List<String> instructions;
+
+  void validate() {
+    if (name.trim().isEmpty) {
+      throw ArgumentError('Recipe name must not be empty');
+    }
+  }
+
+  RecipeDraft normalized() {
+    validate();
+    return RecipeDraft(
+      name: name.trim(),
+      mealType: mealType.trim().isEmpty ? 'Dinner' : mealType.trim(),
+      imageAsset: imageAsset,
+      prepTimeMinutes: prepTimeMinutes,
+      servings: servings,
+      lastUsed: lastUsed,
+      ingredients: ingredients
+          .map((i) => i.trim())
+          .where((i) => i.isNotEmpty)
+          .toList(),
+      instructions: instructions
+          .map((i) => i.trim())
+          .where((i) => i.isNotEmpty)
+          .toList(),
+    );
+  }
+}

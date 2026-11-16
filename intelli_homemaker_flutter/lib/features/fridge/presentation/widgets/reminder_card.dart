@@ -111,7 +111,7 @@ class ReminderCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${item.quantity != null ? "${item.quantity!.toStringAsFixed(item.quantity! % 1 == 0 ? 0 : 1)} ${item.unitName ?? ''} · " : ""}${item.zone.label} · Hạn ${_formatDate(item.expiryDate ?? DateTime.now())}',
+                        '${item.quantity != null ? "${item.quantity!.toStringAsFixed(item.quantity! % 1 == 0 ? 0 : 1)} ${item.unitName ?? ''} · " : ""}Hạn ${_formatDate(item.expiryDate ?? DateTime.now())}',
                         style: const TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,

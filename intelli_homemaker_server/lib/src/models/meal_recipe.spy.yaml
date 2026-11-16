@@ -1,0 +1,7 @@
+class: MealRecipe
+table: meal_recipe
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  ingredients: List<Ingredient>
+  step: List<MealRecipeStep>
+  createdAt: DateTime?, defaultPersist=now

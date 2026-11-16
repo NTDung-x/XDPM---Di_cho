@@ -1,15 +1,13 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../app/app_theme.dart';
 import '../application/fridge_controller.dart';
 import '../domain/food_catalog_item.dart';
 import '../domain/fridge_item.dart';
-import '../domain/fridge_view_mode.dart';
 import 'widgets/catalog_food_picker_sheet.dart';
-import 'widgets/fridge_2_5d_view.dart';
+import 'widgets/food_card.dart';
+import 'widgets/food_filter_bar.dart';
 import 'widgets/fridge_item_card.dart';
 import 'widgets/fridge_item_editor_sheet.dart';
-import 'widgets/fridge_mode_switcher.dart';
 import 'widgets/fridge_search_dropbar.dart';
 
 class FridgeScreen extends StatefulWidget {
@@ -18,11 +16,13 @@ class FridgeScreen extends StatefulWidget {
     required this.controller,
     this.onOpenAddSheet,
     this.onOpenEditSheet,
+    this.onOpenReminders,
   });
 
   final FridgeController controller;
   final VoidCallback? onOpenAddSheet;
   final ValueChanged<FridgeItem>? onOpenEditSheet;
+  final VoidCallback? onOpenReminders;
 
   @override
   State<FridgeScreen> createState() => _FridgeScreenState();
@@ -30,13 +30,10 @@ class FridgeScreen extends StatefulWidget {
 
 class _FridgeScreenState extends State<FridgeScreen> {
   final ScrollController _scrollController = ScrollController();
-  String? _highlightedItemId;
-  Timer? _highlightTimer;
 
   @override
   void dispose() {
     _scrollController.dispose();
-    _highlightTimer?.cancel();
     super.dispose();
   }
 
@@ -129,28 +126,13 @@ class _FridgeScreenState extends State<FridgeScreen> {
   }
 
   void _scrollToItem(FridgeItem item) {
-    if (widget.controller.selectedMode == FridgeViewMode.list) {
-      showFridgeItemDetailSheet(
-        context: context,
-        item: item,
-        onEdit: () {
-          _openEditorSheet(itemToEdit: item);
-        },
-      );
-    } else {
-      // In 2.5D mode, highlight item briefly
-      setState(() {
-        _highlightedItemId = item.id;
-      });
-      _highlightTimer?.cancel();
-      _highlightTimer = Timer(const Duration(seconds: 3), () {
-        if (mounted) {
-          setState(() {
-            _highlightedItemId = null;
-          });
-        }
-      });
-    }
+    showFridgeItemDetailSheet(
+      context: context,
+      item: item,
+      onEdit: () {
+        _openEditorSheet(itemToEdit: item);
+      },
+    );
   }
 
   @override
@@ -175,7 +157,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
                   child: const Icon(Icons.notifications_outlined),
                 ),
                 tooltip: 'Nhắc nhở',
-                onPressed: () {},
+                onPressed: widget.onOpenReminders ?? () {},
               ),
               const SizedBox(width: 8),
               const CircleAvatar(
@@ -194,7 +176,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
             children: [
               // Header section: Inventory count summary & Mode switcher
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -206,12 +188,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    FridgeModeSwitcher(
-                      selectedMode: widget.controller.selectedMode,
-                      onModeChanged: widget.controller.setMode,
-                    ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     FridgeSearchDropbar(
                       query: widget.controller.searchQuery,
                       onQueryChanged: widget.controller.setSearchQuery,
@@ -222,45 +199,55 @@ class _FridgeScreenState extends State<FridgeScreen> {
                   ],
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: FoodFilterBar(
+                  categories: widget.controller.categories,
+                  selectedCategory: widget.controller.selectedCategory,
+                  onCategorySelected: widget.controller.setCategory,
+                  onAddFoodPressed: _openAddFlow,
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Nhấn giữ thẻ để xem tùy chọn',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
               const SizedBox(height: 4),
-              // Body mode switcher view
               Expanded(
-                child: widget.controller.selectedMode == FridgeViewMode.list
-                    ? _buildListView(sortedItems)
-                    : FridgeCabinetView(
-                        controller: widget.controller,
-                        highlightedItemId: _highlightedItemId,
-                        onOpenEditSheet: (item) {
-                          _openEditorSheet(itemToEdit: item);
-                        },
-                      ),
+                child: _buildGridView(sortedItems),
               ),
             ],
           ),
-          floatingActionButton:
-              widget.controller.selectedMode == FridgeViewMode.list
-              ? FloatingActionButton.extended(
-                  onPressed: _openAddFlow,
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.onPrimary,
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text(
-                    'Thêm thực phẩm',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                )
-              : null,
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: _openAddFlow,
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.onPrimary,
+            icon: const Icon(Icons.add_rounded),
+            label: const Text(
+              'Thêm thực phẩm',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
         );
       },
     );
   }
 
-  Widget _buildListView(List<FridgeItem> sortedItems) {
+  Widget _buildGridView(List<FridgeItem> sortedItems) {
     if (widget.controller.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (sortedItems.isEmpty) {
+    if (widget.controller.items.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -305,16 +292,79 @@ class _FridgeScreenState extends State<FridgeScreen> {
       );
     }
 
-    return ListView.separated(
+    if (sortedItems.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.search_off_rounded,
+                size: 64,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Không tìm thấy thực phẩm',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Không có thực phẩm nào phù hợp với bộ lọc hoặc từ khóa tìm kiếm.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () {
+                  widget.controller.clearFilters();
+                },
+                icon: const Icon(Icons.clear_all_rounded),
+                label: const Text('Xóa bộ lọc'),
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(160, 44),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return GridView.builder(
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 260,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: 0.78,
+      ),
       itemCount: sortedItems.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final item = sortedItems[index];
-        return FridgeItemCard(
+        final catalogItem = widget.controller.getCatalogItem(item.foodId);
+        return FoodCard(
           item: item,
+          catalogItem: catalogItem,
           onTap: () {
+            showFridgeItemDetailSheet(
+              context: context,
+              item: item,
+              onEdit: () {
+                _openEditorSheet(itemToEdit: item);
+              },
+            );
+          },
+          onLongPress: () {
             showFridgeItemDetailSheet(
               context: context,
               item: item,

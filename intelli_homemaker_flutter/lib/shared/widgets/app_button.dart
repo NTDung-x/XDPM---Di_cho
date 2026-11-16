@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 /// Primary action button for the Intelli Homemaker design system.
 class AppButton extends StatelessWidget {
@@ -26,12 +26,13 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final style = ElevatedButton.styleFrom(
       backgroundColor: backgroundColor ?? AppColors.primary,
       foregroundColor: foregroundColor ?? AppColors.onPrimary,
       minimumSize: Size(isFullWidth ? double.infinity : 0, height),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.md),
       ),
       elevation: 0,
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -58,10 +59,7 @@ class AppButton extends StatelessWidget {
               ],
               Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: theme.textTheme.labelLarge,
               ),
             ],
           );
@@ -97,12 +95,13 @@ class AppOutlinedButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final style = OutlinedButton.styleFrom(
       foregroundColor: textColor ?? AppColors.textPrimary,
       minimumSize: Size(isFullWidth ? double.infinity : 0, height),
       side: BorderSide(color: borderColor ?? AppColors.outline),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.md),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20),
     );
@@ -117,10 +116,7 @@ class AppOutlinedButton extends StatelessWidget {
         ],
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
+          style: theme.textTheme.labelLarge,
         ),
       ],
     );
