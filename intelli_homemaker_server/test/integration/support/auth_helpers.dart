@@ -6,8 +6,11 @@ import 'package:serverpod_test/serverpod_test.dart';
 typedef SignedInUser = ({TestSessionBuilder session, UuidValue authUserId});
 
 /// Tạo một [AuthUser] thật (vì `app_user.authUserId` có khóa ngoại) và trả về
-/// session builder đã đăng nhập bằng user đó.
-Future<SignedInUser> signedInAs(TestSessionBuilder builder) async {
+/// session builder đã đăng nhập bằng user đó, với các [scopes] cho trước.
+Future<SignedInUser> signedInAs(
+  TestSessionBuilder builder, {
+  Set<Scope> scopes = const {},
+}) async {
   final authUser = await AuthUser.db.insertRow(
     builder.build(),
     AuthUser(scopeNames: {}),
@@ -17,7 +20,7 @@ Future<SignedInUser> signedInAs(TestSessionBuilder builder) async {
     session: builder.copyWith(
       authentication: AuthenticationOverride.authenticationInfo(
         authUserId.uuid,
-        {},
+        scopes,
       ),
     ),
     authUserId: authUserId,
