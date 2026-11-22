@@ -35,7 +35,7 @@ void main() {
     });
 
     test(
-      'when query contains LIKE wildcards then they match literally',
+      'when query has special characters then they match literally',
       () async {
         await seed(['Beef', 'Pork 100%']);
         final user = await signedInAs(sessionBuilder);
@@ -46,6 +46,54 @@ void main() {
         );
 
         expect(result.map((f) => f.name), ['Pork 100%']);
+      },
+    );
+
+    test(
+      'when query has no diacritics then Vietnamese names still match',
+      () async {
+        await seed(['Thịt bò', 'Cá hồi', 'Rau muống', 'Đậu phụ']);
+        final user = await signedInAs(sessionBuilder);
+
+        Future<List<String>> find(String q) async =>
+            (await endpoints.foodItem.search(
+              user.session,
+              query: q,
+            )).map((f) => f.name).toList();
+
+        expect(await find('thit bo'), ['Thịt bò']);
+        expect(await find('CA'), ['Cá hồi']);
+        expect(await find('dau'), ['Đậu phụ']);
+        expect(await find('Rau Muống'), ['Rau muống']);
+      },
+    );
+
+    test('when query has diacritics then they match too', () async {
+      await seed(['Thịt bò', 'Thịt gà']);
+      final user = await signedInAs(sessionBuilder);
+
+      final result = await endpoints.foodItem.search(
+        user.session,
+        query: 'gà',
+      );
+
+      expect(result.map((f) => f.name), ['Thịt gà']);
+    });
+
+    test(
+      'when searching then paging applies to the filtered results',
+      () async {
+        await seed(['Thịt bò', 'Thịt gà', 'Thịt heo', 'Cá hồi']);
+        final user = await signedInAs(sessionBuilder);
+
+        final page = await endpoints.foodItem.search(
+          user.session,
+          query: 'thit',
+          limit: 2,
+          offset: 1,
+        );
+
+        expect(page.map((f) => f.name), ['Thịt gà', 'Thịt heo']);
       },
     );
 

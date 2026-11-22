@@ -1,5 +1,6 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
 import 'package:intelli_homemaker_server/src/helpers/pagination_helper.dart';
+import 'package:intelli_homemaker_server/src/helpers/string_helper.dart';
 import 'package:serverpod/serverpod.dart';
 
 /// Truy vấn danh mục thực phẩm dùng chung ([FoodItem]). Chỉ đọc.
@@ -8,34 +9,36 @@ class FoodItemService {
     return FoodItem.db.findById(session, id);
   }
 
-  /// Tìm theo tên (không phân biệt hoa thường), sắp xếp theo tên.
+  /// Tìm theo tên, sắp xếp theo tên.
   ///
-  /// Chưa bỏ dấu tiếng Việt: "ca" không khớp "cá". Muốn tìm không dấu cần
-  /// thêm cột/extension ở database, nằm ngoài phạm vi task này.
+  /// So khớp không phân biệt hoa thường và dấu tiếng Việt (dùng
+  /// [StringHelper]), ví dụ "ca" khớp "Cá hồi". Database không có hàm bỏ dấu
+  /// nên khi có [nameQuery], việc lọc và phân trang được làm trong bộ nhớ trên
+  /// toàn bộ danh mục. Khi không có [nameQuery], phân trang do database làm.
   Future<List<FoodItem>> search(
     Session session, {
     String? nameQuery,
     int? limit,
     int? offset,
-  }) {
+  }) async {
     final query = nameQuery?.trim() ?? '';
+    final pageSize = PaginationHelper.limit(limit);
+    final start = PaginationHelper.offset(offset);
 
-    return FoodItem.db.find(
-      session,
-      where: query.isEmpty
-          ? null
-          : (t) => t.name.ilike('%${_escapeLike(query)}%'),
-      orderBy: (t) => t.name,
-      limit: PaginationHelper.limit(limit),
-      offset: PaginationHelper.offset(offset),
-    );
-  }
+    if (query.isEmpty) {
+      return FoodItem.db.find(
+        session,
+        orderBy: (t) => t.name,
+        limit: pageSize,
+        offset: start,
+      );
+    }
 
-  /// Escape ký tự đặc biệt của LIKE để input người dùng chỉ khớp theo nghĩa đen.
-  String _escapeLike(String input) {
-    return input
-        .replaceAll(r'\', r'\\')
-        .replaceAll('%', r'\%')
-        .replaceAll('_', r'\_');
+    final all = await FoodItem.db.find(session, orderBy: (t) => t.name);
+    return all
+        .where((f) => StringHelper.containsNormalized(f.name, query))
+        .skip(start)
+        .take(pageSize)
+        .toList();
   }
 }
