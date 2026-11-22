@@ -17,6 +17,28 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import 'app_user.dart' as _i2j2xfrn;
+import 'category.dart' as _issw2w8j;
+import 'category_food_item.dart' as _ihd4mbt2;
+import 'family_group.dart' as _i7t9z3g1;
+import 'family_group_app_user.dart' as _iivfykzx;
+import 'food_item.dart' as _iqti4kgg;
+import 'fridge_Item.dart' as _i9vgydk0;
+import 'ingredient.dart' as _i3pvrf5x;
+import 'meal_recipe.dart' as _i4hta2am;
+import 'meal_recipe_step.dart' as _i19tcbi3;
+import 'measuring_unit.dart' as _ildps4zx;
+export 'app_user.dart';
+export 'category.dart';
+export 'category_food_item.dart';
+export 'family_group.dart';
+export 'family_group_app_user.dart';
+export 'food_item.dart';
+export 'fridge_Item.dart';
+export 'ingredient.dart';
+export 'meal_recipe.dart';
+export 'meal_recipe_step.dart';
+export 'measuring_unit.dart';
 
 class Protocol extends _is.DatabaseSerializationManager {
   Protocol._();
@@ -26,6 +48,474 @@ class Protocol extends _is.DatabaseSerializationManager {
   static final Protocol _instance = Protocol._().._registerHostProtocols();
 
   static List<_isp.TableDefinition> get targetTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'app_user',
+      dartName: 'AppUser',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'authUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'app_user_fk_0',
+          columns: ['authUserId'],
+          referenceTable: 'serverpod_auth_core_user',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'app_user_auth_user_id_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'authUserId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'category',
+      dartName: 'Category',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'description',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'category_food_item',
+      dartName: 'CategoryFoodItem',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'categoryId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'foodItemId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'category_food_item_fk_0',
+          columns: ['categoryId'],
+          referenceTable: 'category',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'category_food_item_fk_1',
+          columns: ['foodItemId'],
+          referenceTable: 'food_item',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'family_group',
+      dartName: 'FamilyGroup',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+          columnDefault: '\'\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createById',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'family_group_fk_0',
+          columns: ['createById'],
+          referenceTable: 'app_user',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'family_group_app_user',
+      dartName: 'FamilyGroupAppUser',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'familyGroupId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'appUserId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'family_group_app_user_fk_0',
+          columns: ['familyGroupId'],
+          referenceTable: 'family_group',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'family_group_app_user_fk_1',
+          columns: ['appUserId'],
+          referenceTable: 'app_user',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'food_item',
+      dartName: 'FoodItem',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'description',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+          columnDefault: '\'\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'fridge_item',
+      dartName: 'FridgeItem',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'familyId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'foodItemId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'quantity',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: true,
+          dartType: 'double?',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'measuringUnitId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'expiry',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'fridge_item_fk_0',
+          columns: ['familyId'],
+          referenceTable: 'family_group',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'fridge_item_fk_1',
+          columns: ['foodItemId'],
+          referenceTable: 'food_item',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'fridge_item_fk_2',
+          columns: ['measuringUnitId'],
+          referenceTable: 'measuring_unit',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'meal_recipe',
+      dartName: 'MealRecipe',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'ingredients',
+          columnType: _isp.ColumnType.json,
+          isNullable: false,
+          dartType: 'List<protocol:Ingredient>',
+        ),
+        _isp.ColumnDefinition(
+          name: 'step',
+          columnType: _isp.ColumnType.json,
+          isNullable: false,
+          dartType: 'List<protocol:MealRecipeStep>',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'measuring_unit',
+      dartName: 'MeasuringUnit',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'baseUnitId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'scaleFactor',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: true,
+          dartType: 'double?',
+          columnDefault: '1',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'measuring_unit_fk_0',
+          columns: ['baseUnitId'],
+          referenceTable: 'measuring_unit',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
     ..._iais.Protocol.targetTableDefinitions,
     ..._iacs.Protocol.targetTableDefinitions,
     ..._isp.Protocol.targetTableDefinitions,
@@ -58,6 +548,88 @@ class Protocol extends _is.DatabaseSerializationManager {
       }
     }
 
+    if (t == _i2j2xfrn.AppUser) {
+      return _i2j2xfrn.AppUser.fromJson(data) as T;
+    }
+    if (t == _issw2w8j.Category) {
+      return _issw2w8j.Category.fromJson(data) as T;
+    }
+    if (t == _ihd4mbt2.CategoryFoodItem) {
+      return _ihd4mbt2.CategoryFoodItem.fromJson(data) as T;
+    }
+    if (t == _i7t9z3g1.FamilyGroup) {
+      return _i7t9z3g1.FamilyGroup.fromJson(data) as T;
+    }
+    if (t == _iivfykzx.FamilyGroupAppUser) {
+      return _iivfykzx.FamilyGroupAppUser.fromJson(data) as T;
+    }
+    if (t == _iqti4kgg.FoodItem) {
+      return _iqti4kgg.FoodItem.fromJson(data) as T;
+    }
+    if (t == _i9vgydk0.FridgeItem) {
+      return _i9vgydk0.FridgeItem.fromJson(data) as T;
+    }
+    if (t == _i3pvrf5x.Ingredient) {
+      return _i3pvrf5x.Ingredient.fromJson(data) as T;
+    }
+    if (t == _i4hta2am.MealRecipe) {
+      return _i4hta2am.MealRecipe.fromJson(data) as T;
+    }
+    if (t == _i19tcbi3.MealRecipeStep) {
+      return _i19tcbi3.MealRecipeStep.fromJson(data) as T;
+    }
+    if (t == _ildps4zx.MeasuringUnit) {
+      return _ildps4zx.MeasuringUnit.fromJson(data) as T;
+    }
+    if (t == _is.getType<_i2j2xfrn.AppUser?>()) {
+      return (data != null ? _i2j2xfrn.AppUser.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_issw2w8j.Category?>()) {
+      return (data != null ? _issw2w8j.Category.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ihd4mbt2.CategoryFoodItem?>()) {
+      return (data != null ? _ihd4mbt2.CategoryFoodItem.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_i7t9z3g1.FamilyGroup?>()) {
+      return (data != null ? _i7t9z3g1.FamilyGroup.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iivfykzx.FamilyGroupAppUser?>()) {
+      return (data != null ? _iivfykzx.FamilyGroupAppUser.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_iqti4kgg.FoodItem?>()) {
+      return (data != null ? _iqti4kgg.FoodItem.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i9vgydk0.FridgeItem?>()) {
+      return (data != null ? _i9vgydk0.FridgeItem.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i3pvrf5x.Ingredient?>()) {
+      return (data != null ? _i3pvrf5x.Ingredient.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i4hta2am.MealRecipe?>()) {
+      return (data != null ? _i4hta2am.MealRecipe.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i19tcbi3.MealRecipeStep?>()) {
+      return (data != null ? _i19tcbi3.MealRecipeStep.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_ildps4zx.MeasuringUnit?>()) {
+      return (data != null ? _ildps4zx.MeasuringUnit.fromJson(data) : null)
+          as T;
+    }
+    if (t == List<_i3pvrf5x.Ingredient>) {
+      return (data as List)
+              .map((e) => deserialize<_i3pvrf5x.Ingredient>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i19tcbi3.MealRecipeStep>) {
+      return (data as List)
+              .map((e) => deserialize<_i19tcbi3.MealRecipeStep>(e))
+              .toList()
+          as T;
+    }
     try {
       return _iais.Protocol().deserialize<T>(data, t);
     } on _is.DeserializationTypeNotFoundException catch (_) {}
@@ -72,6 +644,17 @@ class Protocol extends _is.DatabaseSerializationManager {
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _i2j2xfrn.AppUser => 'AppUser',
+      _issw2w8j.Category => 'Category',
+      _ihd4mbt2.CategoryFoodItem => 'CategoryFoodItem',
+      _i7t9z3g1.FamilyGroup => 'FamilyGroup',
+      _iivfykzx.FamilyGroupAppUser => 'FamilyGroupAppUser',
+      _iqti4kgg.FoodItem => 'FoodItem',
+      _i9vgydk0.FridgeItem => 'FridgeItem',
+      _i3pvrf5x.Ingredient => 'Ingredient',
+      _i4hta2am.MealRecipe => 'MealRecipe',
+      _i19tcbi3.MealRecipeStep => 'MealRecipeStep',
+      _ildps4zx.MeasuringUnit => 'MeasuringUnit',
       _ => null,
     };
   }
@@ -88,6 +671,30 @@ class Protocol extends _is.DatabaseSerializationManager {
       );
     }
 
+    switch (data) {
+      case _i2j2xfrn.AppUser():
+        return 'AppUser';
+      case _issw2w8j.Category():
+        return 'Category';
+      case _ihd4mbt2.CategoryFoodItem():
+        return 'CategoryFoodItem';
+      case _i7t9z3g1.FamilyGroup():
+        return 'FamilyGroup';
+      case _iivfykzx.FamilyGroupAppUser():
+        return 'FamilyGroupAppUser';
+      case _iqti4kgg.FoodItem():
+        return 'FoodItem';
+      case _i9vgydk0.FridgeItem():
+        return 'FridgeItem';
+      case _i3pvrf5x.Ingredient():
+        return 'Ingredient';
+      case _i4hta2am.MealRecipe():
+        return 'MealRecipe';
+      case _i19tcbi3.MealRecipeStep():
+        return 'MealRecipeStep';
+      case _ildps4zx.MeasuringUnit():
+        return 'MeasuringUnit';
+    }
     className = _iais.Protocol().getClassNameForObject(data);
     if (className != null) {
       return className.contains('.')
@@ -112,6 +719,39 @@ class Protocol extends _is.DatabaseSerializationManager {
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'AppUser') {
+      return deserialize<_i2j2xfrn.AppUser>(data['data']);
+    }
+    if (dataClassName == 'Category') {
+      return deserialize<_issw2w8j.Category>(data['data']);
+    }
+    if (dataClassName == 'CategoryFoodItem') {
+      return deserialize<_ihd4mbt2.CategoryFoodItem>(data['data']);
+    }
+    if (dataClassName == 'FamilyGroup') {
+      return deserialize<_i7t9z3g1.FamilyGroup>(data['data']);
+    }
+    if (dataClassName == 'FamilyGroupAppUser') {
+      return deserialize<_iivfykzx.FamilyGroupAppUser>(data['data']);
+    }
+    if (dataClassName == 'FoodItem') {
+      return deserialize<_iqti4kgg.FoodItem>(data['data']);
+    }
+    if (dataClassName == 'FridgeItem') {
+      return deserialize<_i9vgydk0.FridgeItem>(data['data']);
+    }
+    if (dataClassName == 'Ingredient') {
+      return deserialize<_i3pvrf5x.Ingredient>(data['data']);
+    }
+    if (dataClassName == 'MealRecipe') {
+      return deserialize<_i4hta2am.MealRecipe>(data['data']);
+    }
+    if (dataClassName == 'MealRecipeStep') {
+      return deserialize<_i19tcbi3.MealRecipeStep>(data['data']);
+    }
+    if (dataClassName == 'MeasuringUnit') {
+      return deserialize<_ildps4zx.MeasuringUnit>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       data['className'] = dataClassName.substring(19);
@@ -152,6 +792,26 @@ class Protocol extends _is.DatabaseSerializationManager {
       if (table != null) {
         return table;
       }
+    }
+    switch (t) {
+      case _i2j2xfrn.AppUser:
+        return _i2j2xfrn.AppUser.t;
+      case _issw2w8j.Category:
+        return _issw2w8j.Category.t;
+      case _ihd4mbt2.CategoryFoodItem:
+        return _ihd4mbt2.CategoryFoodItem.t;
+      case _i7t9z3g1.FamilyGroup:
+        return _i7t9z3g1.FamilyGroup.t;
+      case _iivfykzx.FamilyGroupAppUser:
+        return _iivfykzx.FamilyGroupAppUser.t;
+      case _iqti4kgg.FoodItem:
+        return _iqti4kgg.FoodItem.t;
+      case _i9vgydk0.FridgeItem:
+        return _i9vgydk0.FridgeItem.t;
+      case _i4hta2am.MealRecipe:
+        return _i4hta2am.MealRecipe.t;
+      case _ildps4zx.MeasuringUnit:
+        return _ildps4zx.MeasuringUnit.t;
     }
     return null;
   }
