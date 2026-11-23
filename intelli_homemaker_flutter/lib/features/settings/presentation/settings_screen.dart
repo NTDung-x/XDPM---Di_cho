@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../client.dart';
 import '../application/recipes_controller.dart';
 import '../application/settings_controller.dart';
 import '../../../shared/theme/app_colors.dart';
@@ -36,6 +37,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Đóng'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmSignOut() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Đăng xuất'),
+        content: const Text(
+          'Bạn có chắc chắn muốn đăng xuất khỏi thiết bị này không?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.danger,
+            ),
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              try {
+                await defaultAuthClient.signOutDevice();
+              } catch (_) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Không thể đăng xuất. Vui lòng thử lại.'),
+                    ),
+                  );
+                }
+              }
+            },
+            child: const Text('Đăng xuất'),
           ),
         ],
       ),
@@ -105,6 +144,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: 'Xóa tài khoản',
               titleColor: AppColors.danger,
               onTap: () => _showNotConnected('Xóa tài khoản'),
+            ),
+            _SettingsTile(
+              icon: Icons.logout_rounded,
+              title: 'Đăng xuất',
+              titleColor: AppColors.danger,
+              onTap: _confirmSignOut,
             ),
           ],
         ),
