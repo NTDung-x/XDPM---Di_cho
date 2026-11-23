@@ -1,0 +1,216 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:intelli_homemaker_client/src/protocol/protocol.dart'
+    as _ihwr3b3k;
+import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'app_user.dart' as _i2j2xfrn;
+import 'food_item_instance.dart' as _intjia2q;
+
+abstract class FamilyTask
+    implements _isc.SerializableModel, _isc.ProtocolSerialization {
+  FamilyTask._({
+    this.id,
+    this.name,
+    this.description,
+    required this.items,
+    this.dueDate,
+    required this.assignedToId,
+    this.assignedTo,
+    required this.createById,
+    this.createBy,
+    this.createdAt,
+  });
+
+  factory FamilyTask({
+    _isc.UuidValue? id,
+    String? name,
+    String? description,
+    required List<_intjia2q.FoodItemInstance> items,
+    DateTime? dueDate,
+    required int assignedToId,
+    _i2j2xfrn.AppUser? assignedTo,
+    required int createById,
+    _i2j2xfrn.AppUser? createBy,
+    DateTime? createdAt,
+  }) = _FamilyTaskImpl;
+
+  factory FamilyTask.fromJson(Map<String, dynamic> jsonSerialization) {
+    return FamilyTask(
+      id: jsonSerialization['id'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
+      name: jsonSerialization['name'] as String?,
+      description: jsonSerialization['description'] as String?,
+      items: _ihwr3b3k.Protocol().deserialize<List<_intjia2q.FoodItemInstance>>(
+        jsonSerialization['items'],
+      ),
+      dueDate: jsonSerialization['dueDate'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['dueDate']),
+      assignedToId: jsonSerialization['assignedToId'] as int,
+      assignedTo: jsonSerialization['assignedTo'] == null
+          ? null
+          : _ihwr3b3k.Protocol().deserialize<_i2j2xfrn.AppUser>(
+              jsonSerialization['assignedTo'],
+            ),
+      createById: jsonSerialization['createById'] as int,
+      createBy: jsonSerialization['createBy'] == null
+          ? null
+          : _ihwr3b3k.Protocol().deserialize<_i2j2xfrn.AppUser>(
+              jsonSerialization['createBy'],
+            ),
+      createdAt: jsonSerialization['createdAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+    );
+  }
+
+  /// The database id, set if the object has been inserted into the
+  /// database or if it has been fetched from the database. Otherwise,
+  /// the id will be null.
+  _isc.UuidValue? id;
+
+  String? name;
+
+  String? description;
+
+  List<_intjia2q.FoodItemInstance> items;
+
+  DateTime? dueDate;
+
+  int assignedToId;
+
+  _i2j2xfrn.AppUser? assignedTo;
+
+  int createById;
+
+  _i2j2xfrn.AppUser? createBy;
+
+  DateTime? createdAt;
+
+  /// Returns a shallow copy of this [FamilyTask]
+  /// with some or all fields replaced by the given arguments.
+  @_isc.useResult
+  FamilyTask copyWith({
+    _isc.UuidValue? id,
+    String? name,
+    String? description,
+    List<_intjia2q.FoodItemInstance>? items,
+    DateTime? dueDate,
+    int? assignedToId,
+    _i2j2xfrn.AppUser? assignedTo,
+    int? createById,
+    _i2j2xfrn.AppUser? createBy,
+    DateTime? createdAt,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'FamilyTask',
+      if (id != null) 'id': id?.toJson(),
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      'items': items.toJson(valueToJson: (v) => v.toJson()),
+      if (dueDate != null) 'dueDate': dueDate?.toJson(),
+      'assignedToId': assignedToId,
+      if (assignedTo != null) 'assignedTo': assignedTo?.toJson(),
+      'createById': createById,
+      if (createBy != null) 'createBy': createBy?.toJson(),
+      if (createdAt != null) 'createdAt': createdAt?.toJson(),
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'FamilyTask',
+      if (id != null) 'id': id?.toJson(),
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      'items': items.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      if (dueDate != null) 'dueDate': dueDate?.toJson(),
+      'assignedToId': assignedToId,
+      if (assignedTo != null) 'assignedTo': assignedTo?.toJsonForProtocol(),
+      'createById': createById,
+      if (createBy != null) 'createBy': createBy?.toJsonForProtocol(),
+      if (createdAt != null) 'createdAt': createdAt?.toJson(),
+    };
+  }
+
+  @override
+  String toString() {
+    return _isc.SerializationManager.encode(this);
+  }
+}
+
+class _Undefined {}
+
+class _FamilyTaskImpl extends FamilyTask {
+  _FamilyTaskImpl({
+    _isc.UuidValue? id,
+    String? name,
+    String? description,
+    required List<_intjia2q.FoodItemInstance> items,
+    DateTime? dueDate,
+    required int assignedToId,
+    _i2j2xfrn.AppUser? assignedTo,
+    required int createById,
+    _i2j2xfrn.AppUser? createBy,
+    DateTime? createdAt,
+  }) : super._(
+         id: id,
+         name: name,
+         description: description,
+         items: items,
+         dueDate: dueDate,
+         assignedToId: assignedToId,
+         assignedTo: assignedTo,
+         createById: createById,
+         createBy: createBy,
+         createdAt: createdAt,
+       );
+
+  /// Returns a shallow copy of this [FamilyTask]
+  /// with some or all fields replaced by the given arguments.
+  @_isc.useResult
+  @override
+  FamilyTask copyWith({
+    Object? id = _Undefined,
+    Object? name = _Undefined,
+    Object? description = _Undefined,
+    List<_intjia2q.FoodItemInstance>? items,
+    Object? dueDate = _Undefined,
+    int? assignedToId,
+    Object? assignedTo = _Undefined,
+    int? createById,
+    Object? createBy = _Undefined,
+    Object? createdAt = _Undefined,
+  }) {
+    return FamilyTask(
+      id: id is _isc.UuidValue? ? id : this.id,
+      name: name is String? ? name : this.name,
+      description: description is String? ? description : this.description,
+      items: items ?? this.items.map((e0) => e0.copyWith()).toList(),
+      dueDate: dueDate is DateTime? ? dueDate : this.dueDate,
+      assignedToId: assignedToId ?? this.assignedToId,
+      assignedTo: assignedTo is _i2j2xfrn.AppUser?
+          ? assignedTo
+          : this.assignedTo?.copyWith(),
+      createById: createById ?? this.createById,
+      createBy: createBy is _i2j2xfrn.AppUser?
+          ? createBy
+          : this.createBy?.copyWith(),
+      createdAt: createdAt is DateTime? ? createdAt : this.createdAt,
+    );
+  }
+}

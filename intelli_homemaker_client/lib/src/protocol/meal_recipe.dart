@@ -13,7 +13,7 @@
 import 'package:intelli_homemaker_client/src/protocol/protocol.dart'
     as _ihwr3b3k;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
-import 'ingredient.dart' as _i3pvrf5x;
+import 'food_item_instance.dart' as _intjia2q;
 import 'meal_recipe_step.dart' as _i19tcbi3;
 
 abstract class MealRecipe
@@ -27,7 +27,7 @@ abstract class MealRecipe
 
   factory MealRecipe({
     _isc.UuidValue? id,
-    required List<_i3pvrf5x.Ingredient> ingredients,
+    required List<_intjia2q.FoodItemInstance> ingredients,
     required List<_i19tcbi3.MealRecipeStep> step,
     DateTime? createdAt,
   }) = _MealRecipeImpl;
@@ -37,9 +37,10 @@ abstract class MealRecipe
       id: jsonSerialization['id'] == null
           ? null
           : _isc.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
-      ingredients: _ihwr3b3k.Protocol().deserialize<List<_i3pvrf5x.Ingredient>>(
-        jsonSerialization['ingredients'],
-      ),
+      ingredients: _ihwr3b3k.Protocol()
+          .deserialize<List<_intjia2q.FoodItemInstance>>(
+            jsonSerialization['ingredients'],
+          ),
       step: _ihwr3b3k.Protocol().deserialize<List<_i19tcbi3.MealRecipeStep>>(
         jsonSerialization['step'],
       ),
@@ -54,7 +55,7 @@ abstract class MealRecipe
   /// the id will be null.
   _isc.UuidValue? id;
 
-  List<_i3pvrf5x.Ingredient> ingredients;
+  List<_intjia2q.FoodItemInstance> ingredients;
 
   List<_i19tcbi3.MealRecipeStep> step;
 
@@ -65,7 +66,7 @@ abstract class MealRecipe
   @_isc.useResult
   MealRecipe copyWith({
     _isc.UuidValue? id,
-    List<_i3pvrf5x.Ingredient>? ingredients,
+    List<_intjia2q.FoodItemInstance>? ingredients,
     List<_i19tcbi3.MealRecipeStep>? step,
     DateTime? createdAt,
   });
@@ -104,7 +105,7 @@ class _Undefined {}
 class _MealRecipeImpl extends MealRecipe {
   _MealRecipeImpl({
     _isc.UuidValue? id,
-    required List<_i3pvrf5x.Ingredient> ingredients,
+    required List<_intjia2q.FoodItemInstance> ingredients,
     required List<_i19tcbi3.MealRecipeStep> step,
     DateTime? createdAt,
   }) : super._(
@@ -120,7 +121,7 @@ class _MealRecipeImpl extends MealRecipe {
   @override
   MealRecipe copyWith({
     Object? id = _Undefined,
-    List<_i3pvrf5x.Ingredient>? ingredients,
+    List<_intjia2q.FoodItemInstance>? ingredients,
     List<_i19tcbi3.MealRecipeStep>? step,
     Object? createdAt = _Undefined,
   }) {
