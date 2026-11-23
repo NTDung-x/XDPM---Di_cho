@@ -29,6 +29,7 @@ import 'meal_plan_entry.dart' as _iecttyo8;
 import 'meal_recipe.dart' as _i4hta2am;
 import 'meal_recipe_step.dart' as _i19tcbi3;
 import 'measuring_unit.dart' as _ildps4zx;
+import 'scheduled_notify_instance.dart' as _i17kiril;
 export 'app_user.dart';
 export 'category.dart';
 export 'category_food_item.dart';
@@ -42,6 +43,7 @@ export 'meal_plan_entry.dart';
 export 'meal_recipe.dart';
 export 'meal_recipe_step.dart';
 export 'measuring_unit.dart';
+export 'scheduled_notify_instance.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager {
@@ -117,6 +119,9 @@ class Protocol extends _isc.SerializationManager {
     if (t == _ildps4zx.MeasuringUnit) {
       return _ildps4zx.MeasuringUnit.fromJson(data) as T;
     }
+    if (t == _i17kiril.ScheduledNotifyInstance) {
+      return _i17kiril.ScheduledNotifyInstance.fromJson(data) as T;
+    }
     if (t == _isc.getType<_i2j2xfrn.AppUser?>()) {
       return (data != null ? _i2j2xfrn.AppUser.fromJson(data) : null) as T;
     }
@@ -160,6 +165,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_ildps4zx.MeasuringUnit?>()) {
       return (data != null ? _ildps4zx.MeasuringUnit.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_i17kiril.ScheduledNotifyInstance?>()) {
+      return (data != null
+              ? _i17kiril.ScheduledNotifyInstance.fromJson(data)
+              : null)
           as T;
     }
     if (t == List<_intjia2q.FoodItemInstance>) {
@@ -206,6 +217,7 @@ class Protocol extends _isc.SerializationManager {
       _i4hta2am.MealRecipe => 'MealRecipe',
       _i19tcbi3.MealRecipeStep => 'MealRecipeStep',
       _ildps4zx.MeasuringUnit => 'MeasuringUnit',
+      _i17kiril.ScheduledNotifyInstance => 'ScheduledNotifyInstance',
       _ => null,
     };
   }
@@ -249,6 +261,8 @@ class Protocol extends _isc.SerializationManager {
         return 'MealRecipeStep';
       case _ildps4zx.MeasuringUnit():
         return 'MeasuringUnit';
+      case _i17kiril.ScheduledNotifyInstance():
+        return 'ScheduledNotifyInstance';
     }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -309,6 +323,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'MeasuringUnit') {
       return deserialize<_ildps4zx.MeasuringUnit>(data['data']);
+    }
+    if (dataClassName == 'ScheduledNotifyInstance') {
+      return deserialize<_i17kiril.ScheduledNotifyInstance>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       data['className'] = dataClassName.substring(19);
