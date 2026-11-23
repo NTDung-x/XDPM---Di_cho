@@ -1,4 +1,4 @@
-class: Ingredient
+class: FoodItemInstance
 fields:
   foodItem: FoodItem?
   quantity: double, default=0
