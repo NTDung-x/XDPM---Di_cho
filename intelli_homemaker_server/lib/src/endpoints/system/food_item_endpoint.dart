@@ -1,5 +1,5 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
-import 'package:intelli_homemaker_server/src/services/food_item_service.dart';
+import 'package:intelli_homemaker_server/src/services/system/food_item_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
 
