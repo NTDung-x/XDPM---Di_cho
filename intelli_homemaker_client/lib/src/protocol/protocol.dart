@@ -19,6 +19,8 @@ import 'package:intelli_homemaker_client/src/protocol/family_group.dart'
     as _ia8mvgin;
 import 'package:intelli_homemaker_client/src/protocol/family_group_app_user.dart'
     as _ialmqlwy;
+import 'package:intelli_homemaker_client/src/protocol/family_task.dart'
+    as _ijd0lc37;
 import 'package:intelli_homemaker_client/src/protocol/food_item.dart'
     as _ixm5jmpo;
 import 'package:intelli_homemaker_client/src/protocol/meal_recipe.dart'
@@ -222,6 +224,12 @@ class Protocol extends _isc.SerializationManager {
     if (t == List<_ialmqlwy.FamilyGroupAppUser>) {
       return (data as List)
               .map((e) => deserialize<_ialmqlwy.FamilyGroupAppUser>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ijd0lc37.FamilyTask>) {
+      return (data as List)
+              .map((e) => deserialize<_ijd0lc37.FamilyTask>(e))
               .toList()
           as T;
     }

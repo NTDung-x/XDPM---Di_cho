@@ -18,6 +18,11 @@ familyGroup:
   - addMemberByEmail:
   - removeMember:
   - delete:
+familyTask:
+  - listByFamily:
+  - getById:
+  - update:
+  - delete:
 mealRecipe:
   - create:
   - getById:

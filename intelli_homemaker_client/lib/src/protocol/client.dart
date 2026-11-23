@@ -22,6 +22,8 @@ import 'package:intelli_homemaker_client/src/protocol/family_group.dart'
     as _ia8mvgin;
 import 'package:intelli_homemaker_client/src/protocol/family_group_app_user.dart'
     as _ialmqlwy;
+import 'package:intelli_homemaker_client/src/protocol/family_task.dart'
+    as _ijd0lc37;
 import 'package:intelli_homemaker_client/src/protocol/food_item.dart'
     as _ixm5jmpo;
 import 'package:intelli_homemaker_client/src/protocol/meal_recipe.dart'
@@ -350,6 +352,66 @@ class EndpointFamilyGroup extends _isc.EndpointRef {
         'familyGroup',
         'delete',
         {'groupId': groupId},
+      );
+}
+
+/// API quản lý công việc gia đình ([FamilyTask]).
+///
+/// Yêu cầu đăng nhập. Mọi thao tác đều kiểm tra quyền thành viên trong nhóm gia đình
+/// tương ứng trước khi xử lý.
+/// {@category Endpoint}
+class EndpointFamilyTask extends _isc.EndpointRef {
+  EndpointFamilyTask(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'familyTask';
+
+  /// Lấy danh sách công việc của nhóm gia đình [familyGroupId].
+  ///
+  /// Người gọi phải là thành viên của nhóm.
+  _ida.Future<List<_ijd0lc37.FamilyTask>> listByFamily(
+    _isc.UuidValue familyGroupId, {
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_ijd0lc37.FamilyTask>>(
+    'familyTask',
+    'listByFamily',
+    {
+      'familyGroupId': familyGroupId,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Lấy chi tiết công việc theo [taskId].
+  ///
+  /// Người gọi phải là thành viên của nhóm gia đình sở hữu công việc này.
+  _ida.Future<_ijd0lc37.FamilyTask> getById(_isc.UuidValue taskId) =>
+      caller.callServerEndpoint<_ijd0lc37.FamilyTask>(
+        'familyTask',
+        'getById',
+        {'taskId': taskId},
+      );
+
+  /// Cập nhật thông tin công việc.
+  ///
+  /// Người gọi phải là thành viên của nhóm gia đình sở hữu công việc này.
+  /// Nếu chỉ định người thực hiện mới (`assignedToId`), người đó cũng phải là thành viên nhóm.
+  _ida.Future<_ijd0lc37.FamilyTask> update(_ijd0lc37.FamilyTask task) =>
+      caller.callServerEndpoint<_ijd0lc37.FamilyTask>(
+        'familyTask',
+        'update',
+        {'task': task},
+      );
+
+  /// Xóa công việc theo [taskId].
+  ///
+  /// Người gọi phải là thành viên của nhóm gia đình sở hữu công việc này.
+  _ida.Future<bool> delete(_isc.UuidValue taskId) =>
+      caller.callServerEndpoint<bool>(
+        'familyTask',
+        'delete',
+        {'taskId': taskId},
       );
 }
 
@@ -782,6 +844,7 @@ class Client extends _isc.ServerpodClientShared {
     emailIdp = EndpointEmailIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
     familyGroup = EndpointFamilyGroup(this);
+    familyTask = EndpointFamilyTask(this);
     mealRecipe = EndpointMealRecipe(this);
     userAdmin = EndpointUserAdmin(this);
     categoryAdmin = EndpointCategoryAdmin(this);
@@ -798,6 +861,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointJwtRefresh jwtRefresh;
 
   late final EndpointFamilyGroup familyGroup;
+
+  late final EndpointFamilyTask familyTask;
 
   late final EndpointMealRecipe mealRecipe;
 
@@ -822,6 +887,7 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
     'familyGroup': familyGroup,
+    'familyTask': familyTask,
     'mealRecipe': mealRecipe,
     'userAdmin': userAdmin,
     'categoryAdmin': categoryAdmin,

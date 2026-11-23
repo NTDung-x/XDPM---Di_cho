@@ -10,6 +10,8 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:intelli_homemaker_server/src/generated/family_task.dart'
+    as _in30pp4x;
 import 'package:intelli_homemaker_server/src/generated/meal_recipe.dart'
     as _ivpng59x;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -20,6 +22,7 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/family_group_endpoint.dart' as _is7fgvcm;
+import '../endpoints/family_task_endpoint.dart' as _iac57e8u;
 import '../endpoints/meal_recipe_endpoint.dart' as _iw8wqjnk;
 import '../endpoints/system/app_user_admin_endpoint.dart' as _ifaoy76d;
 import '../endpoints/system/category_admin_endpoint.dart' as _iis72jmi;
@@ -49,6 +52,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'familyGroup',
+          null,
+        ),
+      'familyTask': _iac57e8u.FamilyTaskEndpoint()
+        ..initialize(
+          server,
+          'familyTask',
           null,
         ),
       'mealRecipe': _iw8wqjnk.MealRecipeEndpoint()
@@ -477,6 +486,104 @@ class Endpoints extends _is.EndpointDispatch {
                       .delete(
                         session,
                         params['groupId'],
+                      ),
+        ),
+      },
+    );
+    connectors['familyTask'] = _is.EndpointConnector(
+      name: 'familyTask',
+      endpoint: endpoints['familyTask']!,
+      methodConnectors: {
+        'listByFamily': _is.MethodConnector(
+          name: 'listByFamily',
+          params: {
+            'familyGroupId': _is.ParameterDescription(
+              name: 'familyGroupId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['familyTask'] as _iac57e8u.FamilyTaskEndpoint)
+                      .listByFamily(
+                        session,
+                        params['familyGroupId'],
+                        limit: params['limit'],
+                        offset: params['offset'],
+                      ),
+        ),
+        'getById': _is.MethodConnector(
+          name: 'getById',
+          params: {
+            'taskId': _is.ParameterDescription(
+              name: 'taskId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['familyTask'] as _iac57e8u.FamilyTaskEndpoint)
+                      .getById(
+                        session,
+                        params['taskId'],
+                      ),
+        ),
+        'update': _is.MethodConnector(
+          name: 'update',
+          params: {
+            'task': _is.ParameterDescription(
+              name: 'task',
+              type: _is.getType<_in30pp4x.FamilyTask>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['familyTask'] as _iac57e8u.FamilyTaskEndpoint)
+                      .update(
+                        session,
+                        params['task'],
+                      ),
+        ),
+        'delete': _is.MethodConnector(
+          name: 'delete',
+          params: {
+            'taskId': _is.ParameterDescription(
+              name: 'taskId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['familyTask'] as _iac57e8u.FamilyTaskEndpoint)
+                      .delete(
+                        session,
+                        params['taskId'],
                       ),
         ),
       },
