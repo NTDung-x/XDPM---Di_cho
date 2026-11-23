@@ -165,6 +165,25 @@ Nằm trong `intelli_homemaker_server/lib/src/services/`:
   - `create(session, task, {creatorAppUserId})`: Tạo task với validation (name, description, items).
   - `update(session, task)`: Cập nhật task (name, description, items, dueDate, assignedToId).
   - `delete(session, taskId)`: Xóa task.
+- **`ScheduledNotifyInstanceService`** (`scheduled_notify_instance_service.dart`):
+  - Dịch vụ nội bộ quản lý các thông báo được lập lịch ([ScheduledNotifyInstance]).
+  - Không expose endpoint ra client (chờ tích hợp cronjob và push notification sau này).
+  - `listForTarget(session, targetAppUserId, {limit, offset})`: Danh sách thông báo cho một người dùng.
+  - `getById(session, id)`: Chi tiết một thông báo.
+  - `create(session, instance)`, `createBatch(session, instances)`: Tạo thông báo đơn lẻ hoặc theo lô (bất biến sau khi tạo).
+  - `delete(session, id)`: Xóa thông báo.
+- **`MealPlanEntryService`** (`meal_plan_entry_service.dart`):
+  - `listForFamily(session, familyGroupId, {limit, offset})`: Lấy danh sách kế hoạch bữa ăn theo nhóm gia đình.
+  - `getById(session, id)`: Chi tiết kế hoạch bữa ăn kèm nhóm gia đình.
+  - `create(session, entry)`: Tạo kế hoạch bữa ăn; kiểm tra món ăn có ID phải tồn tại trong DB, món tự do (không có ID) được lưu tuần tự trực tiếp.
+  - `update(session, entry)`: Cập nhật món ăn, mô tả, thời gian bữa ăn.
+  - `delete(session, id)`: Xóa kế hoạch bữa ăn.
+- **`FridgeItemService`** (`fridge_item_service.dart`):
+  - `listForFamily(session, familyGroupId, {limit, offset})`: Danh sách thực phẩm trong tủ lạnh của nhóm kèm `FoodItem` và `MeasuringUnit`.
+  - `getById(session, id)`: Chi tiết thực phẩm trong tủ lạnh kèm quan hệ.
+  - `create(session, item)`: Thêm thực phẩm vào tủ lạnh; kiểm tra số lượng > 0, thực phẩm và đơn vị đo lường phải tồn tại.
+  - `update(session, item)`: Cập nhật thực phẩm, số lượng, đơn vị, hạn sử dụng.
+  - `delete(session, id)`: Xóa thực phẩm khỏi tủ lạnh.
 
 ### 3.2. Nghiệp vụ Nấu ăn & Master Data Hệ thống
 - **`MealRecipeService`** (`meal_recipe_service.dart`):
@@ -201,11 +220,23 @@ Nằm trong `intelli_homemaker_server/lib/src/endpoints/`:
   - `removeMember`: Xóa thành viên (trưởng nhóm hoặc tự rời).
   - `delete`: Xóa nhóm (chỉ trưởng nhóm).
 - **`FamilyTaskEndpoint`** (`family_task_endpoint.dart`):
+  - `create(task)`: Tạo công việc mới (chỉ thành viên nhóm; người được giao phải là thành viên; tự động tạo thông báo nhắc việc nếu có hạn chót).
   - `listByFamily(familyGroupId, ...)`: Xem danh sách task (chỉ thành viên nhóm).
   - `getById(taskId)`: Xem chi tiết task (chỉ thành viên nhóm).
   - `update(task)`: Sửa task (thành viên nhóm; người được giao mới phải là thành viên).
   - `delete(taskId)`: Xóa task (chỉ thành viên nhóm).
-  - *(Lưu ý: method `create` sẽ được bổ sung khi có `schedule_task_service`).*
+- **`MealPlanEntryEndpoint`** (`meal_plan_entry_endpoint.dart`):
+  - `create(entry)`: Lập kế hoạch bữa ăn mới (mọi thành viên nhóm).
+  - `listByFamily(familyGroupId, ...)`: Xem danh sách kế hoạch bữa ăn theo thứ tự thời gian.
+  - `getById(id)`: Xem chi tiết một kế hoạch bữa ăn.
+  - `update(entry)`: Chỉnh sửa kế hoạch bữa ăn.
+  - `delete(id)`: Xóa kế hoạch bữa ăn.
+- **`FridgeItemEndpoint`** (`fridge_item_endpoint.dart`):
+  - `create(item)`: Thêm thực phẩm vào tủ lạnh (mọi thành viên nhóm; nếu có hạn sử dụng, tự động lập lịch thông báo cho tất cả thành viên hiện tại trong nhóm).
+  - `listByFamily(familyGroupId, ...)`: Xem danh sách thực phẩm trong tủ lạnh.
+  - `getById(id)`: Xem chi tiết thực phẩm trong tủ lạnh.
+  - `update(item)`: Cập nhật số lượng, đơn vị, hạn dùng (không sửa thông báo cũ).
+  - `delete(id)`: Xóa thực phẩm khỏi tủ lạnh (không xóa thông báo cũ).
 - **`MealRecipeEndpoint`** (`meal_recipe_endpoint.dart`):
   - `create`: Tạo công thức mới.
   - `getById`: Đọc công thức.
