@@ -26,6 +26,8 @@ import 'package:intelli_homemaker_client/src/protocol/family_task.dart'
     as _ijd0lc37;
 import 'package:intelli_homemaker_client/src/protocol/food_item.dart'
     as _ixm5jmpo;
+import 'package:intelli_homemaker_client/src/protocol/fridge_Item.dart'
+    as _ifbb5uaf;
 import 'package:intelli_homemaker_client/src/protocol/meal_plan_entry.dart'
     as _ilmf0lor;
 import 'package:intelli_homemaker_client/src/protocol/meal_recipe.dart'
@@ -426,6 +428,69 @@ class EndpointFamilyTask extends _isc.EndpointRef {
         'familyTask',
         'delete',
         {'taskId': taskId},
+      );
+}
+
+/// API quản lý thực phẩm trong tủ lạnh gia đình ([FridgeItem]).
+///
+/// Yêu cầu đăng nhập. Mọi thành viên trong nhóm gia đình đều có quyền xem, thêm,
+/// sửa và xóa thực phẩm trong tủ lạnh của nhóm.
+/// {@category Endpoint}
+class EndpointFridgeItem extends _isc.EndpointRef {
+  EndpointFridgeItem(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'fridgeItem';
+
+  /// Lấy danh sách thực phẩm trong tủ lạnh của nhóm gia đình [familyGroupId].
+  _ida.Future<List<_ifbb5uaf.FridgeItem>> listByFamily(
+    _isc.UuidValue familyGroupId, {
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_ifbb5uaf.FridgeItem>>(
+    'fridgeItem',
+    'listByFamily',
+    {
+      'familyGroupId': familyGroupId,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Lấy chi tiết thực phẩm trong tủ lạnh theo [id].
+  _ida.Future<_ifbb5uaf.FridgeItem> getById(_isc.UuidValue id) =>
+      caller.callServerEndpoint<_ifbb5uaf.FridgeItem>(
+        'fridgeItem',
+        'getById',
+        {'id': id},
+      );
+
+  /// Thêm thực phẩm vào tủ lạnh.
+  ///
+  /// Nếu thực phẩm có hạn sử dụng (`expiry`), hệ thống sẽ tự động lên lịch thông báo
+  /// nhắc hết hạn cho tất cả thành viên hiện tại trong nhóm gia đình.
+  _ida.Future<_ifbb5uaf.FridgeItem> create(_ifbb5uaf.FridgeItem item) =>
+      caller.callServerEndpoint<_ifbb5uaf.FridgeItem>(
+        'fridgeItem',
+        'create',
+        {'item': item},
+      );
+
+  /// Cập nhật thực phẩm trong tủ lạnh.
+  /// Không tự động thay đổi thông báo đã lập lịch trước đó.
+  _ida.Future<_ifbb5uaf.FridgeItem> update(_ifbb5uaf.FridgeItem item) =>
+      caller.callServerEndpoint<_ifbb5uaf.FridgeItem>(
+        'fridgeItem',
+        'update',
+        {'item': item},
+      );
+
+  /// Xóa thực phẩm khỏi tủ lạnh theo [id].
+  _ida.Future<bool> delete(_isc.UuidValue id) =>
+      caller.callServerEndpoint<bool>(
+        'fridgeItem',
+        'delete',
+        {'id': id},
       );
 }
 
@@ -918,6 +983,7 @@ class Client extends _isc.ServerpodClientShared {
     jwtRefresh = EndpointJwtRefresh(this);
     familyGroup = EndpointFamilyGroup(this);
     familyTask = EndpointFamilyTask(this);
+    fridgeItem = EndpointFridgeItem(this);
     mealPlanEntry = EndpointMealPlanEntry(this);
     mealRecipe = EndpointMealRecipe(this);
     userAdmin = EndpointUserAdmin(this);
@@ -937,6 +1003,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointFamilyGroup familyGroup;
 
   late final EndpointFamilyTask familyTask;
+
+  late final EndpointFridgeItem fridgeItem;
 
   late final EndpointMealPlanEntry mealPlanEntry;
 
@@ -964,6 +1032,7 @@ class Client extends _isc.ServerpodClientShared {
     'jwtRefresh': jwtRefresh,
     'familyGroup': familyGroup,
     'familyTask': familyTask,
+    'fridgeItem': fridgeItem,
     'mealPlanEntry': mealPlanEntry,
     'mealRecipe': mealRecipe,
     'userAdmin': userAdmin,

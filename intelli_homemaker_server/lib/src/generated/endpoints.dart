@@ -12,6 +12,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:intelli_homemaker_server/src/generated/family_task.dart'
     as _in30pp4x;
+import 'package:intelli_homemaker_server/src/generated/fridge_Item.dart'
+    as _iopgzxz2;
 import 'package:intelli_homemaker_server/src/generated/meal_plan_entry.dart'
     as _iex3noqm;
 import 'package:intelli_homemaker_server/src/generated/meal_recipe.dart'
@@ -25,6 +27,7 @@ import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/family_group_endpoint.dart' as _is7fgvcm;
 import '../endpoints/family_task_endpoint.dart' as _iac57e8u;
+import '../endpoints/fridge_item_endpoint.dart' as _id6k2vj4;
 import '../endpoints/meal_plan_entry_endpoint.dart' as _i9wzaosp;
 import '../endpoints/meal_recipe_endpoint.dart' as _iw8wqjnk;
 import '../endpoints/system/app_user_admin_endpoint.dart' as _ifaoy76d;
@@ -61,6 +64,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'familyTask',
+          null,
+        ),
+      'fridgeItem': _id6k2vj4.FridgeItemEndpoint()
+        ..initialize(
+          server,
+          'fridgeItem',
           null,
         ),
       'mealPlanEntry': _i9wzaosp.MealPlanEntryEndpoint()
@@ -613,6 +622,124 @@ class Endpoints extends _is.EndpointDispatch {
                       .delete(
                         session,
                         params['taskId'],
+                      ),
+        ),
+      },
+    );
+    connectors['fridgeItem'] = _is.EndpointConnector(
+      name: 'fridgeItem',
+      endpoint: endpoints['fridgeItem']!,
+      methodConnectors: {
+        'listByFamily': _is.MethodConnector(
+          name: 'listByFamily',
+          params: {
+            'familyGroupId': _is.ParameterDescription(
+              name: 'familyGroupId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['fridgeItem'] as _id6k2vj4.FridgeItemEndpoint)
+                      .listByFamily(
+                        session,
+                        params['familyGroupId'],
+                        limit: params['limit'],
+                        offset: params['offset'],
+                      ),
+        ),
+        'getById': _is.MethodConnector(
+          name: 'getById',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['fridgeItem'] as _id6k2vj4.FridgeItemEndpoint)
+                      .getById(
+                        session,
+                        params['id'],
+                      ),
+        ),
+        'create': _is.MethodConnector(
+          name: 'create',
+          params: {
+            'item': _is.ParameterDescription(
+              name: 'item',
+              type: _is.getType<_iopgzxz2.FridgeItem>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['fridgeItem'] as _id6k2vj4.FridgeItemEndpoint)
+                      .create(
+                        session,
+                        params['item'],
+                      ),
+        ),
+        'update': _is.MethodConnector(
+          name: 'update',
+          params: {
+            'item': _is.ParameterDescription(
+              name: 'item',
+              type: _is.getType<_iopgzxz2.FridgeItem>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['fridgeItem'] as _id6k2vj4.FridgeItemEndpoint)
+                      .update(
+                        session,
+                        params['item'],
+                      ),
+        ),
+        'delete': _is.MethodConnector(
+          name: 'delete',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['fridgeItem'] as _id6k2vj4.FridgeItemEndpoint)
+                      .delete(
+                        session,
+                        params['id'],
                       ),
         ),
       },

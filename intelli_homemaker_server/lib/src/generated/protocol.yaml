@@ -24,6 +24,12 @@ familyTask:
   - getById:
   - update:
   - delete:
+fridgeItem:
+  - listByFamily:
+  - getById:
+  - create:
+  - update:
+  - delete:
 mealPlanEntry:
   - listByFamily:
   - getById:
