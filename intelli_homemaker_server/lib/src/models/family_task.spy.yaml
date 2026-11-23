@@ -5,7 +5,8 @@ fields:
   name: String?, defaultPersist=''
   description: String?, defaultPersist=''
   items: List<FoodItemInstance>
-  dueDate: DateTime?, defaultPersist=now
+  familyGroup: FamilyGroup?, relation
   assignedTo: AppUser?, relation
   createBy: AppUser?, relation
+  dueDate: DateTime?, defaultPersist=now
   createdAt: DateTime?, defaultPersist=now

@@ -11,6 +11,10 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:intelli_homemaker_server/src/generated/app_user.dart'
+    as _ifdf3km9;
+import 'package:intelli_homemaker_server/src/generated/category.dart'
+    as _ipqjuy63;
 import 'package:intelli_homemaker_server/src/generated/family_group.dart'
     as _i3powr5x;
 import 'package:intelli_homemaker_server/src/generated/family_group_app_user.dart'
@@ -19,6 +23,8 @@ import 'package:intelli_homemaker_server/src/generated/food_item.dart'
     as _i75wpk44;
 import 'package:intelli_homemaker_server/src/generated/meal_recipe.dart'
     as _ivpng59x;
+import 'package:intelli_homemaker_server/src/generated/measuring_unit.dart'
+    as _iimgs5v6;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
@@ -347,11 +353,10 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'List<protocol:FoodItemInstance>',
         ),
         _isp.ColumnDefinition(
-          name: 'dueDate',
-          columnType: _isp.ColumnType.timestampWithoutTimeZone,
-          isNullable: true,
-          dartType: 'DateTime?',
-          columnDefault: 'now',
+          name: 'familyGroupId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
         ),
         _isp.ColumnDefinition(
           name: 'assignedToId',
@@ -366,6 +371,13 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'int',
         ),
         _isp.ColumnDefinition(
+          name: 'dueDate',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
           name: 'createdAt',
           columnType: _isp.ColumnType.timestampWithoutTimeZone,
           isNullable: true,
@@ -376,6 +388,16 @@ class Protocol extends _is.DatabaseSerializationManager {
       foreignKeys: [
         _isp.ForeignKeyDefinition(
           constraintName: 'family_task_fk_0',
+          columns: ['familyGroupId'],
+          referenceTable: 'family_group',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'family_task_fk_1',
           columns: ['assignedToId'],
           referenceTable: 'app_user',
           referenceTableSchema: 'public',
@@ -385,7 +407,7 @@ class Protocol extends _is.DatabaseSerializationManager {
           matchType: null,
         ),
         _isp.ForeignKeyDefinition(
-          constraintName: 'family_task_fk_1',
+          constraintName: 'family_task_fk_2',
           columns: ['createById'],
           referenceTable: 'app_user',
           referenceTableSchema: 'public',
@@ -543,10 +565,10 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'UuidValue',
         ),
         _isp.ColumnDefinition(
-          name: 'items',
+          name: 'meals',
           columnType: _isp.ColumnType.json,
           isNullable: true,
-          dartType: 'List<protocol:FoodItemInstance>?',
+          dartType: 'List<protocol:MealRecipe>?',
         ),
         _isp.ColumnDefinition(
           name: 'description',
@@ -864,10 +886,16 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
-    if (t == _is.getType<List<_intjia2q.FoodItemInstance>?>()) {
+    if (t == List<_i4hta2am.MealRecipe>) {
+      return (data as List)
+              .map((e) => deserialize<_i4hta2am.MealRecipe>(e))
+              .toList()
+          as T;
+    }
+    if (t == _is.getType<List<_i4hta2am.MealRecipe>?>()) {
       return (data != null
               ? (data as List)
-                    .map((e) => deserialize<_intjia2q.FoodItemInstance>(e))
+                    .map((e) => deserialize<_i4hta2am.MealRecipe>(e))
                     .toList()
               : null)
           as T;
@@ -890,15 +918,33 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_ivpng59x.MealRecipe>) {
+      return (data as List)
+              .map((e) => deserialize<_ivpng59x.MealRecipe>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ifdf3km9.AppUser>) {
+      return (data as List)
+              .map((e) => deserialize<_ifdf3km9.AppUser>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ipqjuy63.Category>) {
+      return (data as List)
+              .map((e) => deserialize<_ipqjuy63.Category>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i75wpk44.FoodItem>) {
       return (data as List)
               .map((e) => deserialize<_i75wpk44.FoodItem>(e))
               .toList()
           as T;
     }
-    if (t == List<_ivpng59x.MealRecipe>) {
+    if (t == List<_iimgs5v6.MeasuringUnit>) {
       return (data as List)
-              .map((e) => deserialize<_ivpng59x.MealRecipe>(e))
+              .map((e) => deserialize<_iimgs5v6.MeasuringUnit>(e))
               .toList()
           as T;
     }

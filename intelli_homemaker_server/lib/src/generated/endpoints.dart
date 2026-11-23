@@ -20,9 +20,14 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/family_group_endpoint.dart' as _is7fgvcm;
-import '../endpoints/food_item_admin_endpoint.dart' as _ijc2cvrh;
-import '../endpoints/food_item_endpoint.dart' as _i4xhf66b;
 import '../endpoints/meal_recipe_endpoint.dart' as _iw8wqjnk;
+import '../endpoints/system/app_user_admin_endpoint.dart' as _ifaoy76d;
+import '../endpoints/system/category_admin_endpoint.dart' as _iis72jmi;
+import '../endpoints/system/category_endpoint.dart' as _iwsngajf;
+import '../endpoints/system/food_item_admin_endpoint.dart' as _it89sx7r;
+import '../endpoints/system/food_item_endpoint.dart' as _ikz5giy9;
+import '../endpoints/system/measuring_unit_admin_endpoint.dart' as _ii16ul12;
+import '../endpoints/system/measuring_unit_endpoint.dart' as _ir9e9ju4;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -46,22 +51,52 @@ class Endpoints extends _is.EndpointDispatch {
           'familyGroup',
           null,
         ),
-      'foodItemAdmin': _ijc2cvrh.FoodItemAdminEndpoint()
+      'mealRecipe': _iw8wqjnk.MealRecipeEndpoint()
+        ..initialize(
+          server,
+          'mealRecipe',
+          null,
+        ),
+      'userAdmin': _ifaoy76d.UserAdminEndpoint()
+        ..initialize(
+          server,
+          'userAdmin',
+          null,
+        ),
+      'categoryAdmin': _iis72jmi.CategoryAdminEndpoint()
+        ..initialize(
+          server,
+          'categoryAdmin',
+          null,
+        ),
+      'category': _iwsngajf.CategoryEndpoint()
+        ..initialize(
+          server,
+          'category',
+          null,
+        ),
+      'foodItemAdmin': _it89sx7r.FoodItemAdminEndpoint()
         ..initialize(
           server,
           'foodItemAdmin',
           null,
         ),
-      'foodItem': _i4xhf66b.FoodItemEndpoint()
+      'foodItem': _ikz5giy9.FoodItemEndpoint()
         ..initialize(
           server,
           'foodItem',
           null,
         ),
-      'mealRecipe': _iw8wqjnk.MealRecipeEndpoint()
+      'measuringUnitAdmin': _ii16ul12.MeasuringUnitAdminEndpoint()
         ..initialize(
           server,
-          'mealRecipe',
+          'measuringUnitAdmin',
+          null,
+        ),
+      'measuringUnit': _ir9e9ju4.MeasuringUnitEndpoint()
+        ..initialize(
+          server,
+          'measuringUnit',
           null,
         ),
     };
@@ -446,149 +481,6 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
-    connectors['foodItemAdmin'] = _is.EndpointConnector(
-      name: 'foodItemAdmin',
-      endpoint: endpoints['foodItemAdmin']!,
-      methodConnectors: {
-        'create': _is.MethodConnector(
-          name: 'create',
-          params: {
-            'name': _is.ParameterDescription(
-              name: 'name',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-            'description': _is.ParameterDescription(
-              name: 'description',
-              type: _is.getType<String?>(),
-              nullable: true,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async =>
-                  (endpoints['foodItemAdmin']
-                          as _ijc2cvrh.FoodItemAdminEndpoint)
-                      .create(
-                        session,
-                        params['name'],
-                        description: params['description'],
-                      ),
-        ),
-        'update': _is.MethodConnector(
-          name: 'update',
-          params: {
-            'id': _is.ParameterDescription(
-              name: 'id',
-              type: _is.getType<_is.UuidValue>(),
-              nullable: false,
-            ),
-            'name': _is.ParameterDescription(
-              name: 'name',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-            'description': _is.ParameterDescription(
-              name: 'description',
-              type: _is.getType<String?>(),
-              nullable: true,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async =>
-                  (endpoints['foodItemAdmin']
-                          as _ijc2cvrh.FoodItemAdminEndpoint)
-                      .update(
-                        session,
-                        params['id'],
-                        params['name'],
-                        description: params['description'],
-                      ),
-        ),
-        'delete': _is.MethodConnector(
-          name: 'delete',
-          params: {
-            'id': _is.ParameterDescription(
-              name: 'id',
-              type: _is.getType<_is.UuidValue>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async =>
-                  (endpoints['foodItemAdmin']
-                          as _ijc2cvrh.FoodItemAdminEndpoint)
-                      .delete(
-                        session,
-                        params['id'],
-                      ),
-        ),
-      },
-    );
-    connectors['foodItem'] = _is.EndpointConnector(
-      name: 'foodItem',
-      endpoint: endpoints['foodItem']!,
-      methodConnectors: {
-        'getById': _is.MethodConnector(
-          name: 'getById',
-          params: {
-            'id': _is.ParameterDescription(
-              name: 'id',
-              type: _is.getType<_is.UuidValue>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async =>
-                  (endpoints['foodItem'] as _i4xhf66b.FoodItemEndpoint).getById(
-                    session,
-                    params['id'],
-                  ),
-        ),
-        'search': _is.MethodConnector(
-          name: 'search',
-          params: {
-            'query': _is.ParameterDescription(
-              name: 'query',
-              type: _is.getType<String?>(),
-              nullable: true,
-            ),
-            'limit': _is.ParameterDescription(
-              name: 'limit',
-              type: _is.getType<int?>(),
-              nullable: true,
-            ),
-            'offset': _is.ParameterDescription(
-              name: 'offset',
-              type: _is.getType<int?>(),
-              nullable: true,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async =>
-                  (endpoints['foodItem'] as _i4xhf66b.FoodItemEndpoint).search(
-                    session,
-                    query: params['query'],
-                    limit: params['limit'],
-                    offset: params['offset'],
-                  ),
-        ),
-      },
-    );
     connectors['mealRecipe'] = _is.EndpointConnector(
       name: 'mealRecipe',
       endpoint: endpoints['mealRecipe']!,
@@ -655,6 +547,687 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
                       .list(
                         session,
+                        limit: params['limit'],
+                        offset: params['offset'],
+                      ),
+        ),
+      },
+    );
+    connectors['userAdmin'] = _is.EndpointConnector(
+      name: 'userAdmin',
+      endpoint: endpoints['userAdmin']!,
+      methodConnectors: {
+        'listUsers': _is.MethodConnector(
+          name: 'listUsers',
+          params: {
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['userAdmin'] as _ifaoy76d.UserAdminEndpoint)
+                  .listUsers(
+                    session,
+                    limit: params['limit'],
+                    offset: params['offset'],
+                  ),
+        ),
+        'findByEmail': _is.MethodConnector(
+          name: 'findByEmail',
+          params: {
+            'email': _is.ParameterDescription(
+              name: 'email',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['userAdmin'] as _ifaoy76d.UserAdminEndpoint)
+                  .findByEmail(
+                    session,
+                    params['email'],
+                  ),
+        ),
+        'getEmail': _is.MethodConnector(
+          name: 'getEmail',
+          params: {
+            'authUserId': _is.ParameterDescription(
+              name: 'authUserId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['userAdmin'] as _ifaoy76d.UserAdminEndpoint)
+                  .getEmail(
+                    session,
+                    params['authUserId'],
+                  ),
+        ),
+        'setAdminRole': _is.MethodConnector(
+          name: 'setAdminRole',
+          params: {
+            'authUserId': _is.ParameterDescription(
+              name: 'authUserId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'isAdmin': _is.ParameterDescription(
+              name: 'isAdmin',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['userAdmin'] as _ifaoy76d.UserAdminEndpoint)
+                  .setAdminRole(
+                    session,
+                    params['authUserId'],
+                    params['isAdmin'],
+                  ),
+        ),
+        'setBlocked': _is.MethodConnector(
+          name: 'setBlocked',
+          params: {
+            'authUserId': _is.ParameterDescription(
+              name: 'authUserId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'blocked': _is.ParameterDescription(
+              name: 'blocked',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['userAdmin'] as _ifaoy76d.UserAdminEndpoint)
+                  .setBlocked(
+                    session,
+                    params['authUserId'],
+                    params['blocked'],
+                  ),
+        ),
+        'deleteUser': _is.MethodConnector(
+          name: 'deleteUser',
+          params: {
+            'authUserId': _is.ParameterDescription(
+              name: 'authUserId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['userAdmin'] as _ifaoy76d.UserAdminEndpoint)
+                  .deleteUser(
+                    session,
+                    params['authUserId'],
+                  ),
+        ),
+      },
+    );
+    connectors['categoryAdmin'] = _is.EndpointConnector(
+      name: 'categoryAdmin',
+      endpoint: endpoints['categoryAdmin']!,
+      methodConnectors: {
+        'create': _is.MethodConnector(
+          name: 'create',
+          params: {
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'description': _is.ParameterDescription(
+              name: 'description',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['categoryAdmin']
+                          as _iis72jmi.CategoryAdminEndpoint)
+                      .create(
+                        session,
+                        params['name'],
+                        description: params['description'],
+                      ),
+        ),
+        'update': _is.MethodConnector(
+          name: 'update',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'description': _is.ParameterDescription(
+              name: 'description',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['categoryAdmin']
+                          as _iis72jmi.CategoryAdminEndpoint)
+                      .update(
+                        session,
+                        params['id'],
+                        params['name'],
+                        description: params['description'],
+                      ),
+        ),
+        'delete': _is.MethodConnector(
+          name: 'delete',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['categoryAdmin']
+                          as _iis72jmi.CategoryAdminEndpoint)
+                      .delete(
+                        session,
+                        params['id'],
+                      ),
+        ),
+        'assignFoodItem': _is.MethodConnector(
+          name: 'assignFoodItem',
+          params: {
+            'categoryId': _is.ParameterDescription(
+              name: 'categoryId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'foodItemId': _is.ParameterDescription(
+              name: 'foodItemId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['categoryAdmin']
+                          as _iis72jmi.CategoryAdminEndpoint)
+                      .assignFoodItem(
+                        session,
+                        params['categoryId'],
+                        params['foodItemId'],
+                      ),
+        ),
+        'removeFoodItem': _is.MethodConnector(
+          name: 'removeFoodItem',
+          params: {
+            'categoryId': _is.ParameterDescription(
+              name: 'categoryId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'foodItemId': _is.ParameterDescription(
+              name: 'foodItemId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['categoryAdmin']
+                          as _iis72jmi.CategoryAdminEndpoint)
+                      .removeFoodItem(
+                        session,
+                        params['categoryId'],
+                        params['foodItemId'],
+                      ),
+        ),
+      },
+    );
+    connectors['category'] = _is.EndpointConnector(
+      name: 'category',
+      endpoint: endpoints['category']!,
+      methodConnectors: {
+        'getById': _is.MethodConnector(
+          name: 'getById',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['category'] as _iwsngajf.CategoryEndpoint).getById(
+                    session,
+                    params['id'],
+                  ),
+        ),
+        'search': _is.MethodConnector(
+          name: 'search',
+          params: {
+            'query': _is.ParameterDescription(
+              name: 'query',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['category'] as _iwsngajf.CategoryEndpoint).search(
+                    session,
+                    query: params['query'],
+                    limit: params['limit'],
+                    offset: params['offset'],
+                  ),
+        ),
+        'listFoodItems': _is.MethodConnector(
+          name: 'listFoodItems',
+          params: {
+            'categoryId': _is.ParameterDescription(
+              name: 'categoryId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['category'] as _iwsngajf.CategoryEndpoint)
+                  .listFoodItems(
+                    session,
+                    params['categoryId'],
+                  ),
+        ),
+        'listCategoriesForFoodItem': _is.MethodConnector(
+          name: 'listCategoriesForFoodItem',
+          params: {
+            'foodItemId': _is.ParameterDescription(
+              name: 'foodItemId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['category'] as _iwsngajf.CategoryEndpoint)
+                  .listCategoriesForFoodItem(
+                    session,
+                    params['foodItemId'],
+                  ),
+        ),
+      },
+    );
+    connectors['foodItemAdmin'] = _is.EndpointConnector(
+      name: 'foodItemAdmin',
+      endpoint: endpoints['foodItemAdmin']!,
+      methodConnectors: {
+        'create': _is.MethodConnector(
+          name: 'create',
+          params: {
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'description': _is.ParameterDescription(
+              name: 'description',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['foodItemAdmin']
+                          as _it89sx7r.FoodItemAdminEndpoint)
+                      .create(
+                        session,
+                        params['name'],
+                        description: params['description'],
+                      ),
+        ),
+        'update': _is.MethodConnector(
+          name: 'update',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'description': _is.ParameterDescription(
+              name: 'description',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['foodItemAdmin']
+                          as _it89sx7r.FoodItemAdminEndpoint)
+                      .update(
+                        session,
+                        params['id'],
+                        params['name'],
+                        description: params['description'],
+                      ),
+        ),
+        'delete': _is.MethodConnector(
+          name: 'delete',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['foodItemAdmin']
+                          as _it89sx7r.FoodItemAdminEndpoint)
+                      .delete(
+                        session,
+                        params['id'],
+                      ),
+        ),
+      },
+    );
+    connectors['foodItem'] = _is.EndpointConnector(
+      name: 'foodItem',
+      endpoint: endpoints['foodItem']!,
+      methodConnectors: {
+        'getById': _is.MethodConnector(
+          name: 'getById',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['foodItem'] as _ikz5giy9.FoodItemEndpoint).getById(
+                    session,
+                    params['id'],
+                  ),
+        ),
+        'search': _is.MethodConnector(
+          name: 'search',
+          params: {
+            'query': _is.ParameterDescription(
+              name: 'query',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['foodItem'] as _ikz5giy9.FoodItemEndpoint).search(
+                    session,
+                    query: params['query'],
+                    limit: params['limit'],
+                    offset: params['offset'],
+                  ),
+        ),
+      },
+    );
+    connectors['measuringUnitAdmin'] = _is.EndpointConnector(
+      name: 'measuringUnitAdmin',
+      endpoint: endpoints['measuringUnitAdmin']!,
+      methodConnectors: {
+        'create': _is.MethodConnector(
+          name: 'create',
+          params: {
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'baseUnitId': _is.ParameterDescription(
+              name: 'baseUnitId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'scaleFactor': _is.ParameterDescription(
+              name: 'scaleFactor',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['measuringUnitAdmin']
+                          as _ii16ul12.MeasuringUnitAdminEndpoint)
+                      .create(
+                        session,
+                        params['name'],
+                        baseUnitId: params['baseUnitId'],
+                        scaleFactor: params['scaleFactor'],
+                      ),
+        ),
+        'update': _is.MethodConnector(
+          name: 'update',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'baseUnitId': _is.ParameterDescription(
+              name: 'baseUnitId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'scaleFactor': _is.ParameterDescription(
+              name: 'scaleFactor',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['measuringUnitAdmin']
+                          as _ii16ul12.MeasuringUnitAdminEndpoint)
+                      .update(
+                        session,
+                        params['id'],
+                        params['name'],
+                        baseUnitId: params['baseUnitId'],
+                        scaleFactor: params['scaleFactor'],
+                      ),
+        ),
+        'delete': _is.MethodConnector(
+          name: 'delete',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['measuringUnitAdmin']
+                          as _ii16ul12.MeasuringUnitAdminEndpoint)
+                      .delete(
+                        session,
+                        params['id'],
+                      ),
+        ),
+      },
+    );
+    connectors['measuringUnit'] = _is.EndpointConnector(
+      name: 'measuringUnit',
+      endpoint: endpoints['measuringUnit']!,
+      methodConnectors: {
+        'getById': _is.MethodConnector(
+          name: 'getById',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['measuringUnit']
+                          as _ir9e9ju4.MeasuringUnitEndpoint)
+                      .getById(
+                        session,
+                        params['id'],
+                      ),
+        ),
+        'list': _is.MethodConnector(
+          name: 'list',
+          params: {
+            'query': _is.ParameterDescription(
+              name: 'query',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'baseUnitId': _is.ParameterDescription(
+              name: 'baseUnitId',
+              type: _is.getType<_is.UuidValue?>(),
+              nullable: true,
+            ),
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['measuringUnit']
+                          as _ir9e9ju4.MeasuringUnitEndpoint)
+                      .list(
+                        session,
+                        query: params['query'],
+                        baseUnitId: params['baseUnitId'],
                         limit: params['limit'],
                         offset: params['offset'],
                       ),

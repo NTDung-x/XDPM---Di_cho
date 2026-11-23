@@ -24,6 +24,12 @@ class _AdminScreenState extends State<AdminScreen> {
   String filter = 'Tất cả';
 
   @override
+  void initState() {
+    super.initState();
+    store.loadAll();
+  }
+
+  @override
   void dispose() {
     search.dispose();
     store.dispose();

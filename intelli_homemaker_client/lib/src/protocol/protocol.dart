@@ -11,6 +11,10 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:intelli_homemaker_client/src/protocol/app_user.dart'
+    as _ik066mrt;
+import 'package:intelli_homemaker_client/src/protocol/category.dart'
+    as _i84vwr39;
 import 'package:intelli_homemaker_client/src/protocol/family_group.dart'
     as _ia8mvgin;
 import 'package:intelli_homemaker_client/src/protocol/family_group_app_user.dart'
@@ -19,6 +23,8 @@ import 'package:intelli_homemaker_client/src/protocol/food_item.dart'
     as _ixm5jmpo;
 import 'package:intelli_homemaker_client/src/protocol/meal_recipe.dart'
     as _i4di53mu;
+import 'package:intelli_homemaker_client/src/protocol/measuring_unit.dart'
+    as _iwlxyl1a;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -187,10 +193,16 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
-    if (t == _isc.getType<List<_intjia2q.FoodItemInstance>?>()) {
+    if (t == List<_i4hta2am.MealRecipe>) {
+      return (data as List)
+              .map((e) => deserialize<_i4hta2am.MealRecipe>(e))
+              .toList()
+          as T;
+    }
+    if (t == _isc.getType<List<_i4hta2am.MealRecipe>?>()) {
       return (data != null
               ? (data as List)
-                    .map((e) => deserialize<_intjia2q.FoodItemInstance>(e))
+                    .map((e) => deserialize<_i4hta2am.MealRecipe>(e))
                     .toList()
               : null)
           as T;
@@ -213,15 +225,33 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_i4di53mu.MealRecipe>) {
+      return (data as List)
+              .map((e) => deserialize<_i4di53mu.MealRecipe>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ik066mrt.AppUser>) {
+      return (data as List)
+              .map((e) => deserialize<_ik066mrt.AppUser>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i84vwr39.Category>) {
+      return (data as List)
+              .map((e) => deserialize<_i84vwr39.Category>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ixm5jmpo.FoodItem>) {
       return (data as List)
               .map((e) => deserialize<_ixm5jmpo.FoodItem>(e))
               .toList()
           as T;
     }
-    if (t == List<_i4di53mu.MealRecipe>) {
+    if (t == List<_iwlxyl1a.MeasuringUnit>) {
       return (data as List)
-              .map((e) => deserialize<_i4di53mu.MealRecipe>(e))
+              .map((e) => deserialize<_iwlxyl1a.MeasuringUnit>(e))
               .toList()
           as T;
     }

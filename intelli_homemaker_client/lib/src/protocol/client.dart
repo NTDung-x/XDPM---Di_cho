@@ -12,6 +12,12 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'package:http/http.dart' as _i85jenna;
+import 'package:intelli_homemaker_client/src/protocol/app_user.dart'
+    as _ik066mrt;
+import 'package:intelli_homemaker_client/src/protocol/category.dart'
+    as _i84vwr39;
+import 'package:intelli_homemaker_client/src/protocol/category_food_item.dart'
+    as _izcqmkb1;
 import 'package:intelli_homemaker_client/src/protocol/family_group.dart'
     as _ia8mvgin;
 import 'package:intelli_homemaker_client/src/protocol/family_group_app_user.dart'
@@ -20,6 +26,8 @@ import 'package:intelli_homemaker_client/src/protocol/food_item.dart'
     as _ixm5jmpo;
 import 'package:intelli_homemaker_client/src/protocol/meal_recipe.dart'
     as _i4di53mu;
+import 'package:intelli_homemaker_client/src/protocol/measuring_unit.dart'
+    as _iwlxyl1a;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -345,6 +353,236 @@ class EndpointFamilyGroup extends _isc.EndpointRef {
       );
 }
 
+/// API công thức nấu ăn.
+///
+/// Mọi người dùng đã đăng nhập được tạo và đọc công thức. Hiện không có
+/// update/delete: bảng `meal_recipe` không lưu người tạo nên chưa thể giới hạn
+/// quyền sửa/xóa theo chủ sở hữu.
+/// {@category Endpoint}
+class EndpointMealRecipe extends _isc.EndpointRef {
+  EndpointMealRecipe(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'mealRecipe';
+
+  /// Tạo công thức. `id` và `createdAt` trong [recipe] bị bỏ qua.
+  _ida.Future<_i4di53mu.MealRecipe> create(_i4di53mu.MealRecipe recipe) =>
+      caller.callServerEndpoint<_i4di53mu.MealRecipe>(
+        'mealRecipe',
+        'create',
+        {'recipe': recipe},
+      );
+
+  _ida.Future<_i4di53mu.MealRecipe> getById(_isc.UuidValue id) =>
+      caller.callServerEndpoint<_i4di53mu.MealRecipe>(
+        'mealRecipe',
+        'getById',
+        {'id': id},
+      );
+
+  /// Công thức mới nhất trước. [limit] mặc định 20, tối đa 100.
+  _ida.Future<List<_i4di53mu.MealRecipe>> list({
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_i4di53mu.MealRecipe>>(
+    'mealRecipe',
+    'list',
+    {
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+}
+
+/// API quản trị tài khoản người dùng hệ thống.
+/// Chỉ người dùng [Scope.admin] mới gọi được.
+/// {@category Endpoint}
+class EndpointUserAdmin extends _isc.EndpointRef {
+  EndpointUserAdmin(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'userAdmin';
+
+  /// Lấy danh sách tài khoản
+  _ida.Future<List<_ik066mrt.AppUser>> listUsers({
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_ik066mrt.AppUser>>(
+    'userAdmin',
+    'listUsers',
+    {
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Tìm tài khoản theo email đăng nhập
+  _ida.Future<_ik066mrt.AppUser?> findByEmail(String email) =>
+      caller.callServerEndpoint<_ik066mrt.AppUser?>(
+        'userAdmin',
+        'findByEmail',
+        {'email': email},
+      );
+
+  /// Lấy email theo [authUserId].
+  _ida.Future<String?> getEmail(_isc.UuidValue authUserId) =>
+      caller.callServerEndpoint<String?>(
+        'userAdmin',
+        'getEmail',
+        {'authUserId': authUserId},
+      );
+
+  /// Cấp / gỡ quyền Admin
+  _ida.Future<_ik066mrt.AppUser> setAdminRole(
+    _isc.UuidValue authUserId,
+    bool isAdmin,
+  ) => caller.callServerEndpoint<_ik066mrt.AppUser>(
+    'userAdmin',
+    'setAdminRole',
+    {
+      'authUserId': authUserId,
+      'isAdmin': isAdmin,
+    },
+  );
+
+  /// Khóa / mở khóa tài khoản.
+  _ida.Future<_ik066mrt.AppUser> setBlocked(
+    _isc.UuidValue authUserId,
+    bool blocked,
+  ) => caller.callServerEndpoint<_ik066mrt.AppUser>(
+    'userAdmin',
+    'setBlocked',
+    {
+      'authUserId': authUserId,
+      'blocked': blocked,
+    },
+  );
+
+  /// Xóa tài khoản
+  _ida.Future<void> deleteUser(_isc.UuidValue authUserId) =>
+      caller.callServerEndpoint<void>(
+        'userAdmin',
+        'deleteUser',
+        {'authUserId': authUserId},
+      );
+}
+
+/// API quản trị danh mục thực phẩm: thêm, sửa, xóa và gán/gỡ thực phẩm.
+/// Chỉ người dùng có scope [Scope.admin] mới gọi được.
+/// {@category Endpoint}
+class EndpointCategoryAdmin extends _isc.EndpointRef {
+  EndpointCategoryAdmin(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'categoryAdmin';
+
+  _ida.Future<_i84vwr39.Category> create(
+    String name, {
+    String? description,
+  }) => caller.callServerEndpoint<_i84vwr39.Category>(
+    'categoryAdmin',
+    'create',
+    {
+      'name': name,
+      'description': description,
+    },
+  );
+
+  _ida.Future<_i84vwr39.Category> update(
+    _isc.UuidValue id,
+    String name, {
+    String? description,
+  }) => caller.callServerEndpoint<_i84vwr39.Category>(
+    'categoryAdmin',
+    'update',
+    {
+      'id': id,
+      'name': name,
+      'description': description,
+    },
+  );
+
+  _ida.Future<void> delete(_isc.UuidValue id) =>
+      caller.callServerEndpoint<void>(
+        'categoryAdmin',
+        'delete',
+        {'id': id},
+      );
+
+  _ida.Future<_izcqmkb1.CategoryFoodItem> assignFoodItem(
+    _isc.UuidValue categoryId,
+    _isc.UuidValue foodItemId,
+  ) => caller.callServerEndpoint<_izcqmkb1.CategoryFoodItem>(
+    'categoryAdmin',
+    'assignFoodItem',
+    {
+      'categoryId': categoryId,
+      'foodItemId': foodItemId,
+    },
+  );
+
+  _ida.Future<void> removeFoodItem(
+    _isc.UuidValue categoryId,
+    _isc.UuidValue foodItemId,
+  ) => caller.callServerEndpoint<void>(
+    'categoryAdmin',
+    'removeFoodItem',
+    {
+      'categoryId': categoryId,
+      'foodItemId': foodItemId,
+    },
+  );
+}
+
+/// API danh mục thực phẩm. Người dùng thường chỉ được đọc.
+/// {@category Endpoint}
+class EndpointCategory extends _isc.EndpointRef {
+  EndpointCategory(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'category';
+
+  _ida.Future<_i84vwr39.Category> getById(_isc.UuidValue id) =>
+      caller.callServerEndpoint<_i84vwr39.Category>(
+        'category',
+        'getById',
+        {'id': id},
+      );
+
+  /// Tìm danh mục theo tên. [limit] mặc định 20, tối đa 100.
+  _ida.Future<List<_i84vwr39.Category>> search({
+    String? query,
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_i84vwr39.Category>>(
+    'category',
+    'search',
+    {
+      'query': query,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Danh sách thực phẩm thuộc một danh mục.
+  _ida.Future<List<_ixm5jmpo.FoodItem>> listFoodItems(
+    _isc.UuidValue categoryId,
+  ) => caller.callServerEndpoint<List<_ixm5jmpo.FoodItem>>(
+    'category',
+    'listFoodItems',
+    {'categoryId': categoryId},
+  );
+
+  /// Danh sách danh mục của một thực phẩm.
+  _ida.Future<List<_i84vwr39.Category>> listCategoriesForFoodItem(
+    _isc.UuidValue foodItemId,
+  ) => caller.callServerEndpoint<List<_i84vwr39.Category>>(
+    'category',
+    'listCategoriesForFoodItem',
+    {'foodItemId': foodItemId},
+  );
+}
+
 /// API quản trị danh mục thực phẩm: thêm, sửa, xóa.
 ///
 /// Chỉ người dùng có scope [Scope.admin] mới gọi được; người dùng thường chỉ
@@ -423,41 +661,80 @@ class EndpointFoodItem extends _isc.EndpointRef {
   );
 }
 
-/// API công thức nấu ăn.
-///
-/// Mọi người dùng đã đăng nhập được tạo và đọc công thức. Hiện không có
-/// update/delete: bảng `meal_recipe` không lưu người tạo nên chưa thể giới hạn
-/// quyền sửa/xóa theo chủ sở hữu.
+/// API quản trị đơn vị đo lường: thêm, sửa, xóa.
+/// Chỉ người dùng có scope [Scope.admin] mới gọi được.
 /// {@category Endpoint}
-class EndpointMealRecipe extends _isc.EndpointRef {
-  EndpointMealRecipe(_isc.EndpointCaller caller) : super(caller);
+class EndpointMeasuringUnitAdmin extends _isc.EndpointRef {
+  EndpointMeasuringUnitAdmin(_isc.EndpointCaller caller) : super(caller);
 
   @override
-  String get name => 'mealRecipe';
+  String get name => 'measuringUnitAdmin';
 
-  /// Tạo công thức. `id` và `createdAt` trong [recipe] bị bỏ qua.
-  _ida.Future<_i4di53mu.MealRecipe> create(_i4di53mu.MealRecipe recipe) =>
-      caller.callServerEndpoint<_i4di53mu.MealRecipe>(
-        'mealRecipe',
-        'create',
-        {'recipe': recipe},
+  _ida.Future<_iwlxyl1a.MeasuringUnit> create(
+    String name, {
+    required _isc.UuidValue baseUnitId,
+    double? scaleFactor,
+  }) => caller.callServerEndpoint<_iwlxyl1a.MeasuringUnit>(
+    'measuringUnitAdmin',
+    'create',
+    {
+      'name': name,
+      'baseUnitId': baseUnitId,
+      'scaleFactor': scaleFactor,
+    },
+  );
+
+  _ida.Future<_iwlxyl1a.MeasuringUnit> update(
+    _isc.UuidValue id,
+    String name, {
+    required _isc.UuidValue baseUnitId,
+    double? scaleFactor,
+  }) => caller.callServerEndpoint<_iwlxyl1a.MeasuringUnit>(
+    'measuringUnitAdmin',
+    'update',
+    {
+      'id': id,
+      'name': name,
+      'baseUnitId': baseUnitId,
+      'scaleFactor': scaleFactor,
+    },
+  );
+
+  _ida.Future<void> delete(_isc.UuidValue id) =>
+      caller.callServerEndpoint<void>(
+        'measuringUnitAdmin',
+        'delete',
+        {'id': id},
       );
+}
 
-  _ida.Future<_i4di53mu.MealRecipe> getById(_isc.UuidValue id) =>
-      caller.callServerEndpoint<_i4di53mu.MealRecipe>(
-        'mealRecipe',
+/// API đơn vị đo lường. Người dùng thường chỉ được đọc.
+/// {@category Endpoint}
+class EndpointMeasuringUnit extends _isc.EndpointRef {
+  EndpointMeasuringUnit(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'measuringUnit';
+
+  _ida.Future<_iwlxyl1a.MeasuringUnit> getById(_isc.UuidValue id) =>
+      caller.callServerEndpoint<_iwlxyl1a.MeasuringUnit>(
+        'measuringUnit',
         'getById',
         {'id': id},
       );
 
-  /// Công thức mới nhất trước. [limit] mặc định 20, tối đa 100.
-  _ida.Future<List<_i4di53mu.MealRecipe>> list({
+  /// Tìm đơn vị đo theo tên hoặc theo đơn vị gốc.
+  _ida.Future<List<_iwlxyl1a.MeasuringUnit>> list({
+    String? query,
+    _isc.UuidValue? baseUnitId,
     int? limit,
     int? offset,
-  }) => caller.callServerEndpoint<List<_i4di53mu.MealRecipe>>(
-    'mealRecipe',
+  }) => caller.callServerEndpoint<List<_iwlxyl1a.MeasuringUnit>>(
+    'measuringUnit',
     'list',
     {
+      'query': query,
+      'baseUnitId': baseUnitId,
       'limit': limit,
       'offset': offset,
     },
@@ -505,9 +782,14 @@ class Client extends _isc.ServerpodClientShared {
     emailIdp = EndpointEmailIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
     familyGroup = EndpointFamilyGroup(this);
+    mealRecipe = EndpointMealRecipe(this);
+    userAdmin = EndpointUserAdmin(this);
+    categoryAdmin = EndpointCategoryAdmin(this);
+    category = EndpointCategory(this);
     foodItemAdmin = EndpointFoodItemAdmin(this);
     foodItem = EndpointFoodItem(this);
-    mealRecipe = EndpointMealRecipe(this);
+    measuringUnitAdmin = EndpointMeasuringUnitAdmin(this);
+    measuringUnit = EndpointMeasuringUnit(this);
     modules = Modules(this);
   }
 
@@ -517,11 +799,21 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointFamilyGroup familyGroup;
 
+  late final EndpointMealRecipe mealRecipe;
+
+  late final EndpointUserAdmin userAdmin;
+
+  late final EndpointCategoryAdmin categoryAdmin;
+
+  late final EndpointCategory category;
+
   late final EndpointFoodItemAdmin foodItemAdmin;
 
   late final EndpointFoodItem foodItem;
 
-  late final EndpointMealRecipe mealRecipe;
+  late final EndpointMeasuringUnitAdmin measuringUnitAdmin;
+
+  late final EndpointMeasuringUnit measuringUnit;
 
   late final Modules modules;
 
@@ -530,9 +822,14 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
     'familyGroup': familyGroup,
+    'mealRecipe': mealRecipe,
+    'userAdmin': userAdmin,
+    'categoryAdmin': categoryAdmin,
+    'category': category,
     'foodItemAdmin': foodItemAdmin,
     'foodItem': foodItem,
-    'mealRecipe': mealRecipe,
+    'measuringUnitAdmin': measuringUnitAdmin,
+    'measuringUnit': measuringUnit,
   };
 
   @override

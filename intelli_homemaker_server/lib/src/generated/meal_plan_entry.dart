@@ -15,7 +15,7 @@ import 'package:intelli_homemaker_server/src/generated/protocol.dart'
     as _i6dd99fd;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'family_group.dart' as _i7t9z3g1;
-import 'food_item_instance.dart' as _intjia2q;
+import 'meal_recipe.dart' as _i4hta2am;
 
 abstract class MealPlanEntry
     implements _is.TableRow<_is.UuidValue?>, _is.ProtocolSerialization {
@@ -23,7 +23,7 @@ abstract class MealPlanEntry
     this.id,
     required this.familyGroupId,
     this.familyGroup,
-    this.items,
+    this.meals,
     this.description,
     this.scheduledAt,
     this.createdAt,
@@ -33,7 +33,7 @@ abstract class MealPlanEntry
     _is.UuidValue? id,
     required _is.UuidValue familyGroupId,
     _i7t9z3g1.FamilyGroup? familyGroup,
-    List<_intjia2q.FoodItemInstance>? items,
+    List<_i4hta2am.MealRecipe>? meals,
     String? description,
     DateTime? scheduledAt,
     DateTime? createdAt,
@@ -52,10 +52,10 @@ abstract class MealPlanEntry
           : _i6dd99fd.Protocol().deserialize<_i7t9z3g1.FamilyGroup>(
               jsonSerialization['familyGroup'],
             ),
-      items: jsonSerialization['items'] == null
+      meals: jsonSerialization['meals'] == null
           ? null
-          : _i6dd99fd.Protocol().deserialize<List<_intjia2q.FoodItemInstance>>(
-              jsonSerialization['items'],
+          : _i6dd99fd.Protocol().deserialize<List<_i4hta2am.MealRecipe>>(
+              jsonSerialization['meals'],
             ),
       description: jsonSerialization['description'] as String?,
       scheduledAt: jsonSerialization['scheduledAt'] == null
@@ -80,7 +80,7 @@ abstract class MealPlanEntry
 
   _i7t9z3g1.FamilyGroup? familyGroup;
 
-  List<_intjia2q.FoodItemInstance>? items;
+  List<_i4hta2am.MealRecipe>? meals;
 
   String? description;
 
@@ -98,7 +98,7 @@ abstract class MealPlanEntry
     _is.UuidValue? id,
     _is.UuidValue? familyGroupId,
     _i7t9z3g1.FamilyGroup? familyGroup,
-    List<_intjia2q.FoodItemInstance>? items,
+    List<_i4hta2am.MealRecipe>? meals,
     String? description,
     DateTime? scheduledAt,
     DateTime? createdAt,
@@ -110,7 +110,7 @@ abstract class MealPlanEntry
       if (id != null) 'id': id?.toJson(),
       'familyGroupId': familyGroupId.toJson(),
       if (familyGroup != null) 'familyGroup': familyGroup?.toJson(),
-      if (items != null) 'items': items?.toJson(valueToJson: (v) => v.toJson()),
+      if (meals != null) 'meals': meals?.toJson(valueToJson: (v) => v.toJson()),
       if (description != null) 'description': description,
       if (scheduledAt != null) 'scheduledAt': scheduledAt?.toJson(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
@@ -124,8 +124,8 @@ abstract class MealPlanEntry
       if (id != null) 'id': id?.toJson(),
       'familyGroupId': familyGroupId.toJson(),
       if (familyGroup != null) 'familyGroup': familyGroup?.toJsonForProtocol(),
-      if (items != null)
-        'items': items?.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      if (meals != null)
+        'meals': meals?.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       if (description != null) 'description': description,
       if (scheduledAt != null) 'scheduledAt': scheduledAt?.toJson(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
@@ -169,7 +169,7 @@ class _MealPlanEntryImpl extends MealPlanEntry {
     _is.UuidValue? id,
     required _is.UuidValue familyGroupId,
     _i7t9z3g1.FamilyGroup? familyGroup,
-    List<_intjia2q.FoodItemInstance>? items,
+    List<_i4hta2am.MealRecipe>? meals,
     String? description,
     DateTime? scheduledAt,
     DateTime? createdAt,
@@ -177,7 +177,7 @@ class _MealPlanEntryImpl extends MealPlanEntry {
          id: id,
          familyGroupId: familyGroupId,
          familyGroup: familyGroup,
-         items: items,
+         meals: meals,
          description: description,
          scheduledAt: scheduledAt,
          createdAt: createdAt,
@@ -191,7 +191,7 @@ class _MealPlanEntryImpl extends MealPlanEntry {
     Object? id = _Undefined,
     _is.UuidValue? familyGroupId,
     Object? familyGroup = _Undefined,
-    Object? items = _Undefined,
+    Object? meals = _Undefined,
     Object? description = _Undefined,
     Object? scheduledAt = _Undefined,
     Object? createdAt = _Undefined,
@@ -202,9 +202,9 @@ class _MealPlanEntryImpl extends MealPlanEntry {
       familyGroup: familyGroup is _i7t9z3g1.FamilyGroup?
           ? familyGroup
           : this.familyGroup?.copyWith(),
-      items: items is List<_intjia2q.FoodItemInstance>?
-          ? items
-          : this.items?.map((e0) => e0.copyWith()).toList(),
+      meals: meals is List<_i4hta2am.MealRecipe>?
+          ? meals
+          : this.meals?.map((e0) => e0.copyWith()).toList(),
       description: description is String? ? description : this.description,
       scheduledAt: scheduledAt is DateTime? ? scheduledAt : this.scheduledAt,
       createdAt: createdAt is DateTime? ? createdAt : this.createdAt,
@@ -222,12 +222,10 @@ class MealPlanEntryUpdateTable extends _is.UpdateTable<MealPlanEntryTable> {
     value,
   );
 
-  _is.ColumnValue<
-    List<_intjia2q.FoodItemInstance>,
-    List<_intjia2q.FoodItemInstance>
-  >
-  items(List<_intjia2q.FoodItemInstance>? value) => _is.ColumnValue(
-    table.items,
+  _is.ColumnValue<List<_i4hta2am.MealRecipe>, List<_i4hta2am.MealRecipe>> meals(
+    List<_i4hta2am.MealRecipe>? value,
+  ) => _is.ColumnValue(
+    table.meals,
     value,
   );
 
@@ -257,8 +255,8 @@ class MealPlanEntryTable extends _is.Table<_is.UuidValue?> {
       'familyGroupId',
       this,
     );
-    items = _is.ColumnSerializable<List<_intjia2q.FoodItemInstance>>(
-      'items',
+    meals = _is.ColumnSerializable<List<_i4hta2am.MealRecipe>>(
+      'meals',
       this,
     );
     description = _is.ColumnString(
@@ -284,7 +282,7 @@ class MealPlanEntryTable extends _is.Table<_is.UuidValue?> {
 
   _i7t9z3g1.FamilyGroupTable? _familyGroup;
 
-  late final _is.ColumnSerializable<List<_intjia2q.FoodItemInstance>> items;
+  late final _is.ColumnSerializable<List<_i4hta2am.MealRecipe>> meals;
 
   late final _is.ColumnString description;
 
@@ -309,7 +307,7 @@ class MealPlanEntryTable extends _is.Table<_is.UuidValue?> {
   List<_is.Column> get columns => [
     id,
     familyGroupId,
-    items,
+    meals,
     description,
     scheduledAt,
     createdAt,
