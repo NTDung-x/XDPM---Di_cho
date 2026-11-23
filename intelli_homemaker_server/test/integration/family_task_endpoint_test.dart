@@ -214,5 +214,154 @@ void main() {
         throwsA(isA<NotFoundException>()),
       );
     });
+
+    test('when creating task with valid data then task is persisted', () async {
+      final alice = await signedInAs(sessionBuilder);
+      final group = await endpoints.familyGroup.create(
+        alice.session,
+        'Gia đình Mới',
+      );
+      final aliceAppUser = await getAppUser(alice);
+
+      final task = await endpoints.familyTask.create(
+        alice.session,
+        FamilyTask(
+          name: 'Đi chợ',
+          description: 'Mua thịt và cá',
+          items: [],
+          familyGroupId: group.id!,
+          assignedToId: aliceAppUser.id!,
+          createById: aliceAppUser.id!,
+        ),
+      );
+
+      expect(task.id, isNotNull);
+      expect(task.name, 'Đi chợ');
+      expect(task.createById, aliceAppUser.id);
+    });
+
+    test(
+      'when creating task with assignee and dueDate then creates notification',
+      () async {
+        final alice = await signedInAs(sessionBuilder);
+        final group = await endpoints.familyGroup.create(
+          alice.session,
+          'Gia đình Nhắc Việc',
+        );
+        final aliceAppUser = await getAppUser(alice);
+        final dueDate = DateTime.now().add(const Duration(days: 2));
+
+        final task = await endpoints.familyTask.create(
+          alice.session,
+          FamilyTask(
+            name: 'Nấu bữa tối',
+            items: [],
+            familyGroupId: group.id!,
+            assignedToId: aliceAppUser.id!,
+            createById: aliceAppUser.id!,
+            dueDate: dueDate,
+          ),
+        );
+
+        expect(task.id, isNotNull);
+
+        final session = sessionBuilder.build();
+        final notis = await ScheduledNotifyInstance.db.find(
+          session,
+          where: (t) => t.targetId.equals(aliceAppUser.id!),
+        );
+
+        expect(notis, isNotEmpty);
+        expect(
+          notis.any((n) => n.description == 'Nhắc việc: Nấu bữa tối'),
+          isTrue,
+        );
+      },
+    );
+
+    test('when creating task without dueDate then no notification', () async {
+      final alice = await signedInAs(sessionBuilder);
+      final group = await endpoints.familyGroup.create(
+        alice.session,
+        'Gia đình Không DueDate',
+      );
+      final aliceAppUser = await getAppUser(alice);
+
+      await endpoints.familyTask.create(
+        alice.session,
+        FamilyTask(
+          name: 'Việc không hạn chót',
+          items: [],
+          familyGroupId: group.id!,
+          assignedToId: aliceAppUser.id!,
+          createById: aliceAppUser.id!,
+          dueDate: null,
+        ),
+      );
+
+      final session = sessionBuilder.build();
+      final notis = await ScheduledNotifyInstance.db.find(
+        session,
+        where: (t) => t.targetId.equals(aliceAppUser.id!),
+      );
+
+      expect(
+        notis.where((n) => n.description == 'Nhắc việc: Việc không hạn chót'),
+        isEmpty,
+      );
+    });
+
+    test(
+      'when creating task with assignee outside group then validation error',
+      () async {
+        final alice = await signedInAs(sessionBuilder);
+        final stranger = await signedInAs(sessionBuilder);
+        final group = await endpoints.familyGroup.create(
+          alice.session,
+          'Gia đình C',
+        );
+        final aliceAppUser = await getAppUser(alice);
+
+        await endpoints.familyGroup.listMine(stranger.session);
+        final strangerAppUser = await getAppUser(stranger);
+
+        await expectLater(
+          endpoints.familyTask.create(
+            alice.session,
+            FamilyTask(
+              name: 'Việc lạ',
+              items: [],
+              familyGroupId: group.id!,
+              assignedToId: strangerAppUser.id!,
+              createById: aliceAppUser.id!,
+            ),
+          ),
+          throwsA(isA<ValidationException>()),
+        );
+      },
+    );
+
+    test('when non-member creates task then forbidden', () async {
+      final alice = await signedInAs(sessionBuilder);
+      final bob = await signedInAs(sessionBuilder);
+      final group = await endpoints.familyGroup.create(
+        alice.session,
+        'Gia đình D',
+      );
+
+      await expectLater(
+        endpoints.familyTask.create(
+          bob.session,
+          FamilyTask(
+            name: 'Hack việc',
+            items: [],
+            familyGroupId: group.id!,
+            assignedToId: 999999,
+            createById: 999999,
+          ),
+        ),
+        throwsA(isA<ForbiddenException>()),
+      );
+    });
   });
 }

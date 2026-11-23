@@ -19,6 +19,7 @@ familyGroup:
   - removeMember:
   - delete:
 familyTask:
+  - create:
   - listByFamily:
   - getById:
   - update:

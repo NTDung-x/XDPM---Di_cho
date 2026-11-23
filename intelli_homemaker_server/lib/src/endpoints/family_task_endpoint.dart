@@ -2,6 +2,7 @@ import 'package:intelli_homemaker_server/src/generated/protocol.dart';
 import 'package:intelli_homemaker_server/src/services/app_user_service.dart';
 import 'package:intelli_homemaker_server/src/services/family_group_service.dart';
 import 'package:intelli_homemaker_server/src/services/family_task_service.dart';
+import 'package:intelli_homemaker_server/src/services/scheduled_notify_instance_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
@@ -14,9 +15,51 @@ class FamilyTaskEndpoint extends Endpoint {
   final FamilyTaskService _tasks = FamilyTaskService();
   final FamilyGroupService _familyGroups = FamilyGroupService();
   final AppUserService _appUsers = AppUserService();
+  final ScheduledNotifyInstanceService _notifications =
+      ScheduledNotifyInstanceService();
 
   @override
   bool get requireLogin => true;
+
+  /// Tạo công việc mới trong nhóm gia đình.
+  ///
+  /// Người gọi phải là thành viên nhóm. Người được giao việc (`assignedToId`)
+  /// cũng phải là thành viên nhóm.
+  /// Nếu có hạn chót (`dueDate`), tự động lên lịch thông báo nhắc việc.
+  Future<FamilyTask> create(Session session, FamilyTask task) async {
+    final currentUser = await _requireCurrentAppUser(session);
+    await _requireMembership(session, task.familyGroupId, currentUser.id!);
+
+    final isAssigneeMember = await _familyGroups.isMember(
+      session,
+      task.familyGroupId,
+      task.assignedToId,
+    );
+    if (!isAssigneeMember) {
+      throw const ValidationException(
+        'Người được giao việc phải là thành viên trong nhóm gia đình.',
+      );
+    }
+
+    final created = await _tasks.create(
+      session,
+      task,
+      creatorAppUserId: currentUser.id!,
+    );
+
+    if (task.dueDate != null) {
+      await _notifications.create(
+        session,
+        ScheduledNotifyInstance(
+          description: 'Nhắc việc: ${created.name}',
+          targetId: created.assignedToId,
+          scheduledAt: task.dueDate,
+        ),
+      );
+    }
+
+    return created;
+  }
 
   /// Lấy danh sách công việc của nhóm gia đình [familyGroupId].
   ///

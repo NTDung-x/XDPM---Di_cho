@@ -494,6 +494,26 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'familyTask',
       endpoint: endpoints['familyTask']!,
       methodConnectors: {
+        'create': _is.MethodConnector(
+          name: 'create',
+          params: {
+            'task': _is.ParameterDescription(
+              name: 'task',
+              type: _is.getType<_in30pp4x.FamilyTask>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['familyTask'] as _iac57e8u.FamilyTaskEndpoint)
+                      .create(
+                        session,
+                        params['task'],
+                      ),
+        ),
         'listByFamily': _is.MethodConnector(
           name: 'listByFamily',
           params: {

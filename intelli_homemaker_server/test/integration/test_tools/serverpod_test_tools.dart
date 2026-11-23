@@ -844,6 +844,37 @@ class _FamilyTaskEndpoint {
 
   final _is.SerializationManager _serializationManager;
 
+  _ida.Future<_in30pp4x.FamilyTask> create(
+    _ist.TestSessionBuilder sessionBuilder,
+    _in30pp4x.FamilyTask task,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'familyTask',
+            method: 'create',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'familyTask',
+          methodName: 'create',
+          parameters: _ist.testObjectToJson({'task': task}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_in30pp4x.FamilyTask>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<List<_in30pp4x.FamilyTask>> listByFamily(
     _ist.TestSessionBuilder sessionBuilder,
     _is.UuidValue familyGroupId, {

@@ -366,6 +366,18 @@ class EndpointFamilyTask extends _isc.EndpointRef {
   @override
   String get name => 'familyTask';
 
+  /// Tạo công việc mới trong nhóm gia đình.
+  ///
+  /// Người gọi phải là thành viên nhóm. Nếu chỉ định người thực hiện (`assignedToId`),
+  /// người đó cũng phải là thành viên nhóm.
+  /// Nếu có người thực hiện và hạn chót (`dueDate`), tự động lên lịch thông báo nhắc việc.
+  _ida.Future<_ijd0lc37.FamilyTask> create(_ijd0lc37.FamilyTask task) =>
+      caller.callServerEndpoint<_ijd0lc37.FamilyTask>(
+        'familyTask',
+        'create',
+        {'task': task},
+      );
+
   /// Lấy danh sách công việc của nhóm gia đình [familyGroupId].
   ///
   /// Người gọi phải là thành viên của nhóm.
