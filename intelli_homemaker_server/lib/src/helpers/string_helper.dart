@@ -1,7 +1,7 @@
 class StringHelper {
   static String removeDiacritics(String str) {
     const vietnameseMap = {
-      'a': 'á,à,ả,ã,ạ,ă,ắ,ằẳ,ẵ,ặ,â,ấ,ầ,ẩ,ẫ,ậ',
+      'a': 'á,à,ả,ã,ạ,ă,ắ,ằ,ẳ,ẵ,ặ,â,ấ,ầ,ẩ,ẫ,ậ',
       'e': 'é,è,ẻ,ẽ,ẹ,ê,ế,ề,ể,ễ,ệ',
       'i': 'í,ì,ỉ,ĩ,ị',
       'o': 'ó,ò,ỏ,õ,ọ,ô,ố,ồ,ổ,ỗ,ộ,ơ,ớ,ờ,ở,ỡ,ợ',
@@ -19,15 +19,15 @@ class StringHelper {
     return result;
   }
 
-  static String NormalizeString(String str) {
+  static String normalizeString(String str) {
     return removeDiacritics(str).toLowerCase().trim();
   }
 
   static bool equalsNormalized(String a, String b) {
-    return NormalizeString(a) == NormalizeString(b);
+    return normalizeString(a) == normalizeString(b);
   }
 
   static bool containsNormalized(String source, String keyword) {
-    return NormalizeString(source).contains(NormalizeString(keyword));
+    return normalizeString(source).contains(normalizeString(keyword));
   }
 }
