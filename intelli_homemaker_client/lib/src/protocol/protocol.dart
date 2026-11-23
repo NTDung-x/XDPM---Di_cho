@@ -193,10 +193,16 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
-    if (t == _isc.getType<List<_intjia2q.FoodItemInstance>?>()) {
+    if (t == List<_i4hta2am.MealRecipe>) {
+      return (data as List)
+              .map((e) => deserialize<_i4hta2am.MealRecipe>(e))
+              .toList()
+          as T;
+    }
+    if (t == _isc.getType<List<_i4hta2am.MealRecipe>?>()) {
       return (data != null
               ? (data as List)
-                    .map((e) => deserialize<_intjia2q.FoodItemInstance>(e))
+                    .map((e) => deserialize<_i4hta2am.MealRecipe>(e))
                     .toList()
               : null)
           as T;

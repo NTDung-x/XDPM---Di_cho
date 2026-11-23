@@ -14,6 +14,7 @@ import 'package:intelli_homemaker_client/src/protocol/protocol.dart'
     as _ihwr3b3k;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'app_user.dart' as _i2j2xfrn;
+import 'family_group.dart' as _i7t9z3g1;
 import 'food_item_instance.dart' as _intjia2q;
 
 abstract class FamilyTask
@@ -23,11 +24,13 @@ abstract class FamilyTask
     this.name,
     this.description,
     required this.items,
-    this.dueDate,
+    required this.familyGroupId,
+    this.familyGroup,
     required this.assignedToId,
     this.assignedTo,
     required this.createById,
     this.createBy,
+    this.dueDate,
     this.createdAt,
   });
 
@@ -36,11 +39,13 @@ abstract class FamilyTask
     String? name,
     String? description,
     required List<_intjia2q.FoodItemInstance> items,
-    DateTime? dueDate,
+    required _isc.UuidValue familyGroupId,
+    _i7t9z3g1.FamilyGroup? familyGroup,
     required int assignedToId,
     _i2j2xfrn.AppUser? assignedTo,
     required int createById,
     _i2j2xfrn.AppUser? createBy,
+    DateTime? dueDate,
     DateTime? createdAt,
   }) = _FamilyTaskImpl;
 
@@ -54,9 +59,14 @@ abstract class FamilyTask
       items: _ihwr3b3k.Protocol().deserialize<List<_intjia2q.FoodItemInstance>>(
         jsonSerialization['items'],
       ),
-      dueDate: jsonSerialization['dueDate'] == null
+      familyGroupId: _isc.UuidValueJsonExtension.fromJson(
+        jsonSerialization['familyGroupId'],
+      ),
+      familyGroup: jsonSerialization['familyGroup'] == null
           ? null
-          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['dueDate']),
+          : _ihwr3b3k.Protocol().deserialize<_i7t9z3g1.FamilyGroup>(
+              jsonSerialization['familyGroup'],
+            ),
       assignedToId: jsonSerialization['assignedToId'] as int,
       assignedTo: jsonSerialization['assignedTo'] == null
           ? null
@@ -69,6 +79,9 @@ abstract class FamilyTask
           : _ihwr3b3k.Protocol().deserialize<_i2j2xfrn.AppUser>(
               jsonSerialization['createBy'],
             ),
+      dueDate: jsonSerialization['dueDate'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['dueDate']),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -86,7 +99,9 @@ abstract class FamilyTask
 
   List<_intjia2q.FoodItemInstance> items;
 
-  DateTime? dueDate;
+  _isc.UuidValue familyGroupId;
+
+  _i7t9z3g1.FamilyGroup? familyGroup;
 
   int assignedToId;
 
@@ -95,6 +110,8 @@ abstract class FamilyTask
   int createById;
 
   _i2j2xfrn.AppUser? createBy;
+
+  DateTime? dueDate;
 
   DateTime? createdAt;
 
@@ -106,11 +123,13 @@ abstract class FamilyTask
     String? name,
     String? description,
     List<_intjia2q.FoodItemInstance>? items,
-    DateTime? dueDate,
+    _isc.UuidValue? familyGroupId,
+    _i7t9z3g1.FamilyGroup? familyGroup,
     int? assignedToId,
     _i2j2xfrn.AppUser? assignedTo,
     int? createById,
     _i2j2xfrn.AppUser? createBy,
+    DateTime? dueDate,
     DateTime? createdAt,
   });
   @override
@@ -121,11 +140,13 @@ abstract class FamilyTask
       if (name != null) 'name': name,
       if (description != null) 'description': description,
       'items': items.toJson(valueToJson: (v) => v.toJson()),
-      if (dueDate != null) 'dueDate': dueDate?.toJson(),
+      'familyGroupId': familyGroupId.toJson(),
+      if (familyGroup != null) 'familyGroup': familyGroup?.toJson(),
       'assignedToId': assignedToId,
       if (assignedTo != null) 'assignedTo': assignedTo?.toJson(),
       'createById': createById,
       if (createBy != null) 'createBy': createBy?.toJson(),
+      if (dueDate != null) 'dueDate': dueDate?.toJson(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
     };
   }
@@ -138,11 +159,13 @@ abstract class FamilyTask
       if (name != null) 'name': name,
       if (description != null) 'description': description,
       'items': items.toJson(valueToJson: (v) => v.toJsonForProtocol()),
-      if (dueDate != null) 'dueDate': dueDate?.toJson(),
+      'familyGroupId': familyGroupId.toJson(),
+      if (familyGroup != null) 'familyGroup': familyGroup?.toJsonForProtocol(),
       'assignedToId': assignedToId,
       if (assignedTo != null) 'assignedTo': assignedTo?.toJsonForProtocol(),
       'createById': createById,
       if (createBy != null) 'createBy': createBy?.toJsonForProtocol(),
+      if (dueDate != null) 'dueDate': dueDate?.toJson(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
     };
   }
@@ -161,22 +184,26 @@ class _FamilyTaskImpl extends FamilyTask {
     String? name,
     String? description,
     required List<_intjia2q.FoodItemInstance> items,
-    DateTime? dueDate,
+    required _isc.UuidValue familyGroupId,
+    _i7t9z3g1.FamilyGroup? familyGroup,
     required int assignedToId,
     _i2j2xfrn.AppUser? assignedTo,
     required int createById,
     _i2j2xfrn.AppUser? createBy,
+    DateTime? dueDate,
     DateTime? createdAt,
   }) : super._(
          id: id,
          name: name,
          description: description,
          items: items,
-         dueDate: dueDate,
+         familyGroupId: familyGroupId,
+         familyGroup: familyGroup,
          assignedToId: assignedToId,
          assignedTo: assignedTo,
          createById: createById,
          createBy: createBy,
+         dueDate: dueDate,
          createdAt: createdAt,
        );
 
@@ -189,11 +216,13 @@ class _FamilyTaskImpl extends FamilyTask {
     Object? name = _Undefined,
     Object? description = _Undefined,
     List<_intjia2q.FoodItemInstance>? items,
-    Object? dueDate = _Undefined,
+    _isc.UuidValue? familyGroupId,
+    Object? familyGroup = _Undefined,
     int? assignedToId,
     Object? assignedTo = _Undefined,
     int? createById,
     Object? createBy = _Undefined,
+    Object? dueDate = _Undefined,
     Object? createdAt = _Undefined,
   }) {
     return FamilyTask(
@@ -201,7 +230,10 @@ class _FamilyTaskImpl extends FamilyTask {
       name: name is String? ? name : this.name,
       description: description is String? ? description : this.description,
       items: items ?? this.items.map((e0) => e0.copyWith()).toList(),
-      dueDate: dueDate is DateTime? ? dueDate : this.dueDate,
+      familyGroupId: familyGroupId ?? this.familyGroupId,
+      familyGroup: familyGroup is _i7t9z3g1.FamilyGroup?
+          ? familyGroup
+          : this.familyGroup?.copyWith(),
       assignedToId: assignedToId ?? this.assignedToId,
       assignedTo: assignedTo is _i2j2xfrn.AppUser?
           ? assignedTo
@@ -210,6 +242,7 @@ class _FamilyTaskImpl extends FamilyTask {
       createBy: createBy is _i2j2xfrn.AppUser?
           ? createBy
           : this.createBy?.copyWith(),
+      dueDate: dueDate is DateTime? ? dueDate : this.dueDate,
       createdAt: createdAt is DateTime? ? createdAt : this.createdAt,
     );
   }

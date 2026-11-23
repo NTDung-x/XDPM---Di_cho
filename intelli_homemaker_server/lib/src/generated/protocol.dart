@@ -353,11 +353,10 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'List<protocol:FoodItemInstance>',
         ),
         _isp.ColumnDefinition(
-          name: 'dueDate',
-          columnType: _isp.ColumnType.timestampWithoutTimeZone,
-          isNullable: true,
-          dartType: 'DateTime?',
-          columnDefault: 'now',
+          name: 'familyGroupId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
         ),
         _isp.ColumnDefinition(
           name: 'assignedToId',
@@ -372,6 +371,13 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'int',
         ),
         _isp.ColumnDefinition(
+          name: 'dueDate',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
           name: 'createdAt',
           columnType: _isp.ColumnType.timestampWithoutTimeZone,
           isNullable: true,
@@ -382,6 +388,16 @@ class Protocol extends _is.DatabaseSerializationManager {
       foreignKeys: [
         _isp.ForeignKeyDefinition(
           constraintName: 'family_task_fk_0',
+          columns: ['familyGroupId'],
+          referenceTable: 'family_group',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'family_task_fk_1',
           columns: ['assignedToId'],
           referenceTable: 'app_user',
           referenceTableSchema: 'public',
@@ -391,7 +407,7 @@ class Protocol extends _is.DatabaseSerializationManager {
           matchType: null,
         ),
         _isp.ForeignKeyDefinition(
-          constraintName: 'family_task_fk_1',
+          constraintName: 'family_task_fk_2',
           columns: ['createById'],
           referenceTable: 'app_user',
           referenceTableSchema: 'public',
@@ -549,10 +565,10 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'UuidValue',
         ),
         _isp.ColumnDefinition(
-          name: 'items',
+          name: 'meals',
           columnType: _isp.ColumnType.json,
           isNullable: true,
-          dartType: 'List<protocol:FoodItemInstance>?',
+          dartType: 'List<protocol:MealRecipe>?',
         ),
         _isp.ColumnDefinition(
           name: 'description',
@@ -870,10 +886,16 @@ class Protocol extends _is.DatabaseSerializationManager {
               .toList()
           as T;
     }
-    if (t == _is.getType<List<_intjia2q.FoodItemInstance>?>()) {
+    if (t == List<_i4hta2am.MealRecipe>) {
+      return (data as List)
+              .map((e) => deserialize<_i4hta2am.MealRecipe>(e))
+              .toList()
+          as T;
+    }
+    if (t == _is.getType<List<_i4hta2am.MealRecipe>?>()) {
       return (data != null
               ? (data as List)
-                    .map((e) => deserialize<_intjia2q.FoodItemInstance>(e))
+                    .map((e) => deserialize<_i4hta2am.MealRecipe>(e))
                     .toList()
               : null)
           as T;
