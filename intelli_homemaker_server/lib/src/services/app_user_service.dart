@@ -3,7 +3,6 @@ import 'package:intelli_homemaker_server/src/helpers/pagination_helper.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
-import 'package:serverpod_auth_idp_server/providers/email.dart';
 
 /// Quản lý bản ghi [AppUser] gắn với tài khoản đăng nhập (auth user).
 ///
