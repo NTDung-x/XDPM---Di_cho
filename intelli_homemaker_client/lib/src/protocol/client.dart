@@ -26,6 +26,8 @@ import 'package:intelli_homemaker_client/src/protocol/family_task.dart'
     as _ijd0lc37;
 import 'package:intelli_homemaker_client/src/protocol/food_item.dart'
     as _ixm5jmpo;
+import 'package:intelli_homemaker_client/src/protocol/meal_plan_entry.dart'
+    as _ilmf0lor;
 import 'package:intelli_homemaker_client/src/protocol/meal_recipe.dart'
     as _i4di53mu;
 import 'package:intelli_homemaker_client/src/protocol/measuring_unit.dart'
@@ -368,9 +370,9 @@ class EndpointFamilyTask extends _isc.EndpointRef {
 
   /// Tạo công việc mới trong nhóm gia đình.
   ///
-  /// Người gọi phải là thành viên nhóm. Nếu chỉ định người thực hiện (`assignedToId`),
-  /// người đó cũng phải là thành viên nhóm.
-  /// Nếu có người thực hiện và hạn chót (`dueDate`), tự động lên lịch thông báo nhắc việc.
+  /// Người gọi phải là thành viên nhóm. Người được giao việc (`assignedToId`)
+  /// cũng phải là thành viên nhóm.
+  /// Nếu có hạn chót (`dueDate`), tự động lên lịch thông báo nhắc việc.
   _ida.Future<_ijd0lc37.FamilyTask> create(_ijd0lc37.FamilyTask task) =>
       caller.callServerEndpoint<_ijd0lc37.FamilyTask>(
         'familyTask',
@@ -424,6 +426,65 @@ class EndpointFamilyTask extends _isc.EndpointRef {
         'familyTask',
         'delete',
         {'taskId': taskId},
+      );
+}
+
+/// API quản lý kế hoạch bữa ăn ([MealPlanEntry]).
+///
+/// Yêu cầu đăng nhập. Mọi thành viên trong nhóm gia đình đều có quyền xem, tạo,
+/// sửa và xóa kế hoạch bữa ăn của nhóm.
+/// {@category Endpoint}
+class EndpointMealPlanEntry extends _isc.EndpointRef {
+  EndpointMealPlanEntry(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'mealPlanEntry';
+
+  /// Lấy danh sách kế hoạch bữa ăn của nhóm gia đình [familyGroupId].
+  _ida.Future<List<_ilmf0lor.MealPlanEntry>> listByFamily(
+    _isc.UuidValue familyGroupId, {
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_ilmf0lor.MealPlanEntry>>(
+    'mealPlanEntry',
+    'listByFamily',
+    {
+      'familyGroupId': familyGroupId,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Lấy chi tiết kế hoạch bữa ăn theo [id].
+  _ida.Future<_ilmf0lor.MealPlanEntry> getById(_isc.UuidValue id) =>
+      caller.callServerEndpoint<_ilmf0lor.MealPlanEntry>(
+        'mealPlanEntry',
+        'getById',
+        {'id': id},
+      );
+
+  /// Tạo một kế hoạch bữa ăn mới cho nhóm gia đình.
+  _ida.Future<_ilmf0lor.MealPlanEntry> create(_ilmf0lor.MealPlanEntry entry) =>
+      caller.callServerEndpoint<_ilmf0lor.MealPlanEntry>(
+        'mealPlanEntry',
+        'create',
+        {'entry': entry},
+      );
+
+  /// Cập nhật kế hoạch bữa ăn.
+  _ida.Future<_ilmf0lor.MealPlanEntry> update(_ilmf0lor.MealPlanEntry entry) =>
+      caller.callServerEndpoint<_ilmf0lor.MealPlanEntry>(
+        'mealPlanEntry',
+        'update',
+        {'entry': entry},
+      );
+
+  /// Xóa kế hoạch bữa ăn theo [id].
+  _ida.Future<bool> delete(_isc.UuidValue id) =>
+      caller.callServerEndpoint<bool>(
+        'mealPlanEntry',
+        'delete',
+        {'id': id},
       );
 }
 
@@ -857,6 +918,7 @@ class Client extends _isc.ServerpodClientShared {
     jwtRefresh = EndpointJwtRefresh(this);
     familyGroup = EndpointFamilyGroup(this);
     familyTask = EndpointFamilyTask(this);
+    mealPlanEntry = EndpointMealPlanEntry(this);
     mealRecipe = EndpointMealRecipe(this);
     userAdmin = EndpointUserAdmin(this);
     categoryAdmin = EndpointCategoryAdmin(this);
@@ -875,6 +937,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointFamilyGroup familyGroup;
 
   late final EndpointFamilyTask familyTask;
+
+  late final EndpointMealPlanEntry mealPlanEntry;
 
   late final EndpointMealRecipe mealRecipe;
 
@@ -900,6 +964,7 @@ class Client extends _isc.ServerpodClientShared {
     'jwtRefresh': jwtRefresh,
     'familyGroup': familyGroup,
     'familyTask': familyTask,
+    'mealPlanEntry': mealPlanEntry,
     'mealRecipe': mealRecipe,
     'userAdmin': userAdmin,
     'categoryAdmin': categoryAdmin,

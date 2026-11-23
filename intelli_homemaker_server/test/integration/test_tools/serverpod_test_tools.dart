@@ -27,6 +27,8 @@ import 'package:intelli_homemaker_server/src/generated/family_task.dart'
     as _in30pp4x;
 import 'package:intelli_homemaker_server/src/generated/food_item.dart'
     as _i75wpk44;
+import 'package:intelli_homemaker_server/src/generated/meal_plan_entry.dart'
+    as _iex3noqm;
 import 'package:intelli_homemaker_server/src/generated/meal_recipe.dart'
     as _ivpng59x;
 import 'package:intelli_homemaker_server/src/generated/measuring_unit.dart'
@@ -171,6 +173,8 @@ class TestEndpoints {
 
   late final _FamilyTaskEndpoint familyTask;
 
+  late final _MealPlanEntryEndpoint mealPlanEntry;
+
   late final _MealRecipeEndpoint mealRecipe;
 
   late final _UserAdminEndpoint userAdmin;
@@ -208,6 +212,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     familyTask = _FamilyTaskEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    mealPlanEntry = _MealPlanEntryEndpoint(
       endpoints,
       serializationManager,
     );
@@ -990,6 +998,178 @@ class _FamilyTaskEndpoint {
           endpointPath: 'familyTask',
           methodName: 'delete',
           parameters: _ist.testObjectToJson({'taskId': taskId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _MealPlanEntryEndpoint {
+  _MealPlanEntryEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_iex3noqm.MealPlanEntry>> listByFamily(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue familyGroupId, {
+    int? limit,
+    int? offset,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'mealPlanEntry',
+            method: 'listByFamily',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'mealPlanEntry',
+          methodName: 'listByFamily',
+          parameters: _ist.testObjectToJson({
+            'familyGroupId': familyGroupId,
+            'limit': limit,
+            'offset': offset,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_iex3noqm.MealPlanEntry>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iex3noqm.MealPlanEntry> getById(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue id,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'mealPlanEntry',
+            method: 'getById',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'mealPlanEntry',
+          methodName: 'getById',
+          parameters: _ist.testObjectToJson({'id': id}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iex3noqm.MealPlanEntry>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iex3noqm.MealPlanEntry> create(
+    _ist.TestSessionBuilder sessionBuilder,
+    _iex3noqm.MealPlanEntry entry,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'mealPlanEntry',
+            method: 'create',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'mealPlanEntry',
+          methodName: 'create',
+          parameters: _ist.testObjectToJson({'entry': entry}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iex3noqm.MealPlanEntry>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iex3noqm.MealPlanEntry> update(
+    _ist.TestSessionBuilder sessionBuilder,
+    _iex3noqm.MealPlanEntry entry,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'mealPlanEntry',
+            method: 'update',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'mealPlanEntry',
+          methodName: 'update',
+          parameters: _ist.testObjectToJson({'entry': entry}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iex3noqm.MealPlanEntry>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<bool> delete(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue id,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'mealPlanEntry',
+            method: 'delete',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'mealPlanEntry',
+          methodName: 'delete',
+          parameters: _ist.testObjectToJson({'id': id}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =

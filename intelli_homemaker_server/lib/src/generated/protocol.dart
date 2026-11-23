@@ -23,6 +23,8 @@ import 'package:intelli_homemaker_server/src/generated/family_task.dart'
     as _in30pp4x;
 import 'package:intelli_homemaker_server/src/generated/food_item.dart'
     as _i75wpk44;
+import 'package:intelli_homemaker_server/src/generated/meal_plan_entry.dart'
+    as _iex3noqm;
 import 'package:intelli_homemaker_server/src/generated/meal_recipe.dart'
     as _ivpng59x;
 import 'package:intelli_homemaker_server/src/generated/measuring_unit.dart'
@@ -923,6 +925,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_in30pp4x.FamilyTask>) {
       return (data as List)
               .map((e) => deserialize<_in30pp4x.FamilyTask>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iex3noqm.MealPlanEntry>) {
+      return (data as List)
+              .map((e) => deserialize<_iex3noqm.MealPlanEntry>(e))
               .toList()
           as T;
     }

@@ -24,6 +24,12 @@ familyTask:
   - getById:
   - update:
   - delete:
+mealPlanEntry:
+  - listByFamily:
+  - getById:
+  - create:
+  - update:
+  - delete:
 mealRecipe:
   - create:
   - getById:
