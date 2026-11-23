@@ -9,3 +9,23 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+familyGroup:
+  - create:
+  - listMine:
+  - getById:
+  - listMembers:
+  - rename:
+  - addMemberByEmail:
+  - removeMember:
+  - delete:
+foodItemAdmin:
+  - create:
+  - update:
+  - delete:
+foodItem:
+  - getById:
+  - search:
+mealRecipe:
+  - create:
+  - getById:
+  - list:

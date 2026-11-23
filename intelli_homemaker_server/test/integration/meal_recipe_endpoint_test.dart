@@ -14,7 +14,7 @@ void main() {
     }
 
     MealRecipe recipeOf(
-      List<Ingredient> ingredients, [
+      List<FoodItemInstance> ingredients, [
       List<String> steps = const ['Nấu chín'],
     ]) {
       return MealRecipe(
@@ -39,7 +39,7 @@ void main() {
         recipeOf(
           [
             // Client gửi tên giả; server phải ghi đè bằng dữ liệu thật.
-            Ingredient(
+            FoodItemInstance(
               foodItem: FoodItem(id: egg.id, name: 'FAKE'),
               quantity: 2,
             ),
@@ -69,7 +69,7 @@ void main() {
         endpoints.mealRecipe.create(
           user.session,
           recipeOf([
-            Ingredient(
+            FoodItemInstance(
               foodItem: FoodItem(id: missingId, name: 'Ghost'),
               quantity: 1,
             ),
@@ -80,15 +80,15 @@ void main() {
     });
 
     test(
-      'when ingredient has no food or bad quantity then validation error',
+      'when FoodItemInstance has no food or bad quantity then validation error',
       () async {
         final egg = await seedFood('Egg');
         final user = await signedInAs(sessionBuilder);
 
         for (final bad in [
-          Ingredient(quantity: 1),
-          Ingredient(foodItem: egg, quantity: 0),
-          Ingredient(foodItem: egg, quantity: -1),
+          FoodItemInstance(quantity: 1),
+          FoodItemInstance(foodItem: egg, quantity: 0),
+          FoodItemInstance(foodItem: egg, quantity: -1),
         ]) {
           await expectLater(
             endpoints.mealRecipe.create(user.session, recipeOf([bad])),
@@ -103,7 +103,7 @@ void main() {
       () async {
         final egg = await seedFood('Egg');
         final user = await signedInAs(sessionBuilder);
-        final ok = Ingredient(foodItem: egg, quantity: 1);
+        final ok = FoodItemInstance(foodItem: egg, quantity: 1);
 
         for (final bad in [
           recipeOf([]),
@@ -126,7 +126,7 @@ void main() {
         endpoints.mealRecipe.create(
           user.session,
           recipeOf(
-            [Ingredient(foodItem: egg, quantity: 1)],
+            [FoodItemInstance(foodItem: egg, quantity: 1)],
             List.filled(101, 'Bước'),
           ),
         ),
@@ -148,11 +148,11 @@ void main() {
       final user = await signedInAs(sessionBuilder);
       final first = await endpoints.mealRecipe.create(
         user.session,
-        recipeOf([Ingredient(foodItem: egg, quantity: 1)], ['Một']),
+        recipeOf([FoodItemInstance(foodItem: egg, quantity: 1)], ['Một']),
       );
       final second = await endpoints.mealRecipe.create(
         user.session,
-        recipeOf([Ingredient(foodItem: egg, quantity: 1)], ['Hai']),
+        recipeOf([FoodItemInstance(foodItem: egg, quantity: 1)], ['Hai']),
       );
 
       final list = await endpoints.mealRecipe.list(user.session, limit: 10);

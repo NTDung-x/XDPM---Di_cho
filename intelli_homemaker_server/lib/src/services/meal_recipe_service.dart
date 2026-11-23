@@ -50,9 +50,9 @@ class MealRecipeService {
     );
   }
 
-  Future<List<Ingredient>> _resolveIngredients(
+  Future<List<FoodItemInstance>> _resolveIngredients(
     Session session,
-    List<Ingredient> requested,
+    List<FoodItemInstance> requested,
   ) async {
     final foodIds = <UuidValue>{};
     final unitIds = <UuidValue>{};
@@ -90,7 +90,7 @@ class MealRecipeService {
 
     return [
       for (final item in requested)
-        Ingredient(
+        FoodItemInstance(
           foodItem: _lookup(foods, item.foodItem!.id!, 'Thực phẩm'),
           quantity: item.quantity,
           measuringUnit: item.measuringUnit?.id == null

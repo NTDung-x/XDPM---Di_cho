@@ -11,6 +11,14 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:intelli_homemaker_client/src/protocol/family_group.dart'
+    as _ia8mvgin;
+import 'package:intelli_homemaker_client/src/protocol/family_group_app_user.dart'
+    as _ialmqlwy;
+import 'package:intelli_homemaker_client/src/protocol/food_item.dart'
+    as _ixm5jmpo;
+import 'package:intelli_homemaker_client/src/protocol/meal_recipe.dart'
+    as _i4di53mu;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -190,6 +198,30 @@ class Protocol extends _isc.SerializationManager {
     if (t == List<_i19tcbi3.MealRecipeStep>) {
       return (data as List)
               .map((e) => deserialize<_i19tcbi3.MealRecipeStep>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ia8mvgin.FamilyGroup>) {
+      return (data as List)
+              .map((e) => deserialize<_ia8mvgin.FamilyGroup>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ialmqlwy.FamilyGroupAppUser>) {
+      return (data as List)
+              .map((e) => deserialize<_ialmqlwy.FamilyGroupAppUser>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ixm5jmpo.FoodItem>) {
+      return (data as List)
+              .map((e) => deserialize<_ixm5jmpo.FoodItem>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i4di53mu.MealRecipe>) {
+      return (data as List)
+              .map((e) => deserialize<_i4di53mu.MealRecipe>(e))
               .toList()
           as T;
     }

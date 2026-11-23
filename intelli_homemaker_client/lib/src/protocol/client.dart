@@ -12,6 +12,14 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'package:http/http.dart' as _i85jenna;
+import 'package:intelli_homemaker_client/src/protocol/family_group.dart'
+    as _ia8mvgin;
+import 'package:intelli_homemaker_client/src/protocol/family_group_app_user.dart'
+    as _ialmqlwy;
+import 'package:intelli_homemaker_client/src/protocol/food_item.dart'
+    as _ixm5jmpo;
+import 'package:intelli_homemaker_client/src/protocol/meal_recipe.dart'
+    as _i4di53mu;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -244,6 +252,218 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
+/// API nhóm gia đình.
+///
+/// Phân quyền:
+/// - Mọi method yêu cầu đăng nhập.
+/// - Xem nhóm / danh sách thành viên: chỉ thành viên của nhóm.
+/// - Đổi tên, thêm thành viên, xóa nhóm: chỉ trưởng nhóm (người tạo).
+/// - Xóa thành viên: trưởng nhóm xóa bất kỳ ai (trừ chính mình), hoặc một
+///   thành viên tự rời nhóm.
+/// {@category Endpoint}
+class EndpointFamilyGroup extends _isc.EndpointRef {
+  EndpointFamilyGroup(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'familyGroup';
+
+  /// Tạo nhóm; người gọi trở thành trưởng nhóm và thành viên đầu tiên.
+  _ida.Future<_ia8mvgin.FamilyGroup> create(String name) =>
+      caller.callServerEndpoint<_ia8mvgin.FamilyGroup>(
+        'familyGroup',
+        'create',
+        {'name': name},
+      );
+
+  /// Các nhóm người gọi đang tham gia.
+  _ida.Future<List<_ia8mvgin.FamilyGroup>> listMine() =>
+      caller.callServerEndpoint<List<_ia8mvgin.FamilyGroup>>(
+        'familyGroup',
+        'listMine',
+        {},
+      );
+
+  _ida.Future<_ia8mvgin.FamilyGroup> getById(_isc.UuidValue groupId) =>
+      caller.callServerEndpoint<_ia8mvgin.FamilyGroup>(
+        'familyGroup',
+        'getById',
+        {'groupId': groupId},
+      );
+
+  _ida.Future<List<_ialmqlwy.FamilyGroupAppUser>> listMembers(
+    _isc.UuidValue groupId,
+  ) => caller.callServerEndpoint<List<_ialmqlwy.FamilyGroupAppUser>>(
+    'familyGroup',
+    'listMembers',
+    {'groupId': groupId},
+  );
+
+  _ida.Future<_ia8mvgin.FamilyGroup> rename(
+    _isc.UuidValue groupId,
+    String name,
+  ) => caller.callServerEndpoint<_ia8mvgin.FamilyGroup>(
+    'familyGroup',
+    'rename',
+    {
+      'groupId': groupId,
+      'name': name,
+    },
+  );
+
+  /// Thêm thành viên bằng email đăng nhập của họ (chỉ trưởng nhóm).
+  _ida.Future<_ialmqlwy.FamilyGroupAppUser> addMemberByEmail(
+    _isc.UuidValue groupId,
+    String email,
+  ) => caller.callServerEndpoint<_ialmqlwy.FamilyGroupAppUser>(
+    'familyGroup',
+    'addMemberByEmail',
+    {
+      'groupId': groupId,
+      'email': email,
+    },
+  );
+
+  /// Xóa [appUserId] khỏi nhóm, hoặc tự rời nhóm khi [appUserId] là chính mình.
+  _ida.Future<void> removeMember(
+    _isc.UuidValue groupId,
+    int appUserId,
+  ) => caller.callServerEndpoint<void>(
+    'familyGroup',
+    'removeMember',
+    {
+      'groupId': groupId,
+      'appUserId': appUserId,
+    },
+  );
+
+  /// Xóa nhóm (chỉ trưởng nhóm).
+  _ida.Future<void> delete(_isc.UuidValue groupId) =>
+      caller.callServerEndpoint<void>(
+        'familyGroup',
+        'delete',
+        {'groupId': groupId},
+      );
+}
+
+/// API quản trị danh mục thực phẩm: thêm, sửa, xóa.
+///
+/// Chỉ người dùng có scope [Scope.admin] mới gọi được; người dùng thường chỉ
+/// đọc qua `FoodItemEndpoint`. Gán quyền admin cho một tài khoản bằng
+/// `AuthServices.instance.authUsers.update(session, authUserId: ..., scopes: {Scope.admin})`.
+/// {@category Endpoint}
+class EndpointFoodItemAdmin extends _isc.EndpointRef {
+  EndpointFoodItemAdmin(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'foodItemAdmin';
+
+  _ida.Future<_ixm5jmpo.FoodItem> create(
+    String name, {
+    String? description,
+  }) => caller.callServerEndpoint<_ixm5jmpo.FoodItem>(
+    'foodItemAdmin',
+    'create',
+    {
+      'name': name,
+      'description': description,
+    },
+  );
+
+  /// Thay thế tên và mô tả của thực phẩm [id].
+  _ida.Future<_ixm5jmpo.FoodItem> update(
+    _isc.UuidValue id,
+    String name, {
+    String? description,
+  }) => caller.callServerEndpoint<_ixm5jmpo.FoodItem>(
+    'foodItemAdmin',
+    'update',
+    {
+      'id': id,
+      'name': name,
+      'description': description,
+    },
+  );
+
+  _ida.Future<void> delete(_isc.UuidValue id) =>
+      caller.callServerEndpoint<void>(
+        'foodItemAdmin',
+        'delete',
+        {'id': id},
+      );
+}
+
+/// API danh mục thực phẩm. Người dùng chỉ được đọc; không có method ghi.
+/// {@category Endpoint}
+class EndpointFoodItem extends _isc.EndpointRef {
+  EndpointFoodItem(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'foodItem';
+
+  _ida.Future<_ixm5jmpo.FoodItem> getById(_isc.UuidValue id) =>
+      caller.callServerEndpoint<_ixm5jmpo.FoodItem>(
+        'foodItem',
+        'getById',
+        {'id': id},
+      );
+
+  /// Tìm thực phẩm theo tên. [limit] mặc định 20, tối đa 100.
+  _ida.Future<List<_ixm5jmpo.FoodItem>> search({
+    String? query,
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_ixm5jmpo.FoodItem>>(
+    'foodItem',
+    'search',
+    {
+      'query': query,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+}
+
+/// API công thức nấu ăn.
+///
+/// Mọi người dùng đã đăng nhập được tạo và đọc công thức. Hiện không có
+/// update/delete: bảng `meal_recipe` không lưu người tạo nên chưa thể giới hạn
+/// quyền sửa/xóa theo chủ sở hữu.
+/// {@category Endpoint}
+class EndpointMealRecipe extends _isc.EndpointRef {
+  EndpointMealRecipe(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'mealRecipe';
+
+  /// Tạo công thức. `id` và `createdAt` trong [recipe] bị bỏ qua.
+  _ida.Future<_i4di53mu.MealRecipe> create(_i4di53mu.MealRecipe recipe) =>
+      caller.callServerEndpoint<_i4di53mu.MealRecipe>(
+        'mealRecipe',
+        'create',
+        {'recipe': recipe},
+      );
+
+  _ida.Future<_i4di53mu.MealRecipe> getById(_isc.UuidValue id) =>
+      caller.callServerEndpoint<_i4di53mu.MealRecipe>(
+        'mealRecipe',
+        'getById',
+        {'id': id},
+      );
+
+  /// Công thức mới nhất trước. [limit] mặc định 20, tối đa 100.
+  _ida.Future<List<_i4di53mu.MealRecipe>> list({
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_i4di53mu.MealRecipe>>(
+    'mealRecipe',
+    'list',
+    {
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+}
+
 class Modules {
   Modules(Client client) {
     serverpod_auth_idp = _iaic.Caller(client);
@@ -284,6 +504,10 @@ class Client extends _isc.ServerpodClientShared {
        ) {
     emailIdp = EndpointEmailIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
+    familyGroup = EndpointFamilyGroup(this);
+    foodItemAdmin = EndpointFoodItemAdmin(this);
+    foodItem = EndpointFoodItem(this);
+    mealRecipe = EndpointMealRecipe(this);
     modules = Modules(this);
   }
 
@@ -291,12 +515,24 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointJwtRefresh jwtRefresh;
 
+  late final EndpointFamilyGroup familyGroup;
+
+  late final EndpointFoodItemAdmin foodItemAdmin;
+
+  late final EndpointFoodItem foodItem;
+
+  late final EndpointMealRecipe mealRecipe;
+
   late final Modules modules;
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
+    'familyGroup': familyGroup,
+    'foodItemAdmin': foodItemAdmin,
+    'foodItem': foodItem,
+    'mealRecipe': mealRecipe,
   };
 
   @override
