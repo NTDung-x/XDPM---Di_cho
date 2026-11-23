@@ -90,9 +90,11 @@ class _CatalogFoodPickerSheetState extends State<CatalogFoodPickerSheet> {
             const SizedBox(height: 10),
             // Search field
             TextField(
-              decoration: const InputDecoration(
-                hintText: 'Tìm trong danh mục admin',
-                prefixIcon: Icon(
+              decoration: InputDecoration(
+                hintText: widget.controller.isUsingServerCatalog
+                    ? 'Tìm trong danh mục Serverpod'
+                    : 'Tìm trong danh mục thực phẩm',
+                prefixIcon: const Icon(
                   Icons.search_rounded,
                   color: AppColors.textSecondary,
                 ),

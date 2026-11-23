@@ -1,0 +1,79 @@
+import '../domain/recipe.dart';
+import '../domain/recipe_draft.dart';
+import 'meal_recipe_repository.dart';
+
+class MockMealRecipeRepository implements MealRecipeRepository {
+  MockMealRecipeRepository({List<Recipe>? initialRecipes})
+    : _recipes = List<Recipe>.from(initialRecipes ?? _defaultRecipes);
+
+  static const List<Recipe> _defaultRecipes = [
+    Recipe(
+      id: '018dc3f0-0000-7000-8000-000000000201',
+      name: 'Canh chua cá lóc',
+      mealType: 'Dinner',
+      prepTimeMinutes: 30,
+      servings: 4,
+      ingredients: ['Cá lóc', 'Cà chua', 'Dứa', 'Đậu bắp'],
+      instructions: ['Sơ chế cá', 'Nấu nước dùng', 'Nêm nếm gia vị'],
+    ),
+    Recipe(
+      id: '018dc3f0-0000-7000-8000-000000000202',
+      name: 'Thịt kho tàu',
+      mealType: 'Dinner',
+      prepTimeMinutes: 45,
+      servings: 4,
+      ingredients: ['Thịt ba chỉ', 'Trứng gà', 'Nước dừa'],
+      instructions: ['Ướp thịt', 'Thắng nước màu', 'Kho liu riu'],
+    ),
+  ];
+
+  final List<Recipe> _recipes;
+  int _nextId = 300;
+
+  @override
+  Future<List<Recipe>> listRecipes({int? limit, int? offset}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    final skipped = _recipes.skip(offset ?? 0);
+    return List.unmodifiable(skipped.take(limit ?? 50));
+  }
+
+  @override
+  Future<Recipe?> getRecipe(String id) async {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final match = _recipes.where((r) => r.id == id);
+    return match.isNotEmpty ? match.first : null;
+  }
+
+  @override
+  Future<Recipe> createRecipe(RecipeDraft draft) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final normalized = draft.normalized();
+    final recipe = Recipe(
+      id: '018dc3f0-0000-7000-8000-${(_nextId++).toString().padLeft(12, '0')}',
+      name: normalized.name,
+      mealType: normalized.mealType,
+      prepTimeMinutes: normalized.prepTimeMinutes,
+      servings: normalized.servings,
+      imageAsset: normalized.imageAsset,
+      ingredients: normalized.ingredients,
+      instructions: normalized.instructions,
+    );
+    _recipes.insert(0, recipe);
+    return recipe;
+  }
+
+  @override
+  Future<Recipe> updateRecipe(Recipe recipe) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final index = _recipes.indexWhere((r) => r.id == recipe.id);
+    if (index == -1) throw Exception('Công thức không tồn tại.');
+    _recipes[index] = recipe;
+    return recipe;
+  }
+
+  @override
+  Future<void> deleteRecipe(String id) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    _recipes.removeWhere((r) => r.id == id);
+  }
+}

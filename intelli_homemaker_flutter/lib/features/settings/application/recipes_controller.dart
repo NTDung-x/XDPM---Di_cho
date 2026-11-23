@@ -1,12 +1,17 @@
 import 'package:flutter/foundation.dart';
+import '../data/meal_recipe_repository.dart';
 import '../data/settings_repository.dart';
 import '../domain/recipe.dart';
 import '../domain/recipe_draft.dart';
 
 class RecipesController extends ChangeNotifier {
-  RecipesController({required this.repository});
+  RecipesController({
+    required this.repository,
+    this.mealRecipeRepository,
+  });
 
   final SettingsRepository repository;
+  final MealRecipeRepository? mealRecipeRepository;
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -17,6 +22,7 @@ class RecipesController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   List<Recipe> get recipes => List.unmodifiable(_recipes);
   Recipe? get selectedRecipe => _selectedRecipe;
+  bool get isUsingServerpod => mealRecipeRepository != null;
 
   Future<void> load() async {
     _isLoading = true;
@@ -24,7 +30,11 @@ class RecipesController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _recipes = await repository.getRecipes();
+      if (mealRecipeRepository != null) {
+        _recipes = await mealRecipeRepository!.listRecipes();
+      } else {
+        _recipes = await repository.getRecipes();
+      }
       _errorMessage = null;
     } catch (e) {
       _errorMessage = 'Không thể tải danh sách công thức: $e';
@@ -43,7 +53,11 @@ class RecipesController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _selectedRecipe = await repository.getRecipe(recipeId);
+      if (mealRecipeRepository != null) {
+        _selectedRecipe = await mealRecipeRepository!.getRecipe(recipeId);
+      } else {
+        _selectedRecipe = await repository.getRecipe(recipeId);
+      }
     } catch (e) {
       _errorMessage = 'Không thể tải chi tiết công thức: $e';
     } finally {
@@ -60,7 +74,12 @@ class RecipesController extends ChangeNotifier {
   Future<Recipe> addRecipe(RecipeDraft draft) async {
     draft.validate();
     try {
-      final created = await repository.addRecipe(draft);
+      final Recipe created;
+      if (mealRecipeRepository != null) {
+        created = await mealRecipeRepository!.createRecipe(draft);
+      } else {
+        created = await repository.addRecipe(draft);
+      }
       _recipes = [created, ..._recipes];
       notifyListeners();
       return created;
@@ -72,7 +91,12 @@ class RecipesController extends ChangeNotifier {
 
   Future<Recipe> updateRecipe(Recipe recipe) async {
     try {
-      final updated = await repository.updateRecipe(recipe);
+      final Recipe updated;
+      if (mealRecipeRepository != null) {
+        updated = await mealRecipeRepository!.updateRecipe(recipe);
+      } else {
+        updated = await repository.updateRecipe(recipe);
+      }
       final index = _recipes.indexWhere((r) => r.id == updated.id);
       if (index != -1) {
         final list = List<Recipe>.from(_recipes);
@@ -92,7 +116,11 @@ class RecipesController extends ChangeNotifier {
 
   Future<void> removeRecipe(String recipeId) async {
     try {
-      await repository.removeRecipe(recipeId);
+      if (mealRecipeRepository != null) {
+        await mealRecipeRepository!.deleteRecipe(recipeId);
+      } else {
+        await repository.removeRecipe(recipeId);
+      }
       _recipes = _recipes.where((r) => r.id != recipeId).toList();
       if (_selectedRecipe?.id == recipeId) {
         _selectedRecipe = null;

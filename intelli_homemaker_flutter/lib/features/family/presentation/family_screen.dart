@@ -58,9 +58,17 @@ class FamilyScreen extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => FamilySpaceFormSheet(
-        onCreate: (name) {
-          familySpacesController.add(name);
+        onCreate: (name) async {
           Navigator.pop(sheetContext);
+          try {
+            await familySpacesController.createSpace(name);
+          } catch (e) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Không thể tạo gia đình: $e')),
+              );
+            }
+          }
         },
       ),
     );
@@ -96,14 +104,15 @@ class FamilyScreen extends StatelessWidget {
         titleSpacing: AppSpacing.md,
         title: Semantics(
           button: true,
-          label:
-              'Đang chọn ${familySpacesController.selectedSpace.name}. Chạm để đổi gia đình.',
+          label: familySpacesController.selectedSpace != null
+              ? 'Đang chọn ${familySpacesController.selectedSpace!.name}. Chạm để đổi gia đình.'
+              : 'Chưa chọn gia đình. Chạm để chọn hoặc tạo gia đình.',
           child: OutlinedButton.icon(
             onPressed: () => _openFamilyPicker(context),
             icon: const Icon(Icons.groups_outlined),
             label: Flexible(
               child: Text(
-                familySpacesController.selectedSpace.name,
+                familySpacesController.selectedSpace?.name ?? 'Chưa chọn gia đình',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -149,10 +158,15 @@ class FamilyScreen extends StatelessWidget {
           _FamilyFeatureTile(
             icon: Icons.people_outline,
             title: 'Thành viên',
-            subtitle: '${settingsController.familyMembers.length} thành viên',
+            subtitle: familySpacesController.selectedSpace != null
+                ? '${familySpacesController.members.length} thành viên'
+                : '${settingsController.familyMembers.length} thành viên',
             onTap: () => _openPage(
               context,
-              FamilyMembersScreen(settingsController: settingsController),
+              FamilyMembersScreen(
+                settingsController: settingsController,
+                familySpacesController: familySpacesController,
+              ),
             ),
           ),
           _FamilyFeatureTile(

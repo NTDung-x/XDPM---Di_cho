@@ -49,10 +49,13 @@ class _FamilySpaceFormSheetState extends State<FamilySpaceFormSheet> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text('Tạo gia đình', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Tạo gia đình mới',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Bản demo: gia đình mới chỉ lưu trong phiên hiện tại.',
+              'Nhập tên nhóm gia đình để bắt đầu chia sẻ không gian chung.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: AppSpacing.md),
@@ -70,7 +73,7 @@ class _FamilySpaceFormSheetState extends State<FamilySpaceFormSheet> {
             const SizedBox(height: AppSpacing.md),
             FilledButton(
               onPressed: () => _submit(context),
-              child: const Text('Tạo gia đình demo'),
+              child: const Text('Tạo gia đình'),
             ),
           ],
         ),

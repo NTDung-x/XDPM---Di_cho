@@ -33,9 +33,20 @@ class RecipeDetailScreen extends StatelessWidget {
             instructions: draft.instructions,
             lastUsed: draft.lastUsed,
           );
-          await recipesController.updateRecipe(updated);
-          if (bottomSheetContext.mounted) {
-            Navigator.pop(bottomSheetContext);
+          try {
+            await recipesController.updateRecipe(updated);
+            if (bottomSheetContext.mounted) {
+              Navigator.pop(bottomSheetContext);
+            }
+          } catch (e) {
+            final msg = e is UnsupportedError
+                ? (e.message ?? 'Server chưa hỗ trợ cập nhật công thức.')
+                : 'Không thể cập nhật công thức: $e';
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(msg)),
+              );
+            }
           }
         },
       ),
@@ -58,9 +69,12 @@ class RecipeDetailScreen extends StatelessWidget {
               Navigator.pop(context);
             }
           } catch (e) {
+            final msg = e is UnsupportedError
+                ? (e.message ?? 'Server chưa hỗ trợ xóa công thức.')
+                : 'Không thể xóa công thức: $e';
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Không thể xóa công thức: $e')),
+                SnackBar(content: Text(msg)),
               );
             }
           }

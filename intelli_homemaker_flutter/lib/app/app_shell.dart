@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../features/fridge/application/fridge_controller.dart';
+import '../features/fridge/data/food_catalog_repository.dart';
 import '../features/fridge/data/fridge_repository.dart';
 import '../features/family/application/family_spaces_controller.dart';
+import '../features/family/data/family_repository.dart';
 import '../features/family/presentation/family_screen.dart';
 import '../features/home/application/home_controller.dart';
 import '../features/home/data/home_repository.dart';
@@ -12,6 +14,7 @@ import '../features/personal/presentation/personal_screen.dart';
 import '../features/share/presentation/recipe_library_screen.dart';
 import '../features/settings/application/recipes_controller.dart';
 import '../features/settings/application/settings_controller.dart';
+import '../features/settings/data/meal_recipe_repository.dart';
 import '../features/settings/data/settings_repository.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/tasks/application/tasks_controller.dart';
@@ -24,6 +27,9 @@ class AppShell extends StatefulWidget {
     required this.mealPlanRepository,
     required this.taskRepository,
     required this.settingsRepository,
+    this.familyRepository,
+    this.foodCatalogRepository,
+    this.mealRecipeRepository,
     this.homeRepository,
     this.initialIndex = 0,
   });
@@ -32,6 +38,9 @@ class AppShell extends StatefulWidget {
   final MealPlanRepository mealPlanRepository;
   final TaskRepository taskRepository;
   final SettingsRepository settingsRepository;
+  final FamilyRepository? familyRepository;
+  final FoodCatalogRepository? foodCatalogRepository;
+  final MealRecipeRepository? mealRecipeRepository;
   final HomeRepository? homeRepository;
   final int initialIndex;
 
@@ -55,9 +64,15 @@ class _AppShellState extends State<AppShell> {
     _currentIndex = widget.initialIndex >= 0 && widget.initialIndex < 4
         ? widget.initialIndex
         : 0;
-    _familySpacesController = FamilySpacesController();
+    _familySpacesController = FamilySpacesController(
+      repository: widget.familyRepository,
+    );
+    _familySpacesController.load();
 
-    _fridgeController = FridgeController(repository: widget.fridgeRepository);
+    _fridgeController = FridgeController(
+      repository: widget.fridgeRepository,
+      catalogRepository: widget.foodCatalogRepository,
+    );
     _fridgeController.load();
 
     _mealPlanController = MealPlanController(
@@ -75,6 +90,7 @@ class _AppShellState extends State<AppShell> {
 
     _recipesController = RecipesController(
       repository: widget.settingsRepository,
+      mealRecipeRepository: widget.mealRecipeRepository,
     );
     _recipesController.load();
 

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../data/food_catalog_repository.dart';
 import '../data/fridge_repository.dart';
 import '../domain/food_catalog_item.dart';
 import '../domain/fridge_item.dart';
@@ -6,9 +7,13 @@ import '../domain/fridge_item_draft.dart';
 import '../domain/reminder_preferences.dart';
 
 class FridgeController extends ChangeNotifier {
-  FridgeController({required this.repository});
+  FridgeController({
+    required this.repository,
+    this.catalogRepository,
+  });
 
   final FridgeRepository repository;
+  final FoodCatalogRepository? catalogRepository;
 
   List<FridgeItem> _items = const [];
   List<FoodCatalogItem> _catalogFoods = const [];
@@ -25,6 +30,7 @@ class FridgeController extends ChangeNotifier {
   String? get selectedCategory => _selectedCategory;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+  bool get isUsingServerCatalog => catalogRepository != null;
 
   List<String> get categories {
     final set = <String>{};
@@ -91,21 +97,35 @@ class FridgeController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final results = await Future.wait([
-        repository.getFridgeItems(),
-        repository.getCatalogFoods(),
-        repository.getReminderPreferences(),
-      ]);
+      final List<FoodCatalogItem> catalog;
+      if (catalogRepository != null) {
+        catalog = await catalogRepository!.searchCatalog();
+      } else {
+        catalog = await repository.getCatalogFoods();
+      }
 
-      _items = results[0] as List<FridgeItem>;
-      _catalogFoods = results[1] as List<FoodCatalogItem>;
-      _preferences = results[2] as ReminderPreferences;
+      final items = await repository.getFridgeItems();
+      final preferences = await repository.getReminderPreferences();
+
+      _items = items;
+      _catalogFoods = catalog;
+      _preferences = preferences;
     } catch (e) {
       _errorMessage = 'Không thể tải dữ liệu tủ lạnh: $e';
     } finally {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<List<FoodCatalogItem>> searchCatalog(String query) async {
+    if (catalogRepository != null) {
+      return await catalogRepository!.searchCatalog(query: query);
+    }
+    final q = query.trim().toLowerCase();
+    return _catalogFoods
+        .where((c) => q.isEmpty || c.name.toLowerCase().contains(q))
+        .toList();
   }
 
   void setSearchQuery(String query) {

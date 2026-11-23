@@ -134,6 +134,7 @@ void main() {
         expect(openedFridge, isTrue);
 
         // Tap 'Xem kế hoạch' on meals section
+        await tester.ensureVisible(find.text('Xem kế hoạch'));
         await tester.tap(find.text('Xem kế hoạch'));
         await tester.pumpAndSettle();
         expect(openedPlan, isTrue);

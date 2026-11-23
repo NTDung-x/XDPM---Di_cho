@@ -35,8 +35,19 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
       builder: (sheetContext) => RecipeForm(
         onClose: () => Navigator.pop(sheetContext),
         onSave: (draft) async {
-          await widget.recipesController.addRecipe(draft);
-          if (sheetContext.mounted) Navigator.pop(sheetContext);
+          try {
+            await widget.recipesController.addRecipe(draft);
+            if (sheetContext.mounted) Navigator.pop(sheetContext);
+          } catch (e) {
+            final msg = e is UnsupportedError
+                ? (e.message ?? 'Server chưa hỗ trợ tạo công thức.')
+                : 'Không thể tạo công thức: $e';
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(msg)),
+              );
+            }
+          }
         },
       ),
     );
