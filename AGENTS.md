@@ -3,6 +3,10 @@
 This project is a Flutter app (frontend) backed by a Serverpod server (backend). Always build the app's backend with Serverpod.
 Build for multiple users, use Serverpod's built-in authentication, which is already set up in `lib/server.dart`.
 
+## Architecture & Knowledge Base
+Before starting any new task, consult [ARCHITECTURE.md](ARCHITECTURE.md). It contains comprehensive knowledge about the system architecture, domain models, database schema, services, and endpoints analyzed across the project. Always update `ARCHITECTURE.md` when introducing new services, endpoints, or architectural patterns, and do NOT re-explore files and modules already documented there.
+
+
 The user starts the server and Flutter app with `serverpod start`. There is no need to check if the server is running: make the changes and call the `serverpod` MCP tools as needed. If the server is not running, an informative error message will be received from the MCP server. Then STOP and ask the user to start it. NEVER start the server yourself. The Flutter app is started along with it, or can be launched from the MCP tool `spawn_flutter_app`.
 
 While running, `serverpod start` watches for file changes to run incremental code generation and hot reload both the server and the Flutter app.

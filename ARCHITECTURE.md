@@ -1,0 +1,262 @@
+# Intelli Homemaker — Kiến trúc Hệ thống Backend & Frontend
+
+Tài liệu này tổng hợp toàn bộ tri thức kiến trúc, mô hình dữ liệu (models), dịch vụ (services), điểm cuối (endpoints) và quy ước phân quyền của dự án **Intelli Homemaker** (Serverpod + Flutter + PostgreSQL).
+
+---
+
+## 1. Tổng quan Kiến trúc
+
+Hệ thống áp dụng kiến trúc phân tầng chuẩn của Serverpod:
+
+```text
+[Flutter Client] (intelli_homemaker_flutter)
+       │ (Serverpod Client RPC / Protocol Serialization)
+       ▼
+[Endpoints Layer] (intelli_homemaker_server/lib/src/endpoints/)
+       │ - Xác thực session (requireLogin, requiredScopes)
+       │ - Kiểm tra quyền truy cập tài nguyên (Authorization / Membership)
+       │ - Validate input & chuẩn hóa tham số
+       ▼
+[Services Layer] (intelli_homemaker_server/lib/src/services/)
+       │ - Bảo vệ invariant nghiệp vụ của dữ liệu
+       │ - Thao tác CSDL (CRUD, Transactions, Lock, Pagination)
+       │ - Không phụ thuộc request/UI/session
+       ▼
+[Database Layer] (PostgreSQL managed by Serverpod)
+```
+
+### Quy ước xử lý lỗi (Exception Hierarchy)
+Định nghĩa tại `intelli_homemaker_server/lib/src/services/service_exceptions.dart`:
+- `ValidationException`: Dữ liệu đầu vào hoặc trạng thái vi phạm quy tắc nghiệp vụ.
+- `NotFoundException`: Tài nguyên không tồn tại hoặc người gọi không có quyền biết đến sự tồn tại của nó.
+- `ForbiddenException`: Người gọi đã đăng nhập nhưng không đủ quyền hoặc không phải thành viên.
+- `ConflictException`: Thao tác xung đột với dữ liệu hiện có (ràng buộc khóa ngoại, quan hệ đang dùng).
+
+---
+
+## 2. Mô hình Dữ liệu (Domain Models & Database Schema)
+
+Tất cả model được định nghĩa trong `intelli_homemaker_server/lib/src/models/` dạng `.spy.yaml`.
+
+### 2.1. Nhóm Xác thực & Người dùng (Identity & User)
+- **`AppUser`** (`table: app_user`):
+  - `id`: `int?` (Khóa chính tự tăng).
+  - `authUserId`: `UuidValue` (Khóa ngoại trỏ sang bảng `serverpod_auth_user` của module auth).
+  - Quan hệ: Được tạo theo cơ chế lazy creation ở lần đầu user gọi API cần `AppUser` qua `AppUserService.getOrCreateByAuthUserId`.
+
+### 2.2. Nhóm Gia đình (Family Domain)
+- **`FamilyGroup`** (`table: family_group`):
+  - `id`: `UuidValue` (gen_random_uuid_v7).
+  - `name`: `String?` (Tên nhóm gia đình).
+  - `createBy`: `AppUser?, relation` (`createById: int` - Trưởng nhóm).
+  - `createdAt`: `DateTime?`.
+- **`FamilyGroupAppUser`** (`table: family_group_app_user`):
+  - Bảng quan hệ N-N giữa `FamilyGroup` và `AppUser`.
+  - `familyGroup`: `FamilyGroup?, relation` (`familyGroupId: UuidValue`).
+  - `appUser`: `AppUser?, relation` (`appUserId: int`).
+  - `createdAt`: `DateTime?`.
+- **`FamilyTask`** (`table: family_task`):
+  - Công việc cần làm trong gia đình (mua sắm thực phẩm, việc nhà).
+  - `id`: `UuidValue` (gen_random_uuid_v7).
+  - `name`: `String?` (Tên công việc, max 150 ký tự).
+  - `description`: `String?` (Mô tả, max 1000 ký tự).
+  - `items`: `List<FoodItemInstance>` (Danh sách thực phẩm/nguyên liệu dạng JSON).
+  - `familyGroup`: `FamilyGroup?, relation` (`familyGroupId: UuidValue`).
+  - `assignedTo`: `AppUser?, relation` (`assignedToId: int` - Người được giao).
+  - `createBy`: `AppUser?, relation` (`createById: int` - Người tạo task).
+  - `dueDate`: `DateTime?` (Hạn chót hoàn thành).
+  - `createdAt`: `DateTime?`.
+
+### 2.3. Nhóm Thực phẩm & Tủ lạnh (Food & Inventory Domain)
+- **`FoodItem`** (`table: food_item`):
+  - Danh mục thực phẩm chuẩn dùng chung toàn hệ thống do admin quản trị.
+  - `id`: `UuidValue` (gen_random_uuid_v7).
+  - `name`: `String` (Tên thực phẩm).
+  - `description`: `String?`.
+  - `createdAt`: `DateTime?`.
+- **`Category`** (`table: category`):
+  - Danh mục phân loại thực phẩm (Rau củ, Thịt, Hải sản...).
+  - `id`: `UuidValue` (gen_random_uuid_v7).
+  - `name`: `String`.
+  - `description`: `String?`.
+  - `createdAt`: `DateTime?`.
+- **`CategoryFoodItem`** (`table: category_food_item`):
+  - Bảng liên kết N-N giữa `Category` và `FoodItem`.
+  - `category`: `Category?, relation`.
+  - `foodItem`: `FoodItem?, relation`.
+  - `createdAt`: `DateTime?`.
+- **`MeasuringUnit`** (`table: measuring_unit`):
+  - Đơn vị đo lường (kg, g, lít, ml, quả, bó...).
+  - `id`: `UuidValue` (gen_random_uuid_v7).
+  - `name`: `String`.
+  - `baseUnit`: `MeasuringUnit?, relation` (Đơn vị gốc để quy đổi).
+  - `scaleFactor`: `double?` (Hệ số quy đổi so với đơn vị gốc).
+  - `createdAt`: `DateTime?`.
+- **`FoodItemInstance`** (Value Object, không có bảng riêng):
+  - Dùng nhúng trong Task hoặc Recipe.
+  - `foodItem`: `FoodItem?`.
+  - `quantity`: `double` (default: 0).
+  - `measuringUnit`: `MeasuringUnit?`.
+- **`FridgeItem`** (`table: fridge_item`):
+  - Quản lý thực phẩm thực tế đang lưu trữ trong tủ lạnh của một gia đình.
+  - `id`: `UuidValue` (gen_random_uuid_v7).
+  - `family`: `FamilyGroup?, relation` (`familyId: UuidValue`).
+  - `foodItem`: `FoodItem?, relation` (`foodItemId: UuidValue`).
+  - `quantity`: `double?` (default: 0).
+  - `measuringUnit`: `MeasuringUnit?, relation` (`measuringUnitId: UuidValue`).
+  - `expiry`: `DateTime?` (Hạn sử dụng).
+  - `createdAt`: `DateTime?`.
+
+### 2.4. Nhóm Công thức & Kế hoạch Nấu ăn (Recipe & Meal Plan Domain)
+- **`MealRecipe`** (`table: meal_recipe`):
+  - Công thức nấu ăn.
+  - `id`: `UuidValue` (gen_random_uuid_v7).
+  - `name`: `String?`.
+  - `description`: `String?`.
+  - `ingredients`: `List<FoodItemInstance>` (Nguyên liệu).
+  - `step`: `List<MealRecipeStep>` (Các bước nấu).
+  - `createdAt`: `DateTime?`.
+- **`MealRecipeStep`** (Value Object):
+  - `description`: `String?`.
+- **`MealPlanEntry`** (`table: meal_plan_entry`):
+  - Lịch lên kế hoạch bữa ăn của gia đình.
+  - `id`: `UuidValue` (gen_random_uuid_v7).
+  - `familyGroup`: `FamilyGroup?, relation` (`familyGroupId: UuidValue`).
+  - `meals`: `List<MealRecipe>?` (Các món ăn dự kiến nấu).
+  - `description`: `String?`.
+  - `scheduledAt`: `DateTime?` (Thời gian bữa ăn).
+  - `createdAt`: `DateTime?`.
+
+### 2.5. Nhóm Lập lịch & Thông báo (Schedule & Notification)
+- **`ScheduledNotifyInstance`** (`table: scheduled_notify_instance`):
+  - Thông báo nhắc việc được lập lịch gửi tới người dùng.
+  - `id`: `UuidValue` (gen_random_uuid_v7).
+  - `description`: `String?`.
+  - `target`: `AppUser?, relation` (`targetId: int`).
+  - `scheduledAt`: `DateTime?`.
+  - `createdAt`: `DateTime?`.
+
+---
+
+## 3. Tầng Dịch vụ (Services Layer)
+
+Nằm trong `intelli_homemaker_server/lib/src/services/`:
+
+### 3.1. Nghiệp vụ Người dùng & Gia đình
+- **`AppUserService`** (`app_user_service.dart`):
+  - `getOrCreateByAuthUserId(session, authUserId)`: Lazy insert `AppUser` khi user đăng nhập lần đầu.
+  - `getOrCreateByEmail(session, email)`: Tìm/tạo user theo email đăng ký.
+  - `listAll(...)`: Danh sách user kèm `AuthUser`.
+  - `setAdminRole(...)`: Cấp/gỡ quyền `Scope.admin`.
+  - `setBlocked(...)`: Khóa/mở khóa tài khoản.
+  - `deleteUser(...)`: Xóa tài khoản hệ thống.
+- **`FamilyGroupService`** (`family_group_service.dart`):
+  - `create(session, creatorAppUserId, name)`: Tạo nhóm và thêm người tạo làm thành viên đầu tiên trong 1 database transaction.
+  - `listForUser(session, appUserId)`: Danh sách các nhóm user tham gia.
+  - `isMember(session, groupId, appUserId)`: Kiểm tra tư cách thành viên.
+  - `listMembers(session, groupId)`: Danh sách thành viên kèm `AppUser`.
+  - `rename(...)`: Đổi tên nhóm (chỉ trưởng nhóm).
+  - `addMember(...)`: Thêm thành viên mới.
+  - `removeMember(...)`: Xóa thành viên (trưởng nhóm không thể bị xóa).
+  - `delete(...)`: Xóa toàn bộ nhóm và thành viên trong transaction.
+- **`FamilyTaskService`** (`family_task_service.dart`):
+  - `listForFamily(session, familyGroupId, {limit, offset})`: Lấy danh sách task của nhóm, include `assignedTo`, `createBy`, order theo `dueDate`.
+  - `getById(session, taskId)`: Chi tiết task kèm `assignedTo`, `createBy`, `familyGroup`.
+  - `create(session, task, {creatorAppUserId})`: Tạo task với validation (name, description, items).
+  - `update(session, task)`: Cập nhật task (name, description, items, dueDate, assignedToId).
+  - `delete(session, taskId)`: Xóa task.
+- **`ScheduledNotifyInstanceService`** (`scheduled_notify_instance_service.dart`):
+  - Dịch vụ nội bộ quản lý các thông báo được lập lịch ([ScheduledNotifyInstance]).
+  - Không expose endpoint ra client (chờ tích hợp cronjob và push notification sau này).
+  - `listForTarget(session, targetAppUserId, {limit, offset})`: Danh sách thông báo cho một người dùng.
+  - `getById(session, id)`: Chi tiết một thông báo.
+  - `create(session, instance)`, `createBatch(session, instances)`: Tạo thông báo đơn lẻ hoặc theo lô (bất biến sau khi tạo).
+  - `delete(session, id)`: Xóa thông báo.
+- **`MealPlanEntryService`** (`meal_plan_entry_service.dart`):
+  - `listForFamily(session, familyGroupId, {limit, offset})`: Lấy danh sách kế hoạch bữa ăn theo nhóm gia đình.
+  - `getById(session, id)`: Chi tiết kế hoạch bữa ăn kèm nhóm gia đình.
+  - `create(session, entry)`: Tạo kế hoạch bữa ăn; kiểm tra món ăn có ID phải tồn tại trong DB, món tự do (không có ID) được lưu tuần tự trực tiếp.
+  - `update(session, entry)`: Cập nhật món ăn, mô tả, thời gian bữa ăn.
+  - `delete(session, id)`: Xóa kế hoạch bữa ăn.
+- **`FridgeItemService`** (`fridge_item_service.dart`):
+  - `listForFamily(session, familyGroupId, {limit, offset})`: Danh sách thực phẩm trong tủ lạnh của nhóm kèm `FoodItem` và `MeasuringUnit`.
+  - `getById(session, id)`: Chi tiết thực phẩm trong tủ lạnh kèm quan hệ.
+  - `create(session, item)`: Thêm thực phẩm vào tủ lạnh; kiểm tra số lượng > 0, thực phẩm và đơn vị đo lường phải tồn tại.
+  - `update(session, item)`: Cập nhật thực phẩm, số lượng, đơn vị, hạn sử dụng.
+  - `delete(session, id)`: Xóa thực phẩm khỏi tủ lạnh.
+
+### 3.2. Nghiệp vụ Nấu ăn & Master Data Hệ thống
+- **`MealRecipeService`** (`meal_recipe_service.dart`):
+  - `getById(session, id)`: Lấy chi tiết công thức.
+  - `list(session, {limit, offset})`: Danh sách công thức mới nhất trước.
+  - `searchByName(session, query, {limit, offset})`: Tìm kiếm công thức theo tên.
+  - `create(session, recipe)`: Tạo công thức mới (xác thực nguyên liệu từ DB).
+- **`FoodItemService`** (`system/food_item_service.dart`):
+  - Tìm kiếm và quản trị danh mục thực phẩm gốc.
+  - Tích hợp `StringHelper` để tìm kiếm không phân biệt hoa thường và không phân biệt dấu tiếng Việt (ví dụ "ca" khớp "Cá hồi").
+- **`CategoryService`** (`system/category_service.dart`):
+  - Quản trị danh mục phân loại thực phẩm.
+  - `assignFood(...)`, `unassignFood(...)`, `listFoodItems(...)`.
+- **`MeasuringUnitService`** (`system/measuring_unit.dart`):
+  - Quản trị đơn vị đo lường và hệ số quy đổi.
+
+### 3.3. Helpers
+- **`PaginationHelper`** (`helpers/pagination_helper.dart`): Chuẩn hóa `limit` (1..100, default 20) và `offset` (>= 0).
+- **`StringHelper`** (`helpers/string_helper.dart`): Chuẩn hóa chuỗi tiếng Việt, bỏ dấu để phục vụ tìm kiếm.
+
+---
+
+## 4. Tầng Điểm cuối (Endpoints Layer)
+
+Nằm trong `intelli_homemaker_server/lib/src/endpoints/`:
+
+### 4.1. Endpoints cho Người dùng thường (`requireLogin => true`)
+- **`FamilyGroupEndpoint`** (`family_group_endpoint.dart`):
+  - `create`: Tạo nhóm gia đình mới.
+  - `listMine`: Xem các nhóm của bản thân.
+  - `getById`, `listMembers`: Xem chi tiết nhóm và thành viên (chỉ thành viên nhóm).
+  - `rename`: Đổi tên nhóm (chỉ trưởng nhóm).
+  - `addMemberByEmail`: Mời thành viên bằng email.
+  - `removeMember`: Xóa thành viên (trưởng nhóm hoặc tự rời).
+  - `delete`: Xóa nhóm (chỉ trưởng nhóm).
+- **`FamilyTaskEndpoint`** (`family_task_endpoint.dart`):
+  - `create(task)`: Tạo công việc mới (chỉ thành viên nhóm; người được giao phải là thành viên; tự động tạo thông báo nhắc việc nếu có hạn chót).
+  - `listByFamily(familyGroupId, ...)`: Xem danh sách task (chỉ thành viên nhóm).
+  - `getById(taskId)`: Xem chi tiết task (chỉ thành viên nhóm).
+  - `update(task)`: Sửa task (thành viên nhóm; người được giao mới phải là thành viên).
+  - `delete(taskId)`: Xóa task (chỉ thành viên nhóm).
+- **`MealPlanEntryEndpoint`** (`meal_plan_entry_endpoint.dart`):
+  - `create(entry)`: Lập kế hoạch bữa ăn mới (mọi thành viên nhóm).
+  - `listByFamily(familyGroupId, ...)`: Xem danh sách kế hoạch bữa ăn theo thứ tự thời gian.
+  - `getById(id)`: Xem chi tiết một kế hoạch bữa ăn.
+  - `update(entry)`: Chỉnh sửa kế hoạch bữa ăn.
+  - `delete(id)`: Xóa kế hoạch bữa ăn.
+- **`FridgeItemEndpoint`** (`fridge_item_endpoint.dart`):
+  - `create(item)`: Thêm thực phẩm vào tủ lạnh (mọi thành viên nhóm; nếu có hạn sử dụng, tự động lập lịch thông báo cho tất cả thành viên hiện tại trong nhóm).
+  - `listByFamily(familyGroupId, ...)`: Xem danh sách thực phẩm trong tủ lạnh.
+  - `getById(id)`: Xem chi tiết thực phẩm trong tủ lạnh.
+  - `update(item)`: Cập nhật số lượng, đơn vị, hạn dùng (không sửa thông báo cũ).
+  - `delete(id)`: Xóa thực phẩm khỏi tủ lạnh (không xóa thông báo cũ).
+- **`MealRecipeEndpoint`** (`meal_recipe_endpoint.dart`):
+  - `create`: Tạo công thức mới.
+  - `getById`: Đọc công thức.
+  - `list`: Danh sách công thức.
+- **`FoodItemEndpoint`**, **`CategoryEndpoint`**, **`MeasuringUnitEndpoint`** (`endpoints/system/`):
+  - Các endpoint tra cứu chỉ đọc cho người dùng thông thường (`search`, `getById`, `list`).
+
+### 4.2. Endpoints cho Quản trị viên (`requiredScopes => {Scope.admin}`)
+Tất cả nằm trong `intelli_homemaker_server/lib/src/endpoints/system/`:
+- **`UserAdminEndpoint`**: Quản lý tài khoản, gán/gỡ quyền admin, khóa/mở khóa tài khoản.
+- **`FoodItemAdminEndpoint`**: Thêm, sửa, xóa thực phẩm trong danh mục dùng chung.
+- **`CategoryAdminEndpoint`**: Thêm, sửa, xóa danh mục và phân loại thực phẩm.
+- **`MeasuringUnitAdminEndpoint`**: Thêm, sửa, xóa đơn vị đo lường.
+
+---
+
+## 5. Quy trình Kiểm thử (Integration Testing)
+
+- **Vị trí test:** `intelli_homemaker_server/test/integration/`.
+- **Cơ chế:** Dùng `serverpod_test` với embedded PostgreSQL tự động của Serverpod (không phụ thuộc Docker ngoài).
+- **Harness:** `withServerpod('...', (sessionBuilder, endpoints) { ... })`.
+- **Hỗ trợ Auth trong test:** `signedInAs(sessionBuilder, scopes: {...})` trong `support/auth_helpers.dart` để giả lập người dùng đăng nhập thực tế.
+- **Nguyên tắc kiểm thử:** Luôn bao phủ các ca: Unauthenticated, Forbidden (không có quyền / không phải thành viên), Validation error, Happy path thành công và Not found.
