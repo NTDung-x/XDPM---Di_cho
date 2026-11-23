@@ -32,6 +32,7 @@ dependencies:
   google_fonts: ^8.1.0
   intelli_homemaker_client:
     path: ../intelli_homemaker_client
+  serverpod_auth_idp_client: 4.0.2
   serverpod_auth_idp_flutter: 4.0.2
   serverpod_flutter: 4.0.2
 
