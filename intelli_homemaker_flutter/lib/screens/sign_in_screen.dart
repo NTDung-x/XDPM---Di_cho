@@ -1,4 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
 import '../client.dart';
@@ -10,7 +12,13 @@ import 'onboarding_screen.dart';
 /// Auth gate and entry point for the email identity provider.
 class SignInScreen extends StatefulWidget {
   final Widget child;
-  const SignInScreen({super.key, required this.child});
+  final AuthClient? authClient;
+
+  const SignInScreen({
+    super.key,
+    required this.child,
+    this.authClient,
+  });
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -18,33 +26,73 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   bool _isSignedIn = false;
-  bool _isMockSignedIn = false;
   bool _showOnboarding = true;
+  bool _isRetrying = false;
   _AuthPage _initialPage = _AuthPage.signIn;
+
+  AuthClient get _auth => widget.authClient ?? defaultAuthClient;
 
   @override
   void initState() {
     super.initState();
-    client.auth.authInfoListenable.addListener(_updateSignedInState);
-    _isSignedIn = client.auth.isAuthenticated || _isMockSignedIn;
+    if (_auth.isClientReady) {
+      _auth.authInfoListenable.addListener(_updateSignedInState);
+      _isSignedIn = _auth.isAuthenticated;
+    }
+  }
+
+  @override
+  void didUpdateWidget(SignInScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldAuth = oldWidget.authClient ?? defaultAuthClient;
+    final currentAuth = _auth;
+    if (oldAuth != currentAuth) {
+      oldAuth.authInfoListenable.removeListener(_updateSignedInState);
+      if (currentAuth.isClientReady) {
+        currentAuth.authInfoListenable.addListener(_updateSignedInState);
+        _isSignedIn = currentAuth.isAuthenticated;
+      }
+    }
   }
 
   @override
   void dispose() {
-    client.auth.authInfoListenable.removeListener(_updateSignedInState);
+    _auth.authInfoListenable.removeListener(_updateSignedInState);
     super.dispose();
   }
 
   void _updateSignedInState() {
     if (!mounted) return;
-    setState(
-      () => _isSignedIn = client.auth.isAuthenticated || _isMockSignedIn,
-    );
+    setState(() {
+      _isSignedIn = _auth.isAuthenticated;
+    });
+  }
+
+  Future<void> _handleRetry() async {
+    setState(() => _isRetrying = true);
+    try {
+      await _auth.retryInitialization();
+      if (_auth.isClientReady && mounted) {
+        _auth.authInfoListenable.addListener(_updateSignedInState);
+        setState(() {
+          _isSignedIn = _auth.isAuthenticated;
+        });
+      }
+    } catch (_) {
+      // Retrying failed; stay on uninitialized screen
+    } finally {
+      if (mounted) setState(() => _isRetrying = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_auth.isClientReady) {
+      return _buildUninitializedView(context);
+    }
+
     if (_isSignedIn) return widget.child;
+
     if (_showOnboarding) {
       return OnboardingScreen(
         onLogin: () => _openAuth(_AuthPage.signIn),
@@ -54,8 +102,54 @@ class _SignInScreenState extends State<SignInScreen> {
     return _AuthFlow(
       key: ValueKey(_initialPage),
       page: _initialPage,
-      onMockSignIn: _openHomeWithMockSession,
+      authClient: _auth,
       onBackToSignIn: () => setState(() => _initialPage = _AuthPage.signIn),
+    );
+  }
+
+  Widget _buildUninitializedView(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.cloud_off_rounded,
+                    size: 64,
+                    color: AppColors.danger,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    'Không thể kết nối đến máy chủ',
+                    style: textTheme.titleLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Vui lòng kiểm tra kết nối mạng hoặc đảm bảo máy chủ Serverpod đang hoạt động.',
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  AppButton(
+                    label: 'Thử lại',
+                    onPressed: _isRetrying ? null : _handleRetry,
+                    isLoading: _isRetrying,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -63,13 +157,6 @@ class _SignInScreenState extends State<SignInScreen> {
     setState(() {
       _showOnboarding = false;
       _initialPage = page;
-    });
-  }
-
-  void _openHomeWithMockSession() {
-    setState(() {
-      _isMockSignedIn = true;
-      _isSignedIn = true;
     });
   }
 }
@@ -80,14 +167,14 @@ class _AuthFlow extends StatefulWidget {
   const _AuthFlow({
     this.page = _AuthPage.signIn,
     this.email = '',
-    this.onMockSignIn,
+    required this.authClient,
     this.onBackToSignIn,
     super.key,
   });
 
   final _AuthPage page;
   final String email;
-  final VoidCallback? onMockSignIn;
+  final AuthClient authClient;
   final VoidCallback? onBackToSignIn;
 
   @override
@@ -128,7 +215,11 @@ class _AuthFlowState extends State<_AuthFlow> {
   Future<void> _openPage(_AuthPage page) async {
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) => _AuthFlow(page: page, email: _email.text.trim()),
+        builder: (_) => _AuthFlow(
+          page: page,
+          email: _email.text.trim(),
+          authClient: widget.authClient,
+        ),
       ),
     );
     if (completed == true && mounted && page == _AuthPage.reset) {
@@ -188,21 +279,60 @@ class _AuthFlowState extends State<_AuthFlow> {
       _error = null;
       _success = null;
     });
+
     try {
       if (_page == _AuthPage.signIn) {
-        widget.onMockSignIn?.call();
+        await widget.authClient.login(
+          email: _email.text.trim(),
+          password: _password.text,
+        );
       } else if (_page == _AuthPage.register) {
         await _submitRegistration();
       } else {
         await _submitReset();
       }
-    } catch (_) {
-      if (mounted) {
-        setState(
-          () => _error = _page == _AuthPage.signIn
-              ? 'Không thể đăng nhập. Kiểm tra email, mật khẩu và kết nối rồi thử lại.'
-              : 'Không thể hoàn tất yêu cầu. Kiểm tra thông tin hoặc mã xác minh rồi thử lại.',
-        );
+    } on EmailAccountLoginException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        if (e.reason == EmailAccountLoginExceptionReason.tooManyAttempts) {
+          _error =
+              'Bạn đã thử đăng nhập sai quá nhiều lần. Vui lòng thử lại sau.';
+        } else {
+          _error = 'Email hoặc mật khẩu chưa chính xác. Vui lòng kiểm tra lại.';
+        }
+      });
+    } on AuthUserBlockedException catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.';
+      });
+    } on ServerpodClientNetworkException catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Không thể kết nối máy chủ. Kiểm tra mạng và thử lại.';
+      });
+    } on SocketException catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Không thể kết nối máy chủ. Kiểm tra mạng và thử lại.';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      final msg = e.toString().toLowerCase();
+      if (msg.contains('socket') ||
+          msg.contains('connection') ||
+          msg.contains('network') ||
+          msg.contains('refused') ||
+          msg.contains('timeout')) {
+        setState(() {
+          _error = 'Không thể kết nối máy chủ. Kiểm tra mạng và thử lại.';
+        });
+      } else {
+        setState(() {
+          _error = _page == _AuthPage.signIn
+              ? 'Không thể đăng nhập. Vui lòng kiểm tra lại thông tin.'
+              : 'Không thể hoàn tất yêu cầu. Kiểm tra thông tin hoặc mã xác minh rồi thử lại.';
+        });
       }
     } finally {
       if (mounted) setState(() => _loading = false);
