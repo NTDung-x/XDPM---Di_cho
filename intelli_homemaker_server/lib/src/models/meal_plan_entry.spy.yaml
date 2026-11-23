@@ -3,7 +3,7 @@ table: meal_plan_entry
 fields:
   id: UuidValue?, defaultPersist=random_v7
   familyGroup: FamilyGroup?, relation
-  items: List<FoodItemInstance>?
+  meals: List<MealRecipe>?
   description: String?, defaultPersist=""
   scheduledAt: DateTime?, defaultPersist=now
   createdAt: DateTime?, defaultPersist=now
