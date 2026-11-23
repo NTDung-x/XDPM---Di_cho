@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:intelli_homemaker_client/intelli_homemaker_client.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
@@ -14,17 +16,87 @@ import 'package:serverpod_flutter/serverpod_flutter.dart';
 final serverUrl = getServerUrl();
 
 /// Sets up a global client object that can be used to talk to the server from
-/// anywhere in our app. The client is generated from your server code
-/// and is set up to connect to a Serverpod running on a local server on
-/// the default port. You will need to modify this to connect to staging or
-/// production servers.
-/// In a larger app, you may want to use the dependency injection of your choice
-/// instead of using a global client object. This is just a simple example.
+/// anywhere in our app.
 late final Client client;
 
+bool _isClientInitialized = false;
+
+/// Returns true if Serverpod [client] has been successfully initialized.
+bool get isClientReady => _isClientInitialized;
+
+/// Abstract interface (seam) for authentication operations.
+abstract class AuthClient {
+  bool get isAuthenticated;
+  bool get isClientReady;
+  Listenable get authInfoListenable;
+  Future<void> login({required String email, required String password});
+  Future<bool> signOutDevice();
+  Future<void> retryInitialization();
+}
+
+/// Default implementation backed by Serverpod client.
+class ServerpodAuthClient implements AuthClient {
+  const ServerpodAuthClient();
+
+  @override
+  bool get isAuthenticated =>
+      _isClientInitialized && client.auth.isAuthenticated;
+
+  @override
+  bool get isClientReady => _isClientInitialized;
+
+  @override
+  Listenable get authInfoListenable => _isClientInitialized
+      ? client.auth.authInfoListenable
+      : ValueNotifier<bool>(false);
+
+  @override
+  Future<void> login({required String email, required String password}) async {
+    if (!_isClientInitialized) {
+      await initializeClient();
+    }
+    final authSuccess = await client.emailIdp.login(
+      email: email.trim(),
+      password: password,
+    );
+    await client.auth.updateSignedInUser(authSuccess);
+  }
+
+  @override
+  Future<bool> signOutDevice() async {
+    if (!_isClientInitialized) return true;
+    return await client.auth.signOutDevice();
+  }
+
+  @override
+  Future<void> retryInitialization() async {
+    await initializeClient();
+  }
+}
+
+AuthClient defaultAuthClient = const ServerpodAuthClient();
+
 Future<void> initializeClient() async {
-  client = Client(await serverUrl)
-    ..connectivityMonitor = FlutterConnectivityMonitor()
-    ..authSessionManager = FlutterAuthSessionManager();
-  await client.auth.initialize();
+  try {
+    final url = await serverUrl;
+    client = Client(url)
+      ..connectivityMonitor = FlutterConnectivityMonitor()
+      ..authSessionManager = FlutterAuthSessionManager();
+    await client.auth.initialize();
+    _isClientInitialized = true;
+  } catch (e) {
+    _isClientInitialized = false;
+    rethrow;
+  }
+}
+
+@visibleForTesting
+void setClientReadyForTesting(bool ready) {
+  _isClientInitialized = ready;
+}
+
+@visibleForTesting
+void setClientForTesting(Client testClient) {
+  client = testClient;
+  _isClientInitialized = true;
 }
