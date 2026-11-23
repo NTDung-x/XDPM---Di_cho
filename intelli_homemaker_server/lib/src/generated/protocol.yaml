@@ -18,6 +18,28 @@ familyGroup:
   - addMemberByEmail:
   - removeMember:
   - delete:
+mealRecipe:
+  - create:
+  - getById:
+  - list:
+userAdmin:
+  - listUsers:
+  - findByEmail:
+  - getEmail:
+  - setAdminRole:
+  - setBlocked:
+  - deleteUser:
+categoryAdmin:
+  - create:
+  - update:
+  - delete:
+  - assignFoodItem:
+  - removeFoodItem:
+category:
+  - getById:
+  - search:
+  - listFoodItems:
+  - listCategoriesForFoodItem:
 foodItemAdmin:
   - create:
   - update:
@@ -25,7 +47,10 @@ foodItemAdmin:
 foodItem:
   - getById:
   - search:
-mealRecipe:
+measuringUnitAdmin:
   - create:
+  - update:
+  - delete:
+measuringUnit:
   - getById:
   - list:
