@@ -10,37 +10,37 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:intelli_homemaker_client/src/protocol/protocol.dart'
-    as _ihwr3b3k;
-import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'package:intelli_homemaker_server/src/generated/protocol.dart'
+    as _i6dd99fd;
+import 'package:serverpod/serverpod.dart' as _is;
 import 'food_item.dart' as _iqti4kgg;
 import 'measuring_unit.dart' as _ildps4zx;
 
-abstract class Ingredient
-    implements _isc.SerializableModel, _isc.ProtocolSerialization {
-  Ingredient._({
+abstract class FoodItemInstance
+    implements _is.SerializableModel, _is.ProtocolSerialization {
+  FoodItemInstance._({
     this.foodItem,
     double? quantity,
     this.measuringUnit,
   }) : quantity = quantity ?? 0.0;
 
-  factory Ingredient({
+  factory FoodItemInstance({
     _iqti4kgg.FoodItem? foodItem,
     double? quantity,
     _ildps4zx.MeasuringUnit? measuringUnit,
-  }) = _IngredientImpl;
+  }) = _FoodItemInstanceImpl;
 
-  factory Ingredient.fromJson(Map<String, dynamic> jsonSerialization) {
-    return Ingredient(
+  factory FoodItemInstance.fromJson(Map<String, dynamic> jsonSerialization) {
+    return FoodItemInstance(
       foodItem: jsonSerialization['foodItem'] == null
           ? null
-          : _ihwr3b3k.Protocol().deserialize<_iqti4kgg.FoodItem>(
+          : _i6dd99fd.Protocol().deserialize<_iqti4kgg.FoodItem>(
               jsonSerialization['foodItem'],
             ),
       quantity: (jsonSerialization['quantity'] as num?)?.toDouble(),
       measuringUnit: jsonSerialization['measuringUnit'] == null
           ? null
-          : _ihwr3b3k.Protocol().deserialize<_ildps4zx.MeasuringUnit>(
+          : _i6dd99fd.Protocol().deserialize<_ildps4zx.MeasuringUnit>(
               jsonSerialization['measuringUnit'],
             ),
     );
@@ -52,10 +52,10 @@ abstract class Ingredient
 
   _ildps4zx.MeasuringUnit? measuringUnit;
 
-  /// Returns a shallow copy of this [Ingredient]
+  /// Returns a shallow copy of this [FoodItemInstance]
   /// with some or all fields replaced by the given arguments.
-  @_isc.useResult
-  Ingredient copyWith({
+  @_is.useResult
+  FoodItemInstance copyWith({
     _iqti4kgg.FoodItem? foodItem,
     double? quantity,
     _ildps4zx.MeasuringUnit? measuringUnit,
@@ -63,7 +63,7 @@ abstract class Ingredient
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'Ingredient',
+      '__className__': 'FoodItemInstance',
       if (foodItem != null) 'foodItem': foodItem?.toJson(),
       'quantity': quantity,
       if (measuringUnit != null) 'measuringUnit': measuringUnit?.toJson(),
@@ -73,7 +73,7 @@ abstract class Ingredient
   @override
   Map<String, dynamic> toJsonForProtocol() {
     return {
-      '__className__': 'Ingredient',
+      '__className__': 'FoodItemInstance',
       if (foodItem != null) 'foodItem': foodItem?.toJsonForProtocol(),
       'quantity': quantity,
       if (measuringUnit != null)
@@ -83,14 +83,14 @@ abstract class Ingredient
 
   @override
   String toString() {
-    return _isc.SerializationManager.encode(this);
+    return _is.SerializationManager.encode(this);
   }
 }
 
 class _Undefined {}
 
-class _IngredientImpl extends Ingredient {
-  _IngredientImpl({
+class _FoodItemInstanceImpl extends FoodItemInstance {
+  _FoodItemInstanceImpl({
     _iqti4kgg.FoodItem? foodItem,
     double? quantity,
     _ildps4zx.MeasuringUnit? measuringUnit,
@@ -100,16 +100,16 @@ class _IngredientImpl extends Ingredient {
          measuringUnit: measuringUnit,
        );
 
-  /// Returns a shallow copy of this [Ingredient]
+  /// Returns a shallow copy of this [FoodItemInstance]
   /// with some or all fields replaced by the given arguments.
-  @_isc.useResult
+  @_is.useResult
   @override
-  Ingredient copyWith({
+  FoodItemInstance copyWith({
     Object? foodItem = _Undefined,
     double? quantity,
     Object? measuringUnit = _Undefined,
   }) {
-    return Ingredient(
+    return FoodItemInstance(
       foodItem: foodItem is _iqti4kgg.FoodItem?
           ? foodItem
           : this.foodItem?.copyWith(),
