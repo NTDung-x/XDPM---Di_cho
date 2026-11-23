@@ -42,7 +42,7 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
             final msg = e is UnsupportedError
                 ? (e.message ?? 'Server chưa hỗ trợ tạo công thức.')
                 : 'Không thể tạo công thức: $e';
-            if (context.mounted) {
+            if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(msg)),
               );

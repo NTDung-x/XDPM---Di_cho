@@ -4,9 +4,9 @@ import 'family_repository.dart';
 
 class MockFamilyRepository implements FamilyRepository {
   MockFamilyRepository({List<FamilySpace>? initialSpaces})
-      : _spaces = List<FamilySpace>.from(
-          initialSpaces ?? _defaultDemoSpaces,
-        ) {
+    : _spaces = List<FamilySpace>.from(
+        initialSpaces ?? _defaultDemoSpaces,
+      ) {
     for (final space in _spaces) {
       _members[space.id] = [
         FamilyGroupMember(
@@ -22,8 +22,16 @@ class MockFamilyRepository implements FamilyRepository {
   }
 
   static const List<FamilySpace> _defaultDemoSpaces = [
-    FamilySpace(id: '018dc3f0-0000-7000-8000-000000000001', name: 'Gia đình Minh Châu', isLeader: true),
-    FamilySpace(id: '018dc3f0-0000-7000-8000-000000000002', name: 'Nhà ông bà', isLeader: false),
+    FamilySpace(
+      id: '018dc3f0-0000-7000-8000-000000000001',
+      name: 'Gia đình Minh Châu',
+      isLeader: true,
+    ),
+    FamilySpace(
+      id: '018dc3f0-0000-7000-8000-000000000002',
+      name: 'Nhà ông bà',
+      isLeader: false,
+    ),
   ];
 
   final List<FamilySpace> _spaces;
@@ -48,10 +56,15 @@ class MockFamilyRepository implements FamilyRepository {
   @override
   Future<FamilySpace> createSpace(String name) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    final id = '018dc3f0-0000-7000-8000-${(_nextId++).toString().padLeft(12, '0')}';
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError('Tên nhóm không được để trống.');
+    }
+    final id =
+        '018dc3f0-0000-7000-8000-${(_nextId++).toString().padLeft(12, '0')}';
     final space = FamilySpace(
       id: id,
-      name: name.trim(),
+      name: trimmed,
       isLeader: true,
       createdAt: DateTime.now(),
     );
@@ -93,7 +106,10 @@ class MockFamilyRepository implements FamilyRepository {
   }
 
   @override
-  Future<FamilyGroupMember> addMemberByEmail(String groupId, String email) async {
+  Future<FamilyGroupMember> addMemberByEmail(
+    String groupId,
+    String email,
+  ) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     final memberId = 'member_${_nextId++}';
     final member = FamilyGroupMember(
@@ -114,4 +130,3 @@ class MockFamilyRepository implements FamilyRepository {
     _members[groupId]?.removeWhere((m) => m.appUserId == appUserId);
   }
 }
-

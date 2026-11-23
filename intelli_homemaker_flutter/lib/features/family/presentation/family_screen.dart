@@ -110,12 +110,11 @@ class FamilyScreen extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: () => _openFamilyPicker(context),
             icon: const Icon(Icons.groups_outlined),
-            label: Flexible(
-              child: Text(
-                familySpacesController.selectedSpace?.name ?? 'Chưa chọn gia đình',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+            label: Text(
+              familySpacesController.selectedSpace?.name ??
+                  'Chưa chọn gia đình',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             iconAlignment: IconAlignment.start,
             style: OutlinedButton.styleFrom(

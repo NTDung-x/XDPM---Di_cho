@@ -7,4 +7,6 @@ abstract interface class FoodCatalogRepository {
     int? offset,
   });
   Future<FoodCatalogItem?> getById(String id);
+  Future<List<String>> listCategories();
+  Future<List<String>> listMeasuringUnits();
 }

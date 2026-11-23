@@ -17,6 +17,8 @@ class FridgeController extends ChangeNotifier {
 
   List<FridgeItem> _items = const [];
   List<FoodCatalogItem> _catalogFoods = const [];
+  List<String> _serverCategories = const [];
+  List<String> _serverUnits = const [];
   ReminderPreferences _preferences = const ReminderPreferences();
   String _searchQuery = '';
   String? _selectedCategory;
@@ -25,6 +27,7 @@ class FridgeController extends ChangeNotifier {
 
   List<FridgeItem> get items => List.unmodifiable(_items);
   List<FoodCatalogItem> get catalogFoods => List.unmodifiable(_catalogFoods);
+  List<String> get availableUnits => List.unmodifiable(_serverUnits);
   ReminderPreferences get preferences => _preferences;
   String get searchQuery => _searchQuery;
   String? get selectedCategory => _selectedCategory;
@@ -34,6 +37,9 @@ class FridgeController extends ChangeNotifier {
 
   List<String> get categories {
     final set = <String>{};
+    for (final c in _serverCategories) {
+      if (c.trim().isNotEmpty) set.add(c.trim());
+    }
     for (final c in _catalogFoods) {
       if (c.categoryName.trim().isNotEmpty) {
         set.add(c.categoryName.trim());
@@ -99,7 +105,14 @@ class FridgeController extends ChangeNotifier {
     try {
       final List<FoodCatalogItem> catalog;
       if (catalogRepository != null) {
-        catalog = await catalogRepository!.searchCatalog();
+        final results = await Future.wait([
+          catalogRepository!.searchCatalog(),
+          catalogRepository!.listCategories(),
+          catalogRepository!.listMeasuringUnits(),
+        ]);
+        catalog = results[0] as List<FoodCatalogItem>;
+        _serverCategories = results[1] as List<String>;
+        _serverUnits = results[2] as List<String>;
       } else {
         catalog = await repository.getCatalogFoods();
       }
@@ -120,7 +133,11 @@ class FridgeController extends ChangeNotifier {
 
   Future<List<FoodCatalogItem>> searchCatalog(String query) async {
     if (catalogRepository != null) {
-      return await catalogRepository!.searchCatalog(query: query);
+      try {
+        return await catalogRepository!.searchCatalog(query: query);
+      } catch (_) {
+        return [];
+      }
     }
     final q = query.trim().toLowerCase();
     return _catalogFoods

@@ -24,6 +24,18 @@ class FailingFoodCatalogRepository implements FoodCatalogRepository {
     if (shouldFail) throw Exception('Get food item error');
     return null;
   }
+
+  @override
+  Future<List<String>> listCategories() async {
+    if (shouldFail) throw Exception('Get categories error');
+    return [];
+  }
+
+  @override
+  Future<List<String>> listMeasuringUnits() async {
+    if (shouldFail) throw Exception('Get units error');
+    return [];
+  }
 }
 
 void main() {
@@ -67,6 +79,18 @@ void main() {
 
       final notFound = await repository.getById('99999');
       expect(notFound, isNull);
+    });
+
+    test('listCategories returns categories list', () async {
+      final categories = await repository.listCategories();
+      expect(categories, isNotEmpty);
+      expect(categories, contains('Rau củ'));
+    });
+
+    test('listMeasuringUnits returns measuring units list', () async {
+      final units = await repository.listMeasuringUnits();
+      expect(units, isNotEmpty);
+      expect(units, contains('kg'));
     });
   });
 
