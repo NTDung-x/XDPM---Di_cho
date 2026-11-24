@@ -188,6 +188,8 @@ class _AuthFlowState extends State<_AuthFlow> {
   final _password = TextEditingController();
   final _confirmPassword = TextEditingController();
   final _code = TextEditingController();
+  final _fullName = TextEditingController();
+  final _userName = TextEditingController();
   bool _loading = false;
   bool _showPassword = false;
   String? _error;
@@ -202,6 +204,8 @@ class _AuthFlowState extends State<_AuthFlow> {
     _password.dispose();
     _confirmPassword.dispose();
     _code.dispose();
+    _fullName.dispose();
+    _userName.dispose();
     super.dispose();
   }
 
@@ -232,6 +236,10 @@ class _AuthFlowState extends State<_AuthFlow> {
   }
 
   void _handleBack() {
+    if (_page == _AuthPage.register && _step == 3) {
+      Navigator.of(context).pop(true);
+      return;
+    }
     if (_step > 0) {
       setState(() {
         _step--;
@@ -357,12 +365,33 @@ class _AuthFlowState extends State<_AuthFlow> {
         _step = 2;
         _success = null;
       });
-    } else {
+    } else if (_step == 2) {
       final authSuccess = await client.emailIdp.finishRegistration(
         registrationToken: _flowToken!,
         password: _password.text,
       );
       await client.auth.updateSignedInUser(authSuccess);
+      if (mounted) {
+        setState(() {
+          _step = 3;
+          _success =
+              'Tạo tài khoản thành công! Hãy điền thông tin để hoàn tất hồ sơ.';
+          _error = null;
+        });
+      }
+    } else {
+      final fullName = _fullName.text.trim();
+      final userName = _userName.text.trim();
+      try {
+        if (fullName.isNotEmpty) {
+          await client.userProfile.changeFullName(fullName);
+        }
+        if (userName.isNotEmpty) {
+          await client.userProfile.changeUserName(userName);
+        }
+      } catch (_) {
+        // Không chặn người dùng nếu cập nhật tên gặp lỗi mạng tạm thời
+      }
       if (_page == _AuthPage.register && mounted) {
         Navigator.of(context).pop(true);
       }
@@ -399,13 +428,15 @@ class _AuthFlowState extends State<_AuthFlow> {
 
   String get _title => switch (_page) {
     _AuthPage.signIn => 'Chào mừng trở lại',
-    _AuthPage.register => 'Tạo tài khoản',
+    _AuthPage.register => _step == 3 ? 'Thông tin cá nhân' : 'Tạo tài khoản',
     _AuthPage.reset => 'Quên mật khẩu',
   };
 
   String get _subtitle => switch (_page) {
     _AuthPage.signIn => 'Đăng nhập để tiếp tục quản lý tổ ấm của bạn.',
-    _AuthPage.register => 'Xác minh email để tạo tài khoản Intelli Homemaker.',
+    _AuthPage.register => _step == 3
+        ? 'Thiết lập họ tên và tên hiển thị để các thành viên dễ nhận diện bạn.'
+        : 'Xác minh email để tạo tài khoản Intelli Homemaker.',
     _AuthPage.reset => 'Làm theo các bước để đặt lại mật khẩu an toàn.',
   };
 
@@ -415,6 +446,7 @@ class _AuthFlowState extends State<_AuthFlow> {
       'Gửi mã xác minh',
       'Xác minh mã',
       'Tạo tài khoản',
+      'Hoàn tất',
     ][_step],
     _AuthPage.reset => [
       'Gửi hướng dẫn',
@@ -430,6 +462,7 @@ class _AuthFlowState extends State<_AuthFlow> {
     final showCode = _page != _AuthPage.signIn && _step == 1;
     final showPassword =
         _page == _AuthPage.signIn || (_page != _AuthPage.signIn && _step == 2);
+    final showProfile = _page == _AuthPage.register && _step == 3;
 
     return PopScope<bool>(
       canPop:
@@ -596,13 +629,53 @@ class _AuthFlowState extends State<_AuthFlow> {
                                   ],
                                   const SizedBox(height: AppSpacing.md),
                                 ],
+                                if (showProfile) ...[
+                                  TextFormField(
+                                    controller: _fullName,
+                                    enabled: !_loading,
+                                    textInputAction: TextInputAction.next,
+                                    textCapitalization:
+                                        TextCapitalization.words,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Họ và tên',
+                                      hintText: 'Ví dụ: Nguyễn Văn An',
+                                      prefixIcon: Icon(Icons.badge_outlined),
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  TextFormField(
+                                    controller: _userName,
+                                    enabled: !_loading,
+                                    textInputAction: TextInputAction.done,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Tên hiển thị / Biệt danh',
+                                      hintText: 'Ví dụ: an_nguyen',
+                                      prefixIcon: Icon(Icons.person_outline),
+                                      helperText:
+                                          'Tên hiển thị trong nhóm gia đình',
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                ],
                                 AppButton(
                                   label: _buttonLabel,
                                   onPressed: _loading ? null : _submit,
                                   isLoading: _loading,
                                 ),
                                 const SizedBox(height: AppSpacing.md),
-                                if (_page == _AuthPage.signIn) ...[
+                                if (_page == _AuthPage.register &&
+                                    _step == 3) ...[
+                                  TextButton(
+                                    onPressed: _loading
+                                        ? null
+                                        : () {
+                                            if (mounted) {
+                                              Navigator.of(context).pop(true);
+                                            }
+                                          },
+                                    child: const Text('Bỏ qua bước này, để sau'),
+                                  ),
+                                ] else if (_page == _AuthPage.signIn) ...[
                                   Align(
                                     alignment: Alignment.centerRight,
                                     child: TextButton(
@@ -621,7 +694,9 @@ class _AuthFlowState extends State<_AuthFlow> {
                                     ),
                                   ),
                                 ] else ...[
-                                  if (_step > 0)
+                                  if (_step > 0 &&
+                                      !(_page == _AuthPage.register &&
+                                          _step == 3))
                                     TextButton(
                                       onPressed: _loading
                                           ? null
@@ -632,8 +707,9 @@ class _AuthFlowState extends State<_AuthFlow> {
                                             }),
                                       child: const Text('Quay lại bước trước'),
                                     ),
-                                  if (_page == _AuthPage.register ||
-                                      _page == _AuthPage.reset)
+                                  if ((_page == _AuthPage.register ||
+                                          _page == _AuthPage.reset) &&
+                                      _step == 0)
                                     TextButton(
                                       onPressed: _loading ? null : _handleBack,
                                       child: const Text('Quay lại đăng nhập'),
