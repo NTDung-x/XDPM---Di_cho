@@ -12,7 +12,9 @@ Widget createEditProfileApp() {
 
 void main() {
   group('EditProfileScreen avatar image interactions', () {
-    testWidgets('renders avatar action button and opens picker dialog', (tester) async {
+    testWidgets('renders avatar action button and opens picker dialog', (
+      tester,
+    ) async {
       await tester.pumpWidget(createEditProfileApp());
       await tester.pumpAndSettle();
 
@@ -27,7 +29,9 @@ void main() {
       expect(find.text('Bánh kếp (Pancakes)'), findsOneWidget);
     });
 
-    testWidgets('picking preset image updates avatar and shows remove button', (tester) async {
+    testWidgets('picking preset image updates avatar and shows remove button', (
+      tester,
+    ) async {
       await tester.pumpWidget(createEditProfileApp());
       await tester.pumpAndSettle();
 
@@ -40,7 +44,6 @@ void main() {
 
       expect(find.text('Đổi ảnh'), findsOneWidget);
       expect(find.text('Gỡ ảnh'), findsOneWidget);
-      expect(find.text('Ảnh đại diện tùy chỉnh đã được chọn'), findsOneWidget);
 
       // Tap Gỡ ảnh
       await tester.tap(find.text('Gỡ ảnh'));

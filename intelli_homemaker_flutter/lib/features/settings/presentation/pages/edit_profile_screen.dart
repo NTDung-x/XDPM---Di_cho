@@ -33,15 +33,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _avatarChanged = false;
   bool _avatarRemoved = false;
 
-  Color _avatarBgColor = const Color(0xFF75B82A);
-  static const List<Color> _avatarColorOptions = [
-    Color(0xFF75B82A),
-    Color(0xFF2E7D32),
-    Color(0xFF1976D2),
-    Color(0xFF7B1FA2),
-    Color(0xFFE64A19),
-    Color(0xFF0097A7),
-  ];
+  final Color _avatarBgColor = const Color(0xFF75B82A);
 
   @override
   void initState() {
@@ -189,8 +181,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Thông tin cá nhân'),
@@ -275,62 +265,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 ),
                             ],
                           ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Text(
-                            'Màu đại diện',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: _avatarColorOptions.map((color) {
-                              final isSelected = _avatarBgColor == color;
-                              return GestureDetector(
-                                onTap: () =>
-                                    setState(() => _avatarBgColor = color),
-                                child: Container(
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                  ),
-                                  width: 28,
-                                  height: 28,
-                                  decoration: BoxDecoration(
-                                    color: color,
-                                    shape: BoxShape.circle,
-                                    border: isSelected
-                                        ? Border.all(
-                                            color: AppColors.primary,
-                                            width: 3,
-                                          )
-                                        : null,
-                                  ),
-                                  child: isSelected
-                                      ? const Icon(
-                                          Icons.check,
-                                          color: Colors.white,
-                                          size: 16,
-                                        )
-                                      : null,
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                          if (_avatarBytes != null)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: AppSpacing.xs,
-                              ),
-                              child: Text(
-                                'Ảnh đại diện tùy chỉnh đã được chọn',
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: AppColors.success,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
                         ],
                       ),
                     ),
