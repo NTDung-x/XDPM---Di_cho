@@ -151,5 +151,49 @@ void main() {
       expect(find.text('Share & công thức'), findsOneWidget);
       expect(find.text('Lemon Risotto'), findsNothing);
     });
+
+    testWidgets('renders 3 scope tabs and switches scope on tap', (
+      tester,
+    ) async {
+      await recipesController.load();
+
+      await tester.pumpWidget(
+        createRecipeLibraryApp(
+          recipesController: recipesController,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Của tôi'), findsOneWidget);
+      expect(find.text('Gia đình'), findsOneWidget);
+      expect(find.text('Đã lưu'), findsOneWidget);
+      expect(recipesController.currentScope, RecipeScope.mine);
+
+      await tester.tap(find.text('Gia đình'));
+      await tester.pumpAndSettle();
+
+      expect(recipesController.currentScope, RecipeScope.family);
+    });
+
+    testWidgets('tapping explore icon opens explore recipes screen', (
+      tester,
+    ) async {
+      await recipesController.load();
+
+      await tester.pumpWidget(
+        createRecipeLibraryApp(
+          recipesController: recipesController,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final exploreBtn = find.byTooltip('Khám phá công thức');
+      expect(exploreBtn, findsOneWidget);
+      await tester.tap(exploreBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Khám phá công thức'), findsOneWidget);
+      expect(find.text('Tìm công thức cộng đồng'), findsOneWidget);
+    });
   });
 }

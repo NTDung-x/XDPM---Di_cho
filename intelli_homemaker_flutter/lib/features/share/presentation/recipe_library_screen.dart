@@ -7,6 +7,7 @@ import '../../settings/presentation/widgets/recipe_card.dart';
 import '../../settings/presentation/widgets/recipe_form.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
+import 'explore_recipes_screen.dart';
 
 class RecipeLibraryScreen extends StatefulWidget {
   const RecipeLibraryScreen({super.key, required this.recipesController});
@@ -78,7 +79,24 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
         }).toList();
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Share & công thức')),
+          appBar: AppBar(
+            title: const Text('Share & công thức'),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.explore_outlined),
+                tooltip: 'Khám phá công thức',
+                onPressed: () {
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ExploreRecipesScreen(
+                        recipesController: widget.recipesController,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: _openAddRecipe,
             icon: const Icon(Icons.add),
@@ -88,7 +106,10 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
             child: Column(
               children: [
                 Padding(
-                  padding: AppSpacing.page.copyWith(top: AppSpacing.sm),
+                  padding: AppSpacing.page.copyWith(
+                    top: AppSpacing.sm,
+                    bottom: AppSpacing.xs,
+                  ),
                   child: TextField(
                     controller: _searchController,
                     onChanged: (value) => setState(() => _query = value),
@@ -106,6 +127,38 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
                               },
                               icon: const Icon(Icons.close),
                             ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<RecipeScope>(
+                      segments: const [
+                        ButtonSegment<RecipeScope>(
+                          value: RecipeScope.mine,
+                          label: Text('Của tôi'),
+                          icon: Icon(Icons.person_outline, size: 18),
+                        ),
+                        ButtonSegment<RecipeScope>(
+                          value: RecipeScope.family,
+                          label: Text('Gia đình'),
+                          icon: Icon(Icons.group_outlined, size: 18),
+                        ),
+                        ButtonSegment<RecipeScope>(
+                          value: RecipeScope.saved,
+                          label: Text('Đã lưu'),
+                          icon: Icon(Icons.bookmark_border, size: 18),
+                        ),
+                      ],
+                      selected: {widget.recipesController.currentScope},
+                      onSelectionChanged: (newSelection) {
+                        widget.recipesController.setScope(newSelection.first);
+                      },
                     ),
                   ),
                 ),
@@ -134,12 +187,29 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
       );
     }
     if (recipes.isEmpty) {
+      String emptyMsg;
+      if (_query.isNotEmpty) {
+        emptyMsg = 'Không tìm thấy công thức phù hợp.';
+      } else {
+        switch (controller.currentScope) {
+          case RecipeScope.mine:
+            emptyMsg = 'Bạn chưa tạo công thức nào.';
+            break;
+          case RecipeScope.family:
+            emptyMsg = 'Gia đình chưa chia sẻ món ăn nào.';
+            break;
+          case RecipeScope.saved:
+            emptyMsg = 'Chưa có công thức đã lưu nào.';
+            break;
+        }
+      }
+
       return _LibraryMessage(
         icon: Icons.restaurant_menu_outlined,
-        message: _query.isEmpty
-            ? 'Chưa có công thức nào.'
-            : 'Không tìm thấy công thức phù hợp.',
-        actionLabel: _query.isEmpty ? 'Tạo công thức' : null,
+        message: emptyMsg,
+        actionLabel: _query.isEmpty && controller.currentScope == RecipeScope.mine
+            ? 'Tạo công thức'
+            : null,
         onAction: _query.isEmpty ? _openAddRecipe : null,
       );
     }
