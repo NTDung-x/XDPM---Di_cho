@@ -8,6 +8,12 @@ import 'src/cache_busting.dart';
 import 'src/generated/serverpod.dart';
 import 'src/web/routes/app_config_route.dart';
 
+import 'package:intelli_homemaker_server/src/services/app_user_service.dart';
+
+/// Tài khoản Admin tạm thời dùng chung trong môi trường development.
+const _defaultAdminEmail = 'admintest@gmail.com';
+const _defaultAdminPassword = 'adminpass';
+
 /// The starting point of the Serverpod server.
 void run(List<String> args) async {
   // Initialize Serverpod. The generated Serverpod class is already connected
@@ -105,5 +111,70 @@ void run(List<String> args) async {
   pod.addCloudStorage(DatabaseCloudStorage('datacloud'));
 
   // Start the server.
-  await pod.start();
+   await pod.start();
+
+  // Khởi tạo tài khoản Admin mặc định khi chạy môi trường development.
+  if (pod.runMode == ServerpodRunMode.development) {
+    await _seedDefaultAdmin(pod);
+  }
+}
+
+Future<void> _seedDefaultAdmin(Serverpod pod) async {
+  final session = await pod.createSession();
+  try {
+    final normalizedEmail = _defaultAdminEmail.trim().toLowerCase();
+    final emailAdmin = AuthServices.instance.emailIdp.admin;
+    final appUsers = AppUserService();
+
+    final existingAccount = await EmailAccount.db.findFirstRow(
+      session,
+      where: (t) => t.email.equals(normalizedEmail),
+    );
+
+    final UuidValue authUserId;
+    if (existingAccount == null) {
+      final createdAuthUser = await AuthServices.instance.authUsers.create(
+        session,
+        scopes: {Scope.admin},
+      );
+      authUserId = createdAuthUser.id;
+
+      await emailAdmin.createEmailAuthentication(
+        session,
+        authUserId: authUserId,
+        email: normalizedEmail,
+        password: _defaultAdminPassword,
+      );
+    } else {
+      authUserId = existingAccount.authUserId;
+      final authUser = await AuthServices.instance.authUsers.get(
+        session,
+        authUserId: authUserId,
+      );
+      await AuthServices.instance.authUsers.update(
+        session,
+        authUserId: authUserId,
+        scopes: {...authUser.scopes, Scope.admin},
+        blocked: false,
+      );
+      await emailAdmin.setPassword(
+        session,
+        email: normalizedEmail,
+        password: _defaultAdminPassword,
+      );
+    }
+
+    await appUsers.getOrCreateByAuthUserId(session, authUserId);
+    session.log(
+      'Admin: $_defaultAdminEmail / $_defaultAdminPassword',
+    );
+  } catch (e, stackTrace) {
+    session.log(
+      'Không thể khởi tạo tài khoản Admin mặc định: $e',
+      level: LogLevel.error,
+      stackTrace: stackTrace,
+    );
+  } finally {
+    await session.close();
+  }
 }
