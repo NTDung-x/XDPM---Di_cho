@@ -5,6 +5,7 @@ import '../application/recipes_controller.dart';
 import '../application/settings_controller.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/widgets/user_avatar.dart';
 import 'pages/about_screen.dart';
 import 'pages/account_linking_screen.dart';
 import 'pages/change_password_screen.dart';
@@ -96,7 +97,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           builder: (context, snapshot) {
             final dynamic profile = snapshot.data;
             final ctrlProfile = widget.settingsController?.profile;
-            final fullName = (profile?.fullName as String?)?.trim() ?? ctrlProfile?.name;
+            final fullName =
+                (profile?.fullName as String?)?.trim() ?? ctrlProfile?.name;
             final userName = (profile?.userName as String?)?.trim();
             final email = (profile?.email as String?)?.trim();
 
@@ -110,10 +112,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 .split(' ')
                 .where((p) => p.isNotEmpty)
                 .toList();
-            final avatarText = ctrlProfile?.avatarText ??
+            final avatarText =
+                ctrlProfile?.avatarText ??
                 (parts.length >= 2
                     ? '${parts.first[0]}${parts.last[0]}'.toUpperCase()
-                    : (displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U'));
+                    : (displayName.isNotEmpty
+                          ? displayName[0].toUpperCase()
+                          : 'U'));
 
             return Card(
               margin: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -131,17 +136,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Row(
                     children: [
-                      CircleAvatar(
+                      UserAvatar(
+                        isCurrentUser: true,
                         radius: 28,
+                        fallbackText: avatarText,
                         backgroundColor: const Color(0xFF75B82A),
-                        child: Text(
-                          avatarText,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
+                        foregroundColor: Colors.white,
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(

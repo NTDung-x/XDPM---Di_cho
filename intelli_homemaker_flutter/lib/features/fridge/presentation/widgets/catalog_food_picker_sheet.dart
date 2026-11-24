@@ -197,6 +197,7 @@ class _CatalogFoodPickerSheetState extends State<CatalogFoodPickerSheet> {
                                 children: [
                                   FoodIcon(
                                     iconKey: food.iconKey,
+                                    foodId: food.id,
                                     size: 24,
                                     containerSize: 44,
                                   ),

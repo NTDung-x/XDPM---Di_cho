@@ -101,7 +101,10 @@ class FridgeItemCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FoodIcon(iconKey: item.iconKey),
+                FoodIcon(
+                  iconKey: item.iconKey,
+                  foodId: item.foodId,
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

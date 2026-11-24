@@ -1,5 +1,7 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../../../../app/app_theme.dart';
+import '../../../../shared/utils/app_image_cache.dart';
 import '../../domain/meal_dish.dart';
 
 class MealPlanDishCard extends StatelessWidget {
@@ -48,7 +50,22 @@ class MealPlanDishCard extends StatelessWidget {
                         errorBuilder: (context, error, stackTrace) =>
                             _buildFallbackImage(),
                       )
-                    : _buildFallbackImage(),
+                    : FutureBuilder<Uint8List?>(
+                        future: AppImageCache.getFoodItemImage(dish.id),
+                        builder: (context, snapshot) {
+                          if (snapshot.hasData && snapshot.data != null) {
+                            return Image.memory(
+                              snapshot.data!,
+                              width: 64,
+                              height: 64,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  _buildFallbackImage(),
+                            );
+                          }
+                          return _buildFallbackImage();
+                        },
+                      ),
               ),
               const SizedBox(width: 14),
               Expanded(

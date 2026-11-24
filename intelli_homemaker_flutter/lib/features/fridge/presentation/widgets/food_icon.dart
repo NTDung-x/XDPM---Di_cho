@@ -1,16 +1,23 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+
 import '../../../../app/app_theme.dart';
+import '../../../../shared/utils/app_image_cache.dart';
 
 class FoodIcon extends StatelessWidget {
   const FoodIcon({
     super.key,
     required this.iconKey,
+    this.foodId,
+    this.imageBytes,
     this.size = 28,
     this.containerSize = 48,
     this.backgroundColor,
   });
 
   final String iconKey;
+  final String? foodId;
+  final Uint8List? imageBytes;
   final double size;
   final double containerSize;
   final Color? backgroundColor;
@@ -57,22 +64,64 @@ class FoodIcon extends StatelessWidget {
     }
   }
 
+  Widget _buildFallbackIcon() {
+    return Center(
+      child: Icon(
+        _getIconData(),
+        size: size,
+        color: _getIconColor(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bg = backgroundColor ?? AppColors.primaryContainer.withAlpha(128);
+
+    Widget content;
+    if (imageBytes != null) {
+      content = ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Image.memory(
+          imageBytes!,
+          width: containerSize,
+          height: containerSize,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _buildFallbackIcon(),
+        ),
+      );
+    } else if (foodId != null && foodId!.isNotEmpty) {
+      content = FutureBuilder<Uint8List?>(
+        future: AppImageCache.getFoodItemImage(foodId),
+        builder: (context, snapshot) {
+          if (snapshot.hasData && snapshot.data != null) {
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.memory(
+                snapshot.data!,
+                width: containerSize,
+                height: containerSize,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) =>
+                    _buildFallbackIcon(),
+              ),
+            );
+          }
+          return _buildFallbackIcon();
+        },
+      );
+    } else {
+      content = _buildFallbackIcon();
+    }
+
     return Container(
       width: containerSize,
       height: containerSize,
       decoration: BoxDecoration(
-        color: backgroundColor ?? AppColors.primaryContainer.withAlpha(128),
+        color: bg,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Center(
-        child: Icon(
-          _getIconData(),
-          size: size,
-          color: _getIconColor(),
-        ),
-      ),
+      child: content,
     );
   }
 }

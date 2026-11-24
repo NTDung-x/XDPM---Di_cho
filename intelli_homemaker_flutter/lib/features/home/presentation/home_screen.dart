@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../shared/theme/app_colors.dart';
+import '../../../../shared/widgets/user_avatar.dart';
 import '../application/home_controller.dart';
 import 'widgets/home_greeting_card.dart';
 import 'widgets/home_section_wrapper.dart';
@@ -91,7 +92,18 @@ class _HomeScreenState extends State<HomeScreen> {
         }
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Cá nhân')),
+          appBar: AppBar(
+            title: const Text('Cá nhân'),
+            actions: const [
+              Padding(
+                padding: EdgeInsets.only(right: 16),
+                child: UserAvatar(
+                  isCurrentUser: true,
+                  radius: 18,
+                ),
+              ),
+            ],
+          ),
           body: SafeArea(
             child: RefreshIndicator(
               onRefresh: () => controller.load(),

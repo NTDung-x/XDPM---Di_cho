@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../client.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_tokens.dart';
+import '../../../../shared/utils/app_image_cache.dart';
 import '../../../../shared/utils/app_image_picker.dart';
 import '../../../../shared/widgets/app_button.dart';
 
@@ -81,6 +82,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             byteData.offsetInBytes,
             byteData.lengthInBytes,
           );
+          AppImageCache.setMyAvatar(avatarBytes);
         }
       } catch (_) {}
 
@@ -142,6 +144,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (_avatarRemoved) {
         try {
           await client.image.deleteUserAvatar();
+          AppImageCache.setMyAvatar(null);
         } catch (_) {}
       } else if (_avatarChanged && _avatarBytes != null) {
         try {
@@ -151,6 +154,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             _avatarBytes!.lengthInBytes,
           );
           await client.image.createUserAvatar(data);
+          AppImageCache.setMyAvatar(_avatarBytes);
         } catch (e) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -240,8 +244,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     });
                                   }
                                 },
-                                icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                                label: Text(_avatarBytes != null ? 'Đổi ảnh' : 'Tải ảnh đại diện'),
+                                icon: const Icon(
+                                  Icons.photo_camera_outlined,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  _avatarBytes != null
+                                      ? 'Đổi ảnh'
+                                      : 'Tải ảnh đại diện',
+                                ),
                               ),
                               if (_avatarBytes != null)
                                 TextButton.icon(
@@ -252,8 +263,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       _avatarRemoved = true;
                                     });
                                   },
-                                  icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.danger),
-                                  label: const Text('Gỡ ảnh', style: TextStyle(color: AppColors.danger)),
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    size: 18,
+                                    color: AppColors.danger,
+                                  ),
+                                  label: const Text(
+                                    'Gỡ ảnh',
+                                    style: TextStyle(color: AppColors.danger),
+                                  ),
                                 ),
                             ],
                           ),
@@ -301,7 +319,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                           if (_avatarBytes != null)
                             Padding(
-                              padding: const EdgeInsets.only(top: AppSpacing.xs),
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.xs,
+                              ),
                               child: Text(
                                 'Ảnh đại diện tùy chỉnh đã được chọn',
                                 style: textTheme.bodySmall?.copyWith(

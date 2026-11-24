@@ -96,7 +96,8 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
           );
         } else {
           for (final m in meals) {
-            final dId = m.id?.uuid ??
+            final dId =
+                m.id?.uuid ??
                 (m.ingredients.isNotEmpty &&
                         m.ingredients.first.foodItem?.id != null
                     ? m.ingredients.first.foodItem!.id!.uuid
@@ -173,8 +174,9 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
     }
 
     if (matchingEntry != null) {
-      final currentMeals =
-          List<protocol.MealRecipe>.from(matchingEntry.meals ?? const []);
+      final currentMeals = List<protocol.MealRecipe>.from(
+        matchingEntry.meals ?? const [],
+      );
       currentMeals.add(newRecipe);
       final updated = matchingEntry.copyWith(meals: currentMeals);
       await _client.mealPlanEntry.update(updated);
@@ -220,8 +222,9 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
 
         final matches = currentMeals.any(matchesMeal);
         if (matches) {
-          final remainingMeals =
-              currentMeals.where((m) => !matchesMeal(m)).toList();
+          final remainingMeals = currentMeals
+              .where((m) => !matchesMeal(m))
+              .toList();
           if (remainingMeals.isEmpty) {
             await _client.mealPlanEntry.delete(entry.id!);
           } else {

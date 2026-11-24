@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../app/app_theme.dart';
+import '../../../../shared/widgets/user_avatar.dart';
 import '../application/fridge_controller.dart';
 import '../domain/food_catalog_item.dart';
 import '../domain/fridge_item.dart';
@@ -160,14 +161,11 @@ class _FridgeScreenState extends State<FridgeScreen> {
                 onPressed: widget.onOpenReminders ?? () {},
               ),
               const SizedBox(width: 8),
-              const CircleAvatar(
+              const UserAvatar(
+                isCurrentUser: true,
                 radius: 18,
                 backgroundColor: AppColors.primaryContainer,
-                child: Icon(
-                  Icons.person_outline_rounded,
-                  color: AppColors.primary,
-                  size: 20,
-                ),
+                foregroundColor: AppColors.primary,
               ),
               const SizedBox(width: 16),
             ],

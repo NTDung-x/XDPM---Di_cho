@@ -9,6 +9,7 @@ import '../domain/family_group_member.dart';
 import '../../../screens/component/share_delete_dialog.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/widgets/user_avatar.dart';
 
 class FamilyMembersScreen extends StatelessWidget {
   const FamilyMembersScreen({
@@ -304,18 +305,18 @@ class FamilyMembersScreen extends StatelessWidget {
                   Card(
                     margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: ListTile(
-                      leading: CircleAvatar(
+                      leading: UserAvatar(
+                        appUserId: member.appUserId,
+                        radius: 20,
                         backgroundColor: member.isLeader
                             ? AppColors.primaryContainer
                             : AppColors.outline.withAlpha(50),
                         foregroundColor: member.isLeader
                             ? AppColors.primary
                             : AppColors.textPrimary,
-                        child: Icon(
-                          member.isLeader
-                              ? Icons.star_border_rounded
-                              : Icons.person_outline,
-                        ),
+                        fallbackIcon: member.isLeader
+                            ? Icons.star_border_rounded
+                            : Icons.person_outline,
                       ),
                       title: Text(member.displayName),
                       subtitle: Text(

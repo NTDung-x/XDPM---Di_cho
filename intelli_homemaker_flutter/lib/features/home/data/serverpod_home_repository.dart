@@ -13,10 +13,10 @@ class ServerpodHomeRepository implements HomeRepository {
     required FridgeRepository fridgeRepository,
     required MealPlanRepository mealPlanRepository,
     required SettingsRepository settingsRepository,
-  })  : _taskRepo = taskRepository,
-        _fridgeRepo = fridgeRepository,
-        _mealPlanRepo = mealPlanRepository,
-        _settingsRepo = settingsRepository;
+  }) : _taskRepo = taskRepository,
+       _fridgeRepo = fridgeRepository,
+       _mealPlanRepo = mealPlanRepository,
+       _settingsRepo = settingsRepository;
 
   final TaskRepository _taskRepo;
   final FridgeRepository _fridgeRepo;

@@ -128,6 +128,7 @@ class FoodCard extends StatelessWidget {
                   child: Center(
                     child: FoodIcon(
                       iconKey: item.iconKey,
+                      foodId: item.foodId,
                       size: 32,
                       containerSize: 48,
                       backgroundColor: Colors.transparent,
