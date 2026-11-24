@@ -76,7 +76,7 @@ class _AdminAccessGate extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     AppButton(
-                      label: 'Đăng xuất',
+                      label: 'Quay lại',
                       onPressed: () => client.auth.signOutDevice(),
                     ),
                   ],
