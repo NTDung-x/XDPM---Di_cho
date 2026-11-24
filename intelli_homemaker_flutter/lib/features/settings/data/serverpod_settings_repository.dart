@@ -29,15 +29,15 @@ class ServerpodSettingsRepository implements SettingsRepository {
       final name = userProfile.fullName?.trim().isNotEmpty == true
           ? userProfile.fullName!.trim()
           : (userProfile.userName?.trim().isNotEmpty == true
-              ? userProfile.userName!.trim()
-              : (userProfile.email?.split('@').first ?? 'Người dùng'));
+                ? userProfile.userName!.trim()
+                : (userProfile.email?.split('@').first ?? 'Người dùng'));
 
       final words = name.split(' ').where((w) => w.isNotEmpty).toList();
       final avatarText = words.length >= 2
           ? '${words.first[0]}${words.last[0]}'.toUpperCase()
           : (name.isNotEmpty
-              ? name.substring(0, name.length >= 2 ? 2 : 1).toUpperCase()
-              : 'ND');
+                ? name.substring(0, name.length >= 2 ? 2 : 1).toUpperCase()
+                : 'ND');
 
       return Profile(
         name: name,
@@ -122,18 +122,24 @@ class ServerpodSettingsRepository implements SettingsRepository {
       return mealRecipeRepository!.listRecipes();
     }
     final recipes = await _client.mealRecipe.list();
-    return recipes.map((r) => Recipe(
-      id: r.id.toString(),
-      name: 'Công thức #${r.id?.uuid.substring(0, 6) ?? ""}',
-      mealType: 'Món chính',
-      ingredients: r.ingredients
-          .map((i) =>
-              '${i.quantity} ${i.measuringUnit?.name ?? ""} ${i.foodItem?.name ?? ""}')
-          .toList(),
-      instructions: r.step.map((s) => s.description ?? '').toList(),
-      prepTimeMinutes: 30,
-      servings: 4,
-    )).toList();
+    return recipes
+        .map(
+          (r) => Recipe(
+            id: r.id.toString(),
+            name: 'Công thức #${r.id?.uuid.substring(0, 6) ?? ""}',
+            mealType: 'Món chính',
+            ingredients: r.ingredients
+                .map(
+                  (i) =>
+                      '${i.quantity} ${i.measuringUnit?.name ?? ""} ${i.foodItem?.name ?? ""}',
+                )
+                .toList(),
+            instructions: r.step.map((s) => s.description ?? '').toList(),
+            prepTimeMinutes: 30,
+            servings: 4,
+          ),
+        )
+        .toList();
   }
 
   @override
@@ -144,8 +150,10 @@ class ServerpodSettingsRepository implements SettingsRepository {
       name: 'Công thức #${r.id?.uuid.substring(0, 6) ?? ""}',
       mealType: 'Món chính',
       ingredients: r.ingredients
-          .map((i) =>
-              '${i.quantity} ${i.measuringUnit?.name ?? ""} ${i.foodItem?.name ?? ""}')
+          .map(
+            (i) =>
+                '${i.quantity} ${i.measuringUnit?.name ?? ""} ${i.foodItem?.name ?? ""}',
+          )
           .toList(),
       instructions: r.step.map((s) => s.description ?? '').toList(),
       prepTimeMinutes: 30,

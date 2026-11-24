@@ -281,12 +281,13 @@ Nằm trong `intelli_homemaker_flutter/lib/features/`:
   2. `_step = 1`: Nhập mã OTP 6 số gửi về email, gọi `client.emailIdp.verifyRegistrationCode`.
   3. `_step = 2`: Thiết lập mật khẩu và xác nhận mật khẩu, gọi `client.emailIdp.finishRegistration` và `client.auth.updateSignedInUser`.
   4. `_step = 3` (Bổ sung): Ngay sau khi tạo tài khoản và đăng nhập thành công, người dùng được chuyển tới bước "Thông tin cá nhân" để điền Họ và tên (`fullName`) và Tên hiển thị (`userName`), lưu đồng bộ qua `client.userProfile.changeFullName` và `client.userProfile.changeUserName` (có tùy chọn "Bỏ qua bước này, để sau").
-- **Màn hình Cài đặt (`SettingsScreen`):**
-  - **Đổi mật khẩu:** Hộp thoại 2 bước tự động nhận diện email tài khoản, gửi OTP qua `client.emailIdp.startPasswordReset`, xác thực và đổi mật khẩu an toàn với độ dài tối thiểu 8 ký tự.
-  - **Xóa tài khoản:** Cảnh báo nguy hiểm xóa dữ liệu vĩnh viễn, kết nối API `client.userProfile.deleteMe()`, xử lý ràng buộc kiểm tra nếu user đang là trưởng nhóm (`ConflictException`), và tự động đăng xuất thiết bị qua `defaultAuthClient.signOutDevice()`.
-  - **Liên kết tài khoản:** Hiển thị thông tin email chính đã kết nối và các cổng OAuth (Google/Apple) trong lộ trình tiếp theo.
-  - **Ngôn ngữ & Giao diện:** Bộ chọn trực quan cho Tiếng Việt / Tiếng Anh và chế độ giao diện Hệ thống / Sáng / Tối.
-  - **Hỗ trợ & Thông tin:** Cung cấp thông tin đường dây nóng 1900 6868, email hỗ trợ `support@intellihomemaker.app`, và thông tin phiên bản v1.0.0 (IT4788).
+- **Màn hình Cài đặt & Quản lý Hồ sơ (`SettingsScreen` & Sub-pages):**
+  - **Trang Hồ sơ cá nhân (`EditProfileScreen`):** Đổi họ và tên (`fullName`), tên hiển thị/biệt danh (`userName`), tùy biến màu đại diện avatar (chuẩn bị cho tải ảnh trong bản sau), lưu qua `client.userProfile`. Có thể mở từ thẻ Profile ở đầu màn Cài đặt hoặc từ màn Cá nhân (`PersonalScreen`).
+  - **Trang Đổi mật khẩu (`ChangePasswordScreen`):** Màn hình riêng 2 bước gửi OTP và thiết lập mật khẩu mới qua `client.emailIdp`.
+  - **Trang Liên kết tài khoản (`AccountLinkingScreen`):** Hiển thị chi tiết trạng thái email đã liên kết và các cổng OAuth trong tương lai.
+  - **Trang Xóa tài khoản (`DeleteAccountScreen`):** Giao diện cảnh báo đỏ nguy hiểm, xác nhận rủi ro, kiểm tra ràng buộc trưởng nhóm qua `client.userProfile.deleteMe()`.
+  - **Trang Ngôn ngữ & Giao diện (`LanguageScreen`, `ThemeScreen`):** Cung cấp các trang tùy chỉnh chuyên biệt.
+  - **Trang Hỗ trợ & Về ứng dụng (`SupportScreen`, `AboutScreen`):** Trung tâm hỗ trợ hotline/email/FAQ và thông tin phiên bản đồ án v1.0.0.
 
 ---
 
