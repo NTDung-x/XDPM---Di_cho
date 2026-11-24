@@ -16,6 +16,9 @@ abstract final class ImagePaths {
 
   /// Avatar của [AppUser] có id [appUserId].
   static String userAvatar(int appUserId) => 'User/Avatar/$appUserId';
+
+  /// Ảnh công thức [MealRecipe] có id [recipeId].
+  static String mealRecipe(UuidValue recipeId) => 'MealRecipe/${recipeId.uuid}';
 }
 
 /// Lưu ảnh vào `DatabaseCloudStorage('datacloud')`, có đánh version.

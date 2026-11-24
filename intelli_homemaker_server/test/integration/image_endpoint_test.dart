@@ -580,5 +580,66 @@ void main() {
         },
       );
     });
+
+    group('MealRecipe images', () {
+      test('lifecycle: create, get, and delete recipe image', () async {
+        final session = rawSession();
+        final egg = await seedFood('Egg');
+        final recipe = await MealRecipe.db.insertRow(
+          session,
+          MealRecipe(
+            ingredients: [
+              FoodItemInstance(
+                foodItem: FoodItem(id: egg.id, name: 'Egg'),
+                quantity: 1,
+              ),
+            ],
+            step: [MealRecipeStep(description: 'Cook')],
+          ),
+        );
+        final user = await signedInAs(sessionBuilder);
+
+        // Upload
+        final path = await endpoints.image.createMealRecipeImage(
+          user.session,
+          recipe.id!,
+          fakePng(100),
+        );
+        expect(path, 'MealRecipe/${recipe.id!.uuid}/1');
+
+        // Get
+        final bytes = await endpoints.image.getMealRecipeImage(
+          user.session,
+          recipe.id!,
+        );
+        expect(bytes, isNotNull);
+        expect(bytes!.lengthInBytes, 100);
+
+        // Delete
+        final deleted = await endpoints.image.deleteMealRecipeImage(
+          user.session,
+          recipe.id!,
+        );
+        expect(deleted, 1);
+
+        // Get after delete -> null
+        expect(
+          await endpoints.image.getMealRecipeImage(user.session, recipe.id!),
+          isNull,
+        );
+      });
+
+      test('when recipe not found then throws NotFoundException', () async {
+        final user = await signedInAs(sessionBuilder);
+        await expectLater(
+          endpoints.image.createMealRecipeImage(
+            user.session,
+            missingId,
+            fakePng(100),
+          ),
+          throwsA(isA<NotFoundException>()),
+        );
+      });
+    });
   });
 }

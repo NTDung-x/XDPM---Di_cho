@@ -923,8 +923,8 @@ class Endpoints extends _is.EndpointDispatch {
           params: {
             'appUserId': _is.ParameterDescription(
               name: 'appUserId',
-              type: _is.getType<int?>(),
-              nullable: true,
+              type: _is.getType<int>(),
+              nullable: false,
             ),
           },
           call:
@@ -934,7 +934,80 @@ class Endpoints extends _is.EndpointDispatch {
               ) async =>
                   (endpoints['image'] as _iu0td00j.ImageEndpoint).getUserAvatar(
                     session,
-                    appUserId: params['appUserId'],
+                    params['appUserId'],
+                  ),
+        ),
+        'getMyAvatar': _is.MethodConnector(
+          name: 'getMyAvatar',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .getMyAvatar(session),
+        ),
+        'createMealRecipeImage': _is.MethodConnector(
+          name: 'createMealRecipeImage',
+          params: {
+            'recipeId': _is.ParameterDescription(
+              name: 'recipeId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'data': _is.ParameterDescription(
+              name: 'data',
+              type: _is.getType<_idt.ByteData>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .createMealRecipeImage(
+                    session,
+                    params['recipeId'],
+                    params['data'],
+                  ),
+        ),
+        'deleteMealRecipeImage': _is.MethodConnector(
+          name: 'deleteMealRecipeImage',
+          params: {
+            'recipeId': _is.ParameterDescription(
+              name: 'recipeId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .deleteMealRecipeImage(
+                    session,
+                    params['recipeId'],
+                  ),
+        ),
+        'getMealRecipeImage': _is.MethodConnector(
+          name: 'getMealRecipeImage',
+          params: {
+            'recipeId': _is.ParameterDescription(
+              name: 'recipeId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .getMealRecipeImage(
+                    session,
+                    params['recipeId'],
                   ),
         ),
       },

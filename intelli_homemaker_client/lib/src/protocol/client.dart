@@ -478,7 +478,7 @@ class EndpointFridgeItem extends _isc.EndpointRef {
       );
 
   /// Cập nhật thực phẩm trong tủ lạnh.
-  /// Không tự động thay đổi thông báo đã lập lịch trước đó.
+  /// Tự động đồng bộ lại lịch thông báo nhắc hết hạn nếu hạn sử dụng thay đổi.
   _ida.Future<_ifbb5uaf.FridgeItem> update(_ifbb5uaf.FridgeItem item) =>
       caller.callServerEndpoint<_ifbb5uaf.FridgeItem>(
         'fridgeItem',
@@ -487,6 +487,7 @@ class EndpointFridgeItem extends _isc.EndpointRef {
       );
 
   /// Xóa thực phẩm khỏi tủ lạnh theo [id].
+  /// Tự động xóa thông báo nhắc hết hạn tương ứng.
   _ida.Future<bool> delete(_isc.UuidValue id) =>
       caller.callServerEndpoint<bool>(
         'fridgeItem',
@@ -506,9 +507,6 @@ class EndpointFridgeItem extends _isc.EndpointRef {
 /// do client thực hiện bằng cách tạo ảnh mới (hoặc xóa rồi tạo). Xóa sẽ xóa mọi
 /// version. Xóa thực phẩm hoặc danh mục cũng xóa mọi version ảnh của nó. Ảnh tối đa 2MB
 /// (xem `maxRequestSize` trong config để request đủ lớn).
-///
-/// `getFoodItemImage` / `getCategoryImage` / `getUserAvatar` đọc ảnh version mới
-/// nhất, trả về `null` nếu chưa có; ai đăng nhập cũng đọc được, không cần admin.
 /// {@category Endpoint}
 class EndpointImage extends _isc.EndpointRef {
   EndpointImage(_isc.EndpointCaller caller) : super(caller);
@@ -539,8 +537,7 @@ class EndpointImage extends _isc.EndpointRef {
         {'foodItemId': foodItemId},
       );
 
-  /// Ảnh version mới nhất của thực phẩm; `null` nếu chưa có ảnh. Ai đăng nhập
-  /// cũng đọc được (khớp quyền đọc của `FoodItemEndpoint`).
+  /// Lấy ảnh mới nhất của thực phẩm; trả về null nếu chưa có ảnh.
   _ida.Future<_idt.ByteData?> getFoodItemImage(_isc.UuidValue foodItemId) =>
       caller.callServerEndpoint<_idt.ByteData?>(
         'image',
@@ -569,8 +566,7 @@ class EndpointImage extends _isc.EndpointRef {
         {'categoryId': categoryId},
       );
 
-  /// Ảnh version mới nhất của danh mục; `null` nếu chưa có ảnh. Ai đăng nhập
-  /// cũng đọc được (khớp quyền đọc của `CategoryEndpoint`).
+  /// Lấy ảnh mới nhất của danh mục; trả về null nếu chưa có ảnh.
   _ida.Future<_idt.ByteData?> getCategoryImage(_isc.UuidValue categoryId) =>
       caller.callServerEndpoint<_idt.ByteData?>(
         'image',
@@ -593,16 +589,49 @@ class EndpointImage extends _isc.EndpointRef {
     {},
   );
 
-  /// Avatar version mới nhất; `null` nếu chưa có ảnh.
-  ///
-  /// [appUserId] bỏ trống để lấy avatar của chính người gọi; truyền vào để
-  /// xem avatar của người dùng khác (ví dụ thành viên khác trong gia đình).
-  /// Avatar không phải dữ liệu nhạy cảm nên ai đăng nhập cũng xem được.
-  _ida.Future<_idt.ByteData?> getUserAvatar({int? appUserId}) =>
+  /// Lấy avatar mới nhất của người dùng có [appUserId]; trả về null nếu chưa có ảnh.
+  _ida.Future<_idt.ByteData?> getUserAvatar(int appUserId) =>
       caller.callServerEndpoint<_idt.ByteData?>(
         'image',
         'getUserAvatar',
         {'appUserId': appUserId},
+      );
+
+  /// Lấy avatar của chính người gọi; trả về null nếu chưa có ảnh.
+  _ida.Future<_idt.ByteData?> getMyAvatar() =>
+      caller.callServerEndpoint<_idt.ByteData?>(
+        'image',
+        'getMyAvatar',
+        {},
+      );
+
+  /// Thêm ảnh (version mới) cho công thức nấu ăn; trả về path đã lưu.
+  _ida.Future<String> createMealRecipeImage(
+    _isc.UuidValue recipeId,
+    _idt.ByteData data,
+  ) => caller.callServerEndpoint<String>(
+    'image',
+    'createMealRecipeImage',
+    {
+      'recipeId': recipeId,
+      'data': data,
+    },
+  );
+
+  /// Xóa mọi version ảnh của công thức; trả về số ảnh đã xóa.
+  _ida.Future<int> deleteMealRecipeImage(_isc.UuidValue recipeId) =>
+      caller.callServerEndpoint<int>(
+        'image',
+        'deleteMealRecipeImage',
+        {'recipeId': recipeId},
+      );
+
+  /// Lấy ảnh mới nhất của công thức; trả về null nếu chưa có ảnh.
+  _ida.Future<_idt.ByteData?> getMealRecipeImage(_isc.UuidValue recipeId) =>
+      caller.callServerEndpoint<_idt.ByteData?>(
+        'image',
+        'getMealRecipeImage',
+        {'recipeId': recipeId},
       );
 }
 

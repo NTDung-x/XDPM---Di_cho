@@ -40,6 +40,10 @@ image:
   - createUserAvatar:
   - deleteUserAvatar:
   - getUserAvatar:
+  - getMyAvatar:
+  - createMealRecipeImage:
+  - deleteMealRecipeImage:
+  - getMealRecipeImage:
 mealPlanEntry:
   - listByFamily:
   - getById:

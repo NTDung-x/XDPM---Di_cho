@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
 import 'package:intelli_homemaker_server/src/services/app_user_service.dart';
 import 'package:intelli_homemaker_server/src/services/image_service.dart';
+import 'package:intelli_homemaker_server/src/services/meal_recipe_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:intelli_homemaker_server/src/services/system/category_service.dart';
 import 'package:intelli_homemaker_server/src/services/system/food_item_service.dart';
@@ -28,6 +29,7 @@ class ImageEndpoint extends Endpoint {
   final FoodItemService _foods = FoodItemService();
   final CategoryService _categories = CategoryService();
   final AppUserService _appUsers = AppUserService();
+  final MealRecipeService _recipes = MealRecipeService();
 
   @override
   bool get requireLogin => true;
@@ -125,6 +127,50 @@ class ImageEndpoint extends Endpoint {
   Future<ByteData?> getUserAvatar(Session session, {int? appUserId}) async {
     final id = appUserId ?? (await _currentAppUser(session)).id!;
     return _images.loadLatest(session, ImagePaths.userAvatar(id));
+  }
+
+  // --- MealRecipe -----------------------------------------------------------
+
+  /// Thêm ảnh (version mới) cho công thức nấu ăn; trả về path đã lưu.
+  Future<String> createMealRecipeImage(
+    Session session,
+    UuidValue recipeId,
+    ByteData data,
+  ) async {
+    final recipe = await _recipes.getById(session, recipeId);
+    if (recipe == null) {
+      throw const NotFoundException('Công thức không tồn tại.');
+    }
+    return _images.saveNewVersion(
+      session,
+      prefix: ImagePaths.mealRecipe(recipeId),
+      data: data,
+    );
+  }
+
+  /// Xóa mọi version ảnh của công thức; trả về số ảnh đã xóa.
+  Future<int> deleteMealRecipeImage(Session session, UuidValue recipeId) async {
+    return _images.deleteAll(session, ImagePaths.mealRecipe(recipeId));
+  }
+
+  /// Lấy ảnh mới nhất của công thức; trả về null nếu chưa có ảnh.
+  Future<ByteData?> getMealRecipeImage(
+    Session session,
+    UuidValue recipeId,
+  ) async {
+    final recipe = await _recipes.getById(session, recipeId);
+    if (recipe == null) {
+      throw const NotFoundException('Công thức không tồn tại.');
+    }
+    final path = await _images.latestPath(
+      session,
+      ImagePaths.mealRecipe(recipeId),
+    );
+    if (path == null) return null;
+    return session.storage.retrieveFile(
+      storageId: ImageService.storageId,
+      path: path,
+    );
   }
 
   // --- Helpers --------------------------------------------------------------
