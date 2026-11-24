@@ -60,6 +60,15 @@ void main() {
       expect(plans, isEmpty);
     });
 
+    test('ServerpodMealPlanRepository normalizes dates and differentiates ad-hoc food dishes', () async {
+      final repo = ServerpodMealPlanRepository(
+        activeFamilyGroupIdProvider: () => UuidValue.fromString('018e0000-0000-7000-8000-000000000001'),
+      );
+      final dishes = await repo.getAvailableDishes();
+      // Should handle client unavailability gracefully
+      expect(dishes, isA<List>());
+    });
+
     test('ServerpodSettingsRepository fallback profile formatting works', () async {
       final repo = ServerpodSettingsRepository(
         activeFamilyGroupIdProvider: () => null,

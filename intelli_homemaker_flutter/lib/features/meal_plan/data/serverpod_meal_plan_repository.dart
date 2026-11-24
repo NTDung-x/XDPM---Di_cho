@@ -19,34 +19,49 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
 
   protocol.Client get _client => client ?? app_client.client;
 
+  final Set<String> _validRecipeIds = {};
+  final Map<String, String> _dishNameById = {};
+
   DateTime _normalize(DateTime d) => DateTime(d.year, d.month, d.day);
 
   @override
   Future<List<MealDish>> getAvailableDishes() async {
     try {
+      final dishes = <MealDish>[];
+
       final recipes = await _client.mealRecipe.list(limit: 50);
-      if (recipes.isNotEmpty) {
-        return recipes.map((r) {
-          final id = r.id!.uuid;
-          return MealDish(
+      for (final r in recipes) {
+        if (r.id == null) continue;
+        final id = r.id!.uuid;
+        _validRecipeIds.add(id);
+        final name = 'Công thức món #${id.substring(0, 6)}';
+        _dishNameById[id] = name;
+        dishes.add(
+          MealDish(
             id: id,
-            name: 'Món ăn #${id.substring(0, 6)}',
+            name: name,
             suggestedMealType: MealType.lunch,
             preparationMinutes: 25,
-          );
-        }).toList();
+          ),
+        );
       }
 
-      final foods = await _client.foodItem.search(limit: 20);
-      return foods.map((f) {
+      final foods = await _client.foodItem.search(limit: 50);
+      for (final f in foods) {
+        if (f.id == null) continue;
         final id = f.id!.uuid;
-        return MealDish(
-          id: id,
-          name: f.name,
-          suggestedMealType: MealType.lunch,
-          preparationMinutes: 20,
+        _dishNameById[id] = f.name;
+        dishes.add(
+          MealDish(
+            id: id,
+            name: f.name,
+            suggestedMealType: MealType.lunch,
+            preparationMinutes: 20,
+          ),
         );
-      }).toList();
+      }
+
+      return dishes;
     } catch (_) {
       return const [];
     }
@@ -81,11 +96,16 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
           );
         } else {
           for (final m in meals) {
+            final dId = m.id?.uuid ??
+                (m.ingredients.isNotEmpty &&
+                        m.ingredients.first.foodItem?.id != null
+                    ? m.ingredients.first.foodItem!.id!.uuid
+                    : entry.id!.uuid);
             result.add(
               PlannedMeal(
                 date: target,
                 mealType: mealType,
-                dishId: m.id?.uuid ?? entry.id!.uuid,
+                dishId: dId,
               ),
             );
           }
@@ -117,20 +137,57 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
     );
     if (alreadyExists) return false;
 
-    final entry = protocol.MealPlanEntry(
-      familyGroupId: familyId,
-      description: mealType.name,
-      scheduledAt: target,
-      meals: [
-        protocol.MealRecipe(
-          id: protocol.UuidValue.fromString(dishId),
-          ingredients: const [],
-          step: const [],
-        ),
-      ],
-    );
+    protocol.MealRecipe newRecipe;
+    if (_validRecipeIds.contains(dishId)) {
+      newRecipe = protocol.MealRecipe(
+        id: protocol.UuidValue.fromString(dishId),
+        ingredients: const [],
+        step: const [],
+      );
+    } else {
+      newRecipe = protocol.MealRecipe(
+        id: null,
+        ingredients: [
+          protocol.FoodItemInstance(
+            quantity: 1,
+            foodItem: protocol.FoodItem(
+              id: protocol.UuidValue.fromString(dishId),
+              name: _dishNameById[dishId] ?? 'Món ăn',
+            ),
+          ),
+        ],
+        step: const [],
+      );
+    }
 
-    await _client.mealPlanEntry.create(entry);
+    final entries = await _client.mealPlanEntry.listByFamily(familyId);
+    protocol.MealPlanEntry? matchingEntry;
+
+    for (final e in entries) {
+      if (e.scheduledAt != null &&
+          _normalize(e.scheduledAt!) == target &&
+          _parseMealType(e.description) == mealType) {
+        matchingEntry = e;
+        break;
+      }
+    }
+
+    if (matchingEntry != null) {
+      final currentMeals =
+          List<protocol.MealRecipe>.from(matchingEntry.meals ?? const []);
+      currentMeals.add(newRecipe);
+      final updated = matchingEntry.copyWith(meals: currentMeals);
+      await _client.mealPlanEntry.update(updated);
+    } else {
+      final entry = protocol.MealPlanEntry(
+        familyGroupId: familyId,
+        description: mealType.name,
+        scheduledAt: target,
+        meals: [newRecipe],
+      );
+      await _client.mealPlanEntry.create(entry);
+    }
+
     return true;
   }
 
@@ -150,10 +207,28 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
       if (entry.scheduledAt == null) continue;
       if (_normalize(entry.scheduledAt!) == target &&
           _parseMealType(entry.description) == mealType) {
-        final matches = (entry.meals ?? []).any(
-          (m) => m.id?.uuid == dishId,
-        );
-        if (matches || entry.id?.uuid == dishId) {
+        final currentMeals = entry.meals ?? const [];
+
+        bool matchesMeal(protocol.MealRecipe m) {
+          if (m.id?.uuid == dishId) return true;
+          if (m.ingredients.isNotEmpty &&
+              m.ingredients.first.foodItem?.id?.uuid == dishId) {
+            return true;
+          }
+          return false;
+        }
+
+        final matches = currentMeals.any(matchesMeal);
+        if (matches) {
+          final remainingMeals =
+              currentMeals.where((m) => !matchesMeal(m)).toList();
+          if (remainingMeals.isEmpty) {
+            await _client.mealPlanEntry.delete(entry.id!);
+          } else {
+            final updated = entry.copyWith(meals: remainingMeals);
+            await _client.mealPlanEntry.update(updated);
+          }
+        } else if (entry.id?.uuid == dishId) {
           await _client.mealPlanEntry.delete(entry.id!);
         }
       }
