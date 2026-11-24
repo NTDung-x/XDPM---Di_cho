@@ -22,6 +22,14 @@ void main() {
       expect(items, isEmpty);
     });
 
+    test('ServerpodFridgeRepository propagates API error when family is active', () async {
+      final repo = ServerpodFridgeRepository(
+        activeFamilyGroupIdProvider: () => UuidValue.fromString('018e0000-0000-7000-8000-000000000001'),
+      );
+      // Proves that when client throws, it is propagated instead of swallowed to empty list
+      expect(() => repo.getFridgeItems(), throwsA(anything));
+    });
+
     test('ServerpodFridgeRepository preserves measuring unit name and resolves unit', () async {
       final repo = ServerpodFridgeRepository(
         activeFamilyGroupIdProvider: () => UuidValue.fromString('018e0000-0000-7000-8000-000000000001'),

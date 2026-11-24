@@ -27,17 +27,13 @@ class ServerpodTaskRepository implements TaskRepository {
     final familyId = activeFamilyGroupIdProvider?.call();
     if (familyId == null) return const [];
 
-    try {
-      final tasks = await _client.familyTask.listByFamily(familyId);
-      final mapped = tasks.map(_mapTask).toList();
+    final tasks = await _client.familyTask.listByFamily(familyId);
+    final mapped = tasks.map(_mapTask).toList();
 
-      if (scope == TaskScope.personal) {
-        return mapped.where((t) => t.scope == TaskScope.personal).toList();
-      }
-      return mapped.where((t) => t.scope == TaskScope.family).toList();
-    } catch (_) {
-      return const [];
+    if (scope == TaskScope.personal) {
+      return mapped.where((t) => t.scope == TaskScope.personal).toList();
     }
+    return mapped.where((t) => t.scope == TaskScope.family).toList();
   }
 
   @override
@@ -45,19 +41,15 @@ class ServerpodTaskRepository implements TaskRepository {
     final familyId = activeFamilyGroupIdProvider?.call();
     if (familyId == null) return const [];
 
-    try {
-      final members = await _client.familyGroup.listMembers(familyId);
-      return members.map((m) {
-        final id = m.appUserId.toString();
-        return TaskAssignee(
-          id: id,
-          name: 'Thành viên #$id',
-          avatarText: 'TV',
-        );
-      }).toList();
-    } catch (_) {
-      return const [];
-    }
+    final members = await _client.familyGroup.listMembers(familyId);
+    return members.map((m) {
+      final id = m.appUserId.toString();
+      return TaskAssignee(
+        id: id,
+        name: 'Thành viên #$id',
+        avatarText: 'TV',
+      );
+    }).toList();
   }
 
   @override

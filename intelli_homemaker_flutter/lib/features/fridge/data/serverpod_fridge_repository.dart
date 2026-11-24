@@ -48,12 +48,8 @@ class ServerpodFridgeRepository implements FridgeRepository {
     final familyId = activeFamilyGroupIdProvider?.call();
     if (familyId == null) return const [];
 
-    try {
-      final items = await _client.fridgeItem.listByFamily(familyId);
-      return items.map(_mapFridgeItem).toList();
-    } catch (_) {
-      return const [];
-    }
+    final items = await _client.fridgeItem.listByFamily(familyId);
+    return items.map(_mapFridgeItem).toList();
   }
 
   @override
