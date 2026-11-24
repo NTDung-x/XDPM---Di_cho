@@ -73,44 +73,49 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
     if (familyId == null) return const [];
 
     final target = _normalize(date);
-    final entries = await _client.mealPlanEntry.listByFamily(familyId);
-    final result = <PlannedMeal>[];
 
-    for (final entry in entries) {
-      if (entry.scheduledAt == null) continue;
-      final entryDate = _normalize(entry.scheduledAt!);
-      if (entryDate != target) continue;
+    try {
+      final entries = await _client.mealPlanEntry.listByFamily(familyId);
+      final result = <PlannedMeal>[];
 
-      final mealType = _parseMealType(entry.description);
-      final meals = entry.meals ?? const [];
+      for (final entry in entries) {
+        if (entry.scheduledAt == null) continue;
+        final entryDate = _normalize(entry.scheduledAt!);
+        if (entryDate != target) continue;
 
-      if (meals.isEmpty) {
-        result.add(
-          PlannedMeal(
-            date: target,
-            mealType: mealType,
-            dishId: entry.id!.uuid,
-          ),
-        );
-      } else {
-        for (final m in meals) {
-          final dId = m.id?.uuid ??
-              (m.ingredients.isNotEmpty &&
-                      m.ingredients.first.foodItem?.id != null
-                  ? m.ingredients.first.foodItem!.id!.uuid
-                  : entry.id!.uuid);
+        final mealType = _parseMealType(entry.description);
+        final meals = entry.meals ?? const [];
+
+        if (meals.isEmpty) {
           result.add(
             PlannedMeal(
               date: target,
               mealType: mealType,
-              dishId: dId,
+              dishId: entry.id!.uuid,
             ),
           );
+        } else {
+          for (final m in meals) {
+            final dId = m.id?.uuid ??
+                (m.ingredients.isNotEmpty &&
+                        m.ingredients.first.foodItem?.id != null
+                    ? m.ingredients.first.foodItem!.id!.uuid
+                    : entry.id!.uuid);
+            result.add(
+              PlannedMeal(
+                date: target,
+                mealType: mealType,
+                dishId: dId,
+              ),
+            );
+          }
         }
       }
-    }
 
-    return result;
+      return result;
+    } catch (_) {
+      return const [];
+    }
   }
 
   @override
