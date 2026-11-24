@@ -53,20 +53,16 @@ void main() {
 
       // Section groups
       expect(find.text('Tài khoản'), findsOneWidget);
-      expect(find.text('Hồ sơ cá nhân'), findsOneWidget);
       expect(find.text('Đổi mật khẩu'), findsOneWidget);
       expect(find.text('Liên kết tài khoản'), findsOneWidget);
       expect(find.text('Xóa tài khoản'), findsOneWidget);
       expect(find.text('Đăng xuất'), findsOneWidget);
 
       // Preferences group
-      expect(find.text('Chung'), findsOneWidget);
-      expect(find.text('Giao diện'), findsOneWidget);
-      expect(find.text('Ngôn ngữ'), findsOneWidget);
       expect(find.text('Âm thanh'), findsOneWidget);
     });
 
-    testWidgets('tapping Hồ sơ cá nhân navigates to EditProfileScreen', (tester) async {
+    testWidgets('tapping profile card navigates to EditProfileScreen', (tester) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -81,7 +77,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Hồ sơ cá nhân'));
+      await tester.tap(find.text('Đổi thông tin tên & avatar ›'));
       await tester.pumpAndSettle();
 
       expect(find.text('Thông tin cá nhân'), findsOneWidget);
@@ -141,34 +137,6 @@ void main() {
 
       expect(find.text('Google Account'), findsOneWidget);
       expect(find.text('Apple ID'), findsOneWidget);
-
-      // Pop back
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text('Cài đặt'), findsOneWidget);
-    });
-
-    testWidgets('tapping Giao diện navigates to ThemeScreen', (tester) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      await settingsController.load();
-
-      await tester.pumpWidget(
-        createSettingsScreen(settingsController: settingsController),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Giao diện'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Giao diện ứng dụng'), findsOneWidget);
-      expect(find.text('Theo hệ thống'), findsOneWidget);
-      expect(find.text('Chế độ sáng (Light)'), findsOneWidget);
 
       // Pop back
       await tester.pageBack();

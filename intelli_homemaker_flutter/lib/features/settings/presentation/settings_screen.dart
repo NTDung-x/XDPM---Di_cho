@@ -11,9 +11,7 @@ import 'pages/account_linking_screen.dart';
 import 'pages/change_password_screen.dart';
 import 'pages/delete_account_screen.dart';
 import 'pages/edit_profile_screen.dart';
-import 'pages/language_screen.dart';
 import 'pages/support_screen.dart';
-import 'pages/theme_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -192,19 +190,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: 'Tài khoản',
           children: [
             _SettingsTile(
-              icon: Icons.person_outline,
-              title: 'Hồ sơ cá nhân',
-              subtitle: 'Đổi họ tên, biệt danh và màu avatar',
-              onTap: () => _navigateTo(
-                EditProfileScreen(
-                  onProfileUpdated: () {
-                    widget.settingsController?.load();
-                    setState(() {});
-                  },
-                ),
-              ),
-            ),
-            _SettingsTile(
               icon: Icons.lock_outline,
               title: 'Đổi mật khẩu',
               subtitle: 'Cập nhật mật khẩu đăng nhập an toàn',
@@ -228,26 +213,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: 'Đăng xuất',
               titleColor: AppColors.danger,
               onTap: _confirmSignOut,
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-
-        // Group: Chung
-        _SettingsGroup(
-          title: 'Chung',
-          children: [
-            _SettingsTile(
-              icon: Icons.language_outlined,
-              title: 'Ngôn ngữ',
-              subtitle: 'Tiếng Việt',
-              onTap: () => _navigateTo(const LanguageScreen()),
-            ),
-            _SettingsTile(
-              icon: Icons.palette_outlined,
-              title: 'Giao diện',
-              subtitle: 'Theo theme hệ thống',
-              onTap: () => _navigateTo(const ThemeScreen()),
             ),
           ],
         ),
