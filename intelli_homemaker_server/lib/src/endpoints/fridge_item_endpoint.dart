@@ -70,12 +70,16 @@ class FridgeItemEndpoint extends Endpoint {
         created.familyId,
       );
 
+      final now = DateTime.now();
+      final remindAt = created.expiry!.subtract(const Duration(days: 3));
+      final scheduledAt = remindAt.isBefore(now) ? now : remindAt;
+
       final notifications = [
         for (final member in members)
           ScheduledNotifyInstance(
             description: 'Thực phẩm sắp hết hạn: $foodName',
             targetId: member.appUserId,
-            scheduledAt: created.expiry,
+            scheduledAt: scheduledAt,
           ),
       ];
 
@@ -88,7 +92,7 @@ class FridgeItemEndpoint extends Endpoint {
   }
 
   /// Cập nhật thực phẩm trong tủ lạnh.
-  /// Không tự động thay đổi thông báo đã lập lịch trước đó.
+  /// Tự động đồng bộ lại lịch thông báo nhắc hết hạn nếu hạn sử dụng thay đổi.
   Future<FridgeItem> update(Session session, FridgeItem item) async {
     final itemId = item.id;
     if (itemId == null) {
@@ -102,10 +106,42 @@ class FridgeItemEndpoint extends Endpoint {
     }
 
     await _requireMembership(session, existing.familyId, currentUser.id!);
-    return _fridgeItems.update(session, item);
+    final updated = await _fridgeItems.update(session, item);
+
+    if (existing.expiry != updated.expiry) {
+      final food = await FoodItem.db.findById(session, existing.foodItemId);
+      final foodName = food?.name ?? 'Thực phẩm';
+      await _deleteNotificationsForItem(session, existing.familyId, foodName);
+
+      if (updated.expiry != null) {
+        final members = await _familyGroups.listMembers(
+          session,
+          updated.familyId,
+        );
+        final now = DateTime.now();
+        final remindAt = updated.expiry!.subtract(const Duration(days: 3));
+        final scheduledAt = remindAt.isBefore(now) ? now : remindAt;
+
+        final notifications = [
+          for (final member in members)
+            ScheduledNotifyInstance(
+              description: 'Thực phẩm sắp hết hạn: $foodName',
+              targetId: member.appUserId,
+              scheduledAt: scheduledAt,
+            ),
+        ];
+
+        if (notifications.isNotEmpty) {
+          await _notifications.createBatch(session, notifications);
+        }
+      }
+    }
+
+    return updated;
   }
 
   /// Xóa thực phẩm khỏi tủ lạnh theo [id].
+  /// Tự động xóa thông báo nhắc hết hạn tương ứng.
   Future<bool> delete(Session session, UuidValue id) async {
     final currentUser = await _requireCurrentAppUser(session);
     final existing = await _fridgeItems.getById(session, id);
@@ -114,7 +150,31 @@ class FridgeItemEndpoint extends Endpoint {
     }
 
     await _requireMembership(session, existing.familyId, currentUser.id!);
+    final food = await FoodItem.db.findById(session, existing.foodItemId);
+    final foodName = food?.name ?? 'Thực phẩm';
+    await _deleteNotificationsForItem(session, existing.familyId, foodName);
+
     return _fridgeItems.delete(session, id);
+  }
+
+  Future<void> _deleteNotificationsForItem(
+    Session session,
+    UuidValue familyId,
+    String foodName,
+  ) async {
+    final members = await _familyGroups.listMembers(session, familyId);
+    final memberIds = members.map((m) => m.appUserId).toSet();
+    if (memberIds.isEmpty) return;
+
+    final notis = await ScheduledNotifyInstance.db.find(
+      session,
+      where: (t) => t.targetId.inSet(memberIds),
+    );
+    for (final n in notis) {
+      if (n.description == 'Thực phẩm sắp hết hạn: $foodName' && n.id != null) {
+        await ScheduledNotifyInstance.db.deleteRow(session, n);
+      }
+    }
   }
 
   Future<AppUser> _requireCurrentAppUser(Session session) async {
