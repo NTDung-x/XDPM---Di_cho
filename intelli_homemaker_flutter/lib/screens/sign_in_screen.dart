@@ -190,6 +190,7 @@ class _AuthFlowState extends State<_AuthFlow> {
   final _code = TextEditingController();
   final _fullName = TextEditingController();
   final _userName = TextEditingController();
+  final _passwordFocusNode = FocusNode();
   bool _loading = false;
   bool _showPassword = false;
   String? _error;
@@ -206,6 +207,7 @@ class _AuthFlowState extends State<_AuthFlow> {
     _code.dispose();
     _fullName.dispose();
     _userName.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -281,7 +283,6 @@ class _AuthFlowState extends State<_AuthFlow> {
 
   Future<void> _submit() async {
     if (_loading || !(_formKey.currentState?.validate() ?? false)) return;
-    FocusScope.of(context).unfocus();
     setState(() {
       _loading = true;
       _error = null;
@@ -309,6 +310,11 @@ class _AuthFlowState extends State<_AuthFlow> {
           _error = 'Email hoặc mật khẩu chưa chính xác. Vui lòng kiểm tra lại.';
         }
       });
+      _passwordFocusNode.requestFocus();
+      _password.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _password.text.length,
+      );
     } on AuthUserBlockedException catch (_) {
       if (!mounted) return;
       setState(() {
@@ -549,6 +555,11 @@ class _AuthFlowState extends State<_AuthFlow> {
                                         ? TextInputAction.next
                                         : TextInputAction.done,
                                     autofillHints: const [AutofillHints.email],
+                                    onChanged: (_) {
+                                      if (_error != null) {
+                                        setState(() => _error = null);
+                                      }
+                                    },
                                     decoration: const InputDecoration(
                                       labelText: 'Email',
                                       hintText: 'ten@email.com',
@@ -564,6 +575,11 @@ class _AuthFlowState extends State<_AuthFlow> {
                                     enabled: !_loading,
                                     keyboardType: TextInputType.number,
                                     textInputAction: TextInputAction.done,
+                                    onChanged: (_) {
+                                      if (_error != null) {
+                                        setState(() => _error = null);
+                                      }
+                                    },
                                     decoration: const InputDecoration(
                                       labelText: 'Mã xác minh',
                                       prefixIcon: Icon(
@@ -577,6 +593,7 @@ class _AuthFlowState extends State<_AuthFlow> {
                                 if (showPassword) ...[
                                   TextFormField(
                                     controller: _password,
+                                    focusNode: _passwordFocusNode,
                                     enabled: !_loading,
                                     obscureText: !_showPassword,
                                     autofillHints: _page == _AuthPage.signIn
@@ -585,6 +602,11 @@ class _AuthFlowState extends State<_AuthFlow> {
                                     textInputAction: _page == _AuthPage.signIn
                                         ? TextInputAction.done
                                         : TextInputAction.next,
+                                    onChanged: (_) {
+                                      if (_error != null) {
+                                        setState(() => _error = null);
+                                      }
+                                    },
                                     decoration: InputDecoration(
                                       labelText: _page == _AuthPage.signIn
                                           ? 'Mật khẩu'
