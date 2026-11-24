@@ -22,6 +22,8 @@ abstract final class ImagePaths {
 ///
 /// - Mỗi lần lưu tạo một version mới (`max + 1`, bắt đầu từ 1).
 /// - Khi đọc, lấy version lớn nhất trong các path trùng prefix.
+/// - Chỉ giữ [maxVersions] version mới nhất; version cũ hơn bị xóa khi lưu
+///   version mới.
 /// - Xóa là xóa toàn bộ version của prefix.
 ///
 /// Service không kiểm tra quyền hay sự tồn tại của tài nguyên gốc; endpoint làm
@@ -33,7 +35,12 @@ class ImageService {
   /// Dung lượng ảnh tối đa: 2 MiB.
   static const int maxImageBytes = 2 * 1024 * 1024;
 
+  /// Số version tối đa giữ lại cho mỗi prefix.
+  static const int maxVersions = 5;
+
   /// Lưu [data] thành version mới của [prefix]; trả về path đã lưu.
+  ///
+  /// Sau khi lưu, các version cũ vượt quá [maxVersions] bị xóa.
   ///
   /// Hai request đồng thời cho cùng một prefix có thể ghi cùng một version
   /// (bản ghi sau ghi đè bản trước); chấp nhận được vì chỉ admin hoặc chính
@@ -56,6 +63,12 @@ class ImageService {
       path: path,
       byteData: data,
     );
+
+    final all = [...versions, (path: path, version: next)]
+      ..sort((a, b) => b.version.compareTo(a.version));
+    for (final old in all.skip(maxVersions)) {
+      await session.storage.deleteFile(storageId: storageId, path: old.path);
+    }
     return path;
   }
 

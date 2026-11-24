@@ -1,9 +1,11 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
+import 'package:intelli_homemaker_server/src/services/image_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 
 import 'support/auth_helpers.dart';
+import 'support/storage_helpers.dart';
 import 'test_tools/serverpod_test_tools.dart';
 
 void main() {
@@ -174,5 +176,56 @@ void main() {
         );
       },
     );
+
+    test('when admin deletes food then all its images are removed', () async {
+      final boss = await admin();
+      final food = await endpoints.foodItemAdmin.create(boss.session, 'Egg');
+      final session = sessionBuilder.build();
+      ensureDataCloudStorage(session);
+      for (var i = 0; i < 2; i++) {
+        await endpoints.image.createFoodItemImage(
+          boss.session,
+          food.id!,
+          fakePng(),
+        );
+      }
+
+      await endpoints.foodItemAdmin.delete(boss.session, food.id!);
+
+      expect(
+        await ImageService().latestPath(session, ImagePaths.foodItem(food.id!)),
+        isNull,
+      );
+    });
+
+    test('when delete is a conflict then images are kept', () async {
+      final boss = await admin();
+      final food = await endpoints.foodItemAdmin.create(boss.session, 'Egg');
+      final session = sessionBuilder.build();
+      ensureDataCloudStorage(session);
+      final category = await Category.db.insertRow(
+        session,
+        Category(name: 'Protein'),
+      );
+      await CategoryFoodItem.db.insertRow(
+        session,
+        CategoryFoodItem(categoryId: category.id!, foodItemId: food.id!),
+      );
+      await endpoints.image.createFoodItemImage(
+        boss.session,
+        food.id!,
+        fakePng(),
+      );
+
+      await expectLater(
+        endpoints.foodItemAdmin.delete(boss.session, food.id!),
+        throwsA(isA<ConflictException>()),
+      );
+
+      expect(
+        await ImageService().latestPath(session, ImagePaths.foodItem(food.id!)),
+        isNotNull,
+      );
+    });
   });
 }

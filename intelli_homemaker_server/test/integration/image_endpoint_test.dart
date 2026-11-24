@@ -356,6 +356,63 @@ void main() {
       });
     });
 
+    group('version limit', () {
+      test(
+        'when more than 5 versions are created then only the latest 5 stay',
+        () async {
+          final boss = await admin();
+          final food = await seedFood();
+          for (var i = 0; i < 7; i++) {
+            await endpoints.image.createFoodItemImage(
+              boss.session,
+              food.id!,
+              fakePng(),
+            );
+          }
+
+          final session = rawSession();
+          final prefix = ImagePaths.foodItem(food.id!);
+          Future<bool> exists(int version) => session.storage.fileExists(
+            storageId: ImageService.storageId,
+            path: '$prefix/$version',
+          );
+          expect(await exists(1), isFalse);
+          expect(await exists(2), isFalse);
+          for (final version in [3, 4, 5, 6, 7]) {
+            expect(await exists(version), isTrue);
+          }
+          expect(await images.latestPath(session, prefix), '$prefix/7');
+
+          final next = await endpoints.image.createFoodItemImage(
+            boss.session,
+            food.id!,
+            fakePng(),
+          );
+          final removed = await endpoints.image.deleteFoodItemImage(
+            boss.session,
+            food.id!,
+          );
+
+          expect(next, '$prefix/8');
+          expect(removed, ImageService.maxVersions);
+        },
+      );
+
+      test(
+        'when avatar is edited many times then it keeps 5 versions',
+        () async {
+          final user = await signedInAs(sessionBuilder);
+          for (var i = 0; i < 6; i++) {
+            await endpoints.image.createUserAvatar(user.session, fakePng());
+          }
+
+          final removed = await endpoints.image.deleteUserAvatar(user.session);
+
+          expect(removed, ImageService.maxVersions);
+        },
+      );
+    });
+
     group('versions', () {
       test(
         'when versions reach 10 then numeric max wins over string order',

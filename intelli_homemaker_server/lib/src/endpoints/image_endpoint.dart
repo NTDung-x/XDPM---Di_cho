@@ -16,8 +16,9 @@ import 'package:serverpod_auth_idp_server/core.dart';
 /// - Ảnh danh mục:   `Category/<uuid>/<version>`   (chỉ admin)
 /// - Avatar cá nhân: `User/Avatar/<appUserId>/<version>` (chính chủ)
 ///
-/// Mỗi lần tạo sinh một version mới; "sửa ảnh" do client thực hiện bằng cách
-/// tạo ảnh mới (hoặc xóa rồi tạo). Xóa sẽ xóa mọi version. Ảnh tối đa 2MB
+/// Mỗi lần tạo sinh một version mới và chỉ giữ 5 version mới nhất; "sửa ảnh"
+/// do client thực hiện bằng cách tạo ảnh mới (hoặc xóa rồi tạo). Xóa sẽ xóa mọi
+/// version. Xóa thực phẩm hoặc danh mục cũng xóa mọi version ảnh của nó. Ảnh tối đa 2MB
 /// (xem `maxRequestSize` trong config để request đủ lớn).
 class ImageEndpoint extends Endpoint {
   final ImageService _images = ImageService();
