@@ -274,7 +274,23 @@ Nằm trong `intelli_homemaker_flutter/lib/features/`:
 
 ---
 
-## 6. Quy trình Kiểm thử (Integration Testing)
+## 6. Luồng Xác thực & Trải nghiệm Người dùng (Auth & Settings Flows)
+
+- **Luồng Đăng ký & Hoàn thiện Hồ sơ:**
+  1. `_step = 0`: Người dùng nhập Email, gọi `client.emailIdp.startRegistration`.
+  2. `_step = 1`: Nhập mã OTP 6 số gửi về email, gọi `client.emailIdp.verifyRegistrationCode`.
+  3. `_step = 2`: Thiết lập mật khẩu và xác nhận mật khẩu, gọi `client.emailIdp.finishRegistration` và `client.auth.updateSignedInUser`.
+  4. `_step = 3` (Bổ sung): Ngay sau khi tạo tài khoản và đăng nhập thành công, người dùng được chuyển tới bước "Thông tin cá nhân" để điền Họ và tên (`fullName`) và Tên hiển thị (`userName`), lưu đồng bộ qua `client.userProfile.changeFullName` và `client.userProfile.changeUserName` (có tùy chọn "Bỏ qua bước này, để sau").
+- **Màn hình Cài đặt (`SettingsScreen`):**
+  - **Đổi mật khẩu:** Hộp thoại 2 bước tự động nhận diện email tài khoản, gửi OTP qua `client.emailIdp.startPasswordReset`, xác thực và đổi mật khẩu an toàn với độ dài tối thiểu 8 ký tự.
+  - **Xóa tài khoản:** Cảnh báo nguy hiểm xóa dữ liệu vĩnh viễn, kết nối API `client.userProfile.deleteMe()`, xử lý ràng buộc kiểm tra nếu user đang là trưởng nhóm (`ConflictException`), và tự động đăng xuất thiết bị qua `defaultAuthClient.signOutDevice()`.
+  - **Liên kết tài khoản:** Hiển thị thông tin email chính đã kết nối và các cổng OAuth (Google/Apple) trong lộ trình tiếp theo.
+  - **Ngôn ngữ & Giao diện:** Bộ chọn trực quan cho Tiếng Việt / Tiếng Anh và chế độ giao diện Hệ thống / Sáng / Tối.
+  - **Hỗ trợ & Thông tin:** Cung cấp thông tin đường dây nóng 1900 6868, email hỗ trợ `support@intellihomemaker.app`, và thông tin phiên bản v1.0.0 (IT4788).
+
+---
+
+## 7. Quy trình Kiểm thử (Integration Testing)
 
 - **Vị trí test:** `intelli_homemaker_server/test/integration/`.
 - **Cơ chế:** Dùng `serverpod_test` với embedded PostgreSQL tự động của Serverpod (không phụ thuộc Docker ngoài).
