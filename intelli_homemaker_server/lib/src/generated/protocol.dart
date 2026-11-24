@@ -48,6 +48,7 @@ import 'food_item_instance.dart' as _intjia2q;
 import 'fridge_Item.dart' as _i9vgydk0;
 import 'meal_plan_entry.dart' as _iecttyo8;
 import 'meal_recipe.dart' as _i4hta2am;
+import 'meal_recipe_bookmark.dart' as _ijuwyk0r;
 import 'meal_recipe_step.dart' as _i19tcbi3;
 import 'measuring_unit.dart' as _ildps4zx;
 import 'scheduled_notify_instance.dart' as _i17kiril;
@@ -62,6 +63,7 @@ export 'food_item_instance.dart';
 export 'fridge_Item.dart';
 export 'meal_plan_entry.dart';
 export 'meal_recipe.dart';
+export 'meal_recipe_bookmark.dart';
 export 'meal_recipe_step.dart';
 export 'measuring_unit.dart';
 export 'scheduled_notify_instance.dart';
@@ -627,6 +629,60 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnDefault: 'random_v7',
         ),
         _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+          columnDefault: '\'\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'description',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+          columnDefault: '\'\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'mealType',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+          columnDefault: '\'dinner\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'prepTimeMinutes',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+          columnDefault: '30',
+        ),
+        _isp.ColumnDefinition(
+          name: 'servings',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+          columnDefault: '2',
+        ),
+        _isp.ColumnDefinition(
+          name: 'creatorId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'familyGroupId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'isPublic',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
           name: 'ingredients',
           columnType: _isp.ColumnType.json,
           isNullable: false,
@@ -646,8 +702,119 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnDefault: 'now',
         ),
       ],
-      foreignKeys: [],
-      indexes: [],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'meal_recipe_fk_0',
+          columns: ['creatorId'],
+          referenceTable: 'app_user',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.setNull,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'meal_recipe_fk_1',
+          columns: ['familyGroupId'],
+          referenceTable: 'family_group',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.setNull,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'meal_recipe_is_public_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'isPublic',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'meal_recipe_bookmark',
+      dartName: 'MealRecipeBookmark',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'recipeId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'appUserId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'meal_recipe_bookmark_fk_0',
+          columns: ['recipeId'],
+          referenceTable: 'meal_recipe',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'meal_recipe_bookmark_fk_1',
+          columns: ['appUserId'],
+          referenceTable: 'app_user',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'meal_recipe_bookmark_user_recipe_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'appUserId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'recipeId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
       managed: true,
     ),
     _isp.TableDefinition(
@@ -826,6 +993,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _i4hta2am.MealRecipe) {
       return _i4hta2am.MealRecipe.fromJson(data) as T;
     }
+    if (t == _ijuwyk0r.MealRecipeBookmark) {
+      return _ijuwyk0r.MealRecipeBookmark.fromJson(data) as T;
+    }
     if (t == _i19tcbi3.MealRecipeStep) {
       return _i19tcbi3.MealRecipeStep.fromJson(data) as T;
     }
@@ -871,6 +1041,10 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _is.getType<_i4hta2am.MealRecipe?>()) {
       return (data != null ? _i4hta2am.MealRecipe.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ijuwyk0r.MealRecipeBookmark?>()) {
+      return (data != null ? _ijuwyk0r.MealRecipeBookmark.fromJson(data) : null)
+          as T;
     }
     if (t == _is.getType<_i19tcbi3.MealRecipeStep?>()) {
       return (data != null ? _i19tcbi3.MealRecipeStep.fromJson(data) : null)
@@ -997,6 +1171,7 @@ class Protocol extends _is.DatabaseSerializationManager {
       _i9vgydk0.FridgeItem => 'FridgeItem',
       _iecttyo8.MealPlanEntry => 'MealPlanEntry',
       _i4hta2am.MealRecipe => 'MealRecipe',
+      _ijuwyk0r.MealRecipeBookmark => 'MealRecipeBookmark',
       _i19tcbi3.MealRecipeStep => 'MealRecipeStep',
       _ildps4zx.MeasuringUnit => 'MeasuringUnit',
       _i17kiril.ScheduledNotifyInstance => 'ScheduledNotifyInstance',
@@ -1039,6 +1214,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'MealPlanEntry';
       case _i4hta2am.MealRecipe():
         return 'MealRecipe';
+      case _ijuwyk0r.MealRecipeBookmark():
+        return 'MealRecipeBookmark';
       case _i19tcbi3.MealRecipeStep():
         return 'MealRecipeStep';
       case _ildps4zx.MeasuringUnit():
@@ -1103,6 +1280,9 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'MealRecipe') {
       return deserialize<_i4hta2am.MealRecipe>(data['data']);
+    }
+    if (dataClassName == 'MealRecipeBookmark') {
+      return deserialize<_ijuwyk0r.MealRecipeBookmark>(data['data']);
     }
     if (dataClassName == 'MealRecipeStep') {
       return deserialize<_i19tcbi3.MealRecipeStep>(data['data']);
@@ -1174,6 +1354,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return _iecttyo8.MealPlanEntry.t;
       case _i4hta2am.MealRecipe:
         return _i4hta2am.MealRecipe.t;
+      case _ijuwyk0r.MealRecipeBookmark:
+        return _ijuwyk0r.MealRecipeBookmark.t;
       case _ildps4zx.MeasuringUnit:
         return _ildps4zx.MeasuringUnit.t;
       case _i17kiril.ScheduledNotifyInstance:

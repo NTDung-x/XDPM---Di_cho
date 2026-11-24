@@ -8,11 +8,14 @@
 // ignore_for_file: type_literal_in_constant_pattern
 // ignore_for_file: use_super_parameters
 // ignore_for_file: invalid_use_of_internal_member
+// ignore_for_file: dead_code, unnecessary_null_comparison
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:intelli_homemaker_server/src/generated/protocol.dart'
     as _i6dd99fd;
 import 'package:serverpod/serverpod.dart' as _is;
+import 'app_user.dart' as _i2j2xfrn;
+import 'family_group.dart' as _i7t9z3g1;
 import 'food_item_instance.dart' as _intjia2q;
 import 'meal_recipe_step.dart' as _i19tcbi3;
 
@@ -20,13 +23,34 @@ abstract class MealRecipe
     implements _is.TableRow<_is.UuidValue?>, _is.ProtocolSerialization {
   MealRecipe._({
     this.id,
+    String? name,
+    this.description,
+    this.mealType,
+    this.prepTimeMinutes,
+    this.servings,
+    this.creatorId,
+    this.creator,
+    this.familyGroupId,
+    this.familyGroup,
+    bool? isPublic,
     required this.ingredients,
     required this.step,
     this.createdAt,
-  });
+  }) : name = name ?? '',
+       isPublic = isPublic ?? false;
 
   factory MealRecipe({
     _is.UuidValue? id,
+    String? name,
+    String? description,
+    String? mealType,
+    int? prepTimeMinutes,
+    int? servings,
+    int? creatorId,
+    _i2j2xfrn.AppUser? creator,
+    _is.UuidValue? familyGroupId,
+    _i7t9z3g1.FamilyGroup? familyGroup,
+    bool? isPublic,
     required List<_intjia2q.FoodItemInstance> ingredients,
     required List<_i19tcbi3.MealRecipeStep> step,
     DateTime? createdAt,
@@ -37,6 +61,30 @@ abstract class MealRecipe
       id: jsonSerialization['id'] == null
           ? null
           : _is.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
+      name: jsonSerialization['name'] as String?,
+      description: jsonSerialization['description'] as String?,
+      mealType: jsonSerialization['mealType'] as String?,
+      prepTimeMinutes: jsonSerialization['prepTimeMinutes'] as int?,
+      servings: jsonSerialization['servings'] as int?,
+      creatorId: jsonSerialization['creatorId'] as int?,
+      creator: jsonSerialization['creator'] == null
+          ? null
+          : _i6dd99fd.Protocol().deserialize<_i2j2xfrn.AppUser>(
+              jsonSerialization['creator'],
+            ),
+      familyGroupId: jsonSerialization['familyGroupId'] == null
+          ? null
+          : _is.UuidValueJsonExtension.fromJson(
+              jsonSerialization['familyGroupId'],
+            ),
+      familyGroup: jsonSerialization['familyGroup'] == null
+          ? null
+          : _i6dd99fd.Protocol().deserialize<_i7t9z3g1.FamilyGroup>(
+              jsonSerialization['familyGroup'],
+            ),
+      isPublic: jsonSerialization['isPublic'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['isPublic']),
       ingredients: _i6dd99fd.Protocol()
           .deserialize<List<_intjia2q.FoodItemInstance>>(
             jsonSerialization['ingredients'],
@@ -57,6 +105,26 @@ abstract class MealRecipe
   @override
   _is.UuidValue? id;
 
+  String name;
+
+  String? description;
+
+  String? mealType;
+
+  int? prepTimeMinutes;
+
+  int? servings;
+
+  int? creatorId;
+
+  _i2j2xfrn.AppUser? creator;
+
+  _is.UuidValue? familyGroupId;
+
+  _i7t9z3g1.FamilyGroup? familyGroup;
+
+  bool isPublic;
+
   List<_intjia2q.FoodItemInstance> ingredients;
 
   List<_i19tcbi3.MealRecipeStep> step;
@@ -71,6 +139,16 @@ abstract class MealRecipe
   @_is.useResult
   MealRecipe copyWith({
     _is.UuidValue? id,
+    String? name,
+    String? description,
+    String? mealType,
+    int? prepTimeMinutes,
+    int? servings,
+    int? creatorId,
+    _i2j2xfrn.AppUser? creator,
+    _is.UuidValue? familyGroupId,
+    _i7t9z3g1.FamilyGroup? familyGroup,
+    bool? isPublic,
     List<_intjia2q.FoodItemInstance>? ingredients,
     List<_i19tcbi3.MealRecipeStep>? step,
     DateTime? createdAt,
@@ -80,6 +158,16 @@ abstract class MealRecipe
     return {
       '__className__': 'MealRecipe',
       if (id != null) 'id': id?.toJson(),
+      'name': name,
+      if (description != null) 'description': description,
+      if (mealType != null) 'mealType': mealType,
+      if (prepTimeMinutes != null) 'prepTimeMinutes': prepTimeMinutes,
+      if (servings != null) 'servings': servings,
+      if (creatorId != null) 'creatorId': creatorId,
+      if (creator != null) 'creator': creator?.toJson(),
+      if (familyGroupId != null) 'familyGroupId': familyGroupId?.toJson(),
+      if (familyGroup != null) 'familyGroup': familyGroup?.toJson(),
+      'isPublic': isPublic,
       'ingredients': ingredients.toJson(valueToJson: (v) => v.toJson()),
       'step': step.toJson(valueToJson: (v) => v.toJson()),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
@@ -91,6 +179,16 @@ abstract class MealRecipe
     return {
       '__className__': 'MealRecipe',
       if (id != null) 'id': id?.toJson(),
+      'name': name,
+      if (description != null) 'description': description,
+      if (mealType != null) 'mealType': mealType,
+      if (prepTimeMinutes != null) 'prepTimeMinutes': prepTimeMinutes,
+      if (servings != null) 'servings': servings,
+      if (creatorId != null) 'creatorId': creatorId,
+      if (creator != null) 'creator': creator?.toJsonForProtocol(),
+      if (familyGroupId != null) 'familyGroupId': familyGroupId?.toJson(),
+      if (familyGroup != null) 'familyGroup': familyGroup?.toJsonForProtocol(),
+      'isPublic': isPublic,
       'ingredients': ingredients.toJson(
         valueToJson: (v) => v.toJsonForProtocol(),
       ),
@@ -99,8 +197,14 @@ abstract class MealRecipe
     };
   }
 
-  static MealRecipeInclude include() {
-    return MealRecipeInclude._();
+  static MealRecipeInclude include({
+    _i2j2xfrn.AppUserInclude? creator,
+    _i7t9z3g1.FamilyGroupInclude? familyGroup,
+  }) {
+    return MealRecipeInclude._(
+      creator: creator,
+      familyGroup: familyGroup,
+    );
   }
 
   static MealRecipeIncludeList includeList({
@@ -132,11 +236,31 @@ class _Undefined {}
 class _MealRecipeImpl extends MealRecipe {
   _MealRecipeImpl({
     _is.UuidValue? id,
+    String? name,
+    String? description,
+    String? mealType,
+    int? prepTimeMinutes,
+    int? servings,
+    int? creatorId,
+    _i2j2xfrn.AppUser? creator,
+    _is.UuidValue? familyGroupId,
+    _i7t9z3g1.FamilyGroup? familyGroup,
+    bool? isPublic,
     required List<_intjia2q.FoodItemInstance> ingredients,
     required List<_i19tcbi3.MealRecipeStep> step,
     DateTime? createdAt,
   }) : super._(
          id: id,
+         name: name,
+         description: description,
+         mealType: mealType,
+         prepTimeMinutes: prepTimeMinutes,
+         servings: servings,
+         creatorId: creatorId,
+         creator: creator,
+         familyGroupId: familyGroupId,
+         familyGroup: familyGroup,
+         isPublic: isPublic,
          ingredients: ingredients,
          step: step,
          createdAt: createdAt,
@@ -148,12 +272,40 @@ class _MealRecipeImpl extends MealRecipe {
   @override
   MealRecipe copyWith({
     Object? id = _Undefined,
+    String? name,
+    Object? description = _Undefined,
+    Object? mealType = _Undefined,
+    Object? prepTimeMinutes = _Undefined,
+    Object? servings = _Undefined,
+    Object? creatorId = _Undefined,
+    Object? creator = _Undefined,
+    Object? familyGroupId = _Undefined,
+    Object? familyGroup = _Undefined,
+    bool? isPublic,
     List<_intjia2q.FoodItemInstance>? ingredients,
     List<_i19tcbi3.MealRecipeStep>? step,
     Object? createdAt = _Undefined,
   }) {
     return MealRecipe(
       id: id is _is.UuidValue? ? id : this.id,
+      name: name ?? this.name,
+      description: description is String? ? description : this.description,
+      mealType: mealType is String? ? mealType : this.mealType,
+      prepTimeMinutes: prepTimeMinutes is int?
+          ? prepTimeMinutes
+          : this.prepTimeMinutes,
+      servings: servings is int? ? servings : this.servings,
+      creatorId: creatorId is int? ? creatorId : this.creatorId,
+      creator: creator is _i2j2xfrn.AppUser?
+          ? creator
+          : this.creator?.copyWith(),
+      familyGroupId: familyGroupId is _is.UuidValue?
+          ? familyGroupId
+          : this.familyGroupId,
+      familyGroup: familyGroup is _i7t9z3g1.FamilyGroup?
+          ? familyGroup
+          : this.familyGroup?.copyWith(),
+      isPublic: isPublic ?? this.isPublic,
       ingredients:
           ingredients ?? this.ingredients.map((e0) => e0.copyWith()).toList(),
       step: step ?? this.step.map((e0) => e0.copyWith()).toList(),
@@ -164,6 +316,48 @@ class _MealRecipeImpl extends MealRecipe {
 
 class MealRecipeUpdateTable extends _is.UpdateTable<MealRecipeTable> {
   MealRecipeUpdateTable(super.table);
+
+  _is.ColumnValue<String, String> name(String value) => _is.ColumnValue(
+    table.name,
+    value,
+  );
+
+  _is.ColumnValue<String, String> description(String? value) => _is.ColumnValue(
+    table.description,
+    value,
+  );
+
+  _is.ColumnValue<String, String> mealType(String? value) => _is.ColumnValue(
+    table.mealType,
+    value,
+  );
+
+  _is.ColumnValue<int, int> prepTimeMinutes(int? value) => _is.ColumnValue(
+    table.prepTimeMinutes,
+    value,
+  );
+
+  _is.ColumnValue<int, int> servings(int? value) => _is.ColumnValue(
+    table.servings,
+    value,
+  );
+
+  _is.ColumnValue<int, int> creatorId(int? value) => _is.ColumnValue(
+    table.creatorId,
+    value,
+  );
+
+  _is.ColumnValue<_is.UuidValue, _is.UuidValue> familyGroupId(
+    _is.UuidValue? value,
+  ) => _is.ColumnValue(
+    table.familyGroupId,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> isPublic(bool value) => _is.ColumnValue(
+    table.isPublic,
+    value,
+  );
 
   _is.ColumnValue<
     List<_intjia2q.FoodItemInstance>,
@@ -193,6 +387,44 @@ class MealRecipeUpdateTable extends _is.UpdateTable<MealRecipeTable> {
 class MealRecipeTable extends _is.Table<_is.UuidValue?> {
   MealRecipeTable({super.tableRelation}) : super(tableName: 'meal_recipe') {
     updateTable = MealRecipeUpdateTable(this);
+    name = _is.ColumnString(
+      'name',
+      this,
+      hasDefault: true,
+    );
+    description = _is.ColumnString(
+      'description',
+      this,
+      hasDefault: true,
+    );
+    mealType = _is.ColumnString(
+      'mealType',
+      this,
+      hasDefault: true,
+    );
+    prepTimeMinutes = _is.ColumnInt(
+      'prepTimeMinutes',
+      this,
+      hasDefault: true,
+    );
+    servings = _is.ColumnInt(
+      'servings',
+      this,
+      hasDefault: true,
+    );
+    creatorId = _is.ColumnInt(
+      'creatorId',
+      this,
+    );
+    familyGroupId = _is.ColumnUuid(
+      'familyGroupId',
+      this,
+    );
+    isPublic = _is.ColumnBool(
+      'isPublic',
+      this,
+      hasDefault: true,
+    );
     ingredients = _is.ColumnSerializable<List<_intjia2q.FoodItemInstance>>(
       'ingredients',
       this,
@@ -210,6 +442,26 @@ class MealRecipeTable extends _is.Table<_is.UuidValue?> {
 
   late final MealRecipeUpdateTable updateTable;
 
+  late final _is.ColumnString name;
+
+  late final _is.ColumnString description;
+
+  late final _is.ColumnString mealType;
+
+  late final _is.ColumnInt prepTimeMinutes;
+
+  late final _is.ColumnInt servings;
+
+  late final _is.ColumnInt creatorId;
+
+  _i2j2xfrn.AppUserTable? _creator;
+
+  late final _is.ColumnUuid familyGroupId;
+
+  _i7t9z3g1.FamilyGroupTable? _familyGroup;
+
+  late final _is.ColumnBool isPublic;
+
   late final _is.ColumnSerializable<List<_intjia2q.FoodItemInstance>>
   ingredients;
 
@@ -217,20 +469,78 @@ class MealRecipeTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnDateTime createdAt;
 
+  _i2j2xfrn.AppUserTable get creator {
+    if (_creator != null) return _creator!;
+    _creator = _is.createRelationTable(
+      relationFieldName: 'creator',
+      field: MealRecipe.t.creatorId,
+      foreignField: _i2j2xfrn.AppUser.t.id,
+      tableRelation: tableRelation,
+      createTable: (foreignTableRelation) =>
+          _i2j2xfrn.AppUserTable(tableRelation: foreignTableRelation),
+    );
+    return _creator!;
+  }
+
+  _i7t9z3g1.FamilyGroupTable get familyGroup {
+    if (_familyGroup != null) return _familyGroup!;
+    _familyGroup = _is.createRelationTable(
+      relationFieldName: 'familyGroup',
+      field: MealRecipe.t.familyGroupId,
+      foreignField: _i7t9z3g1.FamilyGroup.t.id,
+      tableRelation: tableRelation,
+      createTable: (foreignTableRelation) =>
+          _i7t9z3g1.FamilyGroupTable(tableRelation: foreignTableRelation),
+    );
+    return _familyGroup!;
+  }
+
   @override
   List<_is.Column> get columns => [
     id,
+    name,
+    description,
+    mealType,
+    prepTimeMinutes,
+    servings,
+    creatorId,
+    familyGroupId,
+    isPublic,
     ingredients,
     step,
     createdAt,
   ];
+
+  @override
+  _is.Table? getRelationTable(String relationField) {
+    if (relationField == 'creator') {
+      return creator;
+    }
+    if (relationField == 'familyGroup') {
+      return familyGroup;
+    }
+    return null;
+  }
 }
 
 class MealRecipeInclude extends _is.IncludeObject {
-  MealRecipeInclude._();
+  MealRecipeInclude._({
+    _i2j2xfrn.AppUserInclude? creator,
+    _i7t9z3g1.FamilyGroupInclude? familyGroup,
+  }) {
+    _creator = creator;
+    _familyGroup = familyGroup;
+  }
+
+  _i2j2xfrn.AppUserInclude? _creator;
+
+  _i7t9z3g1.FamilyGroupInclude? _familyGroup;
 
   @override
-  Map<String, _is.Include?> get includes => {};
+  Map<String, _is.Include?> get includes => {
+    'creator': _creator,
+    'familyGroup': _familyGroup,
+  };
 
   @override
   _is.Table<_is.UuidValue?> get table => MealRecipe.t;
@@ -257,6 +567,10 @@ class MealRecipeIncludeList extends _is.IncludeList {
 
 class MealRecipeRepository {
   const MealRecipeRepository._();
+
+  final attachRow = const MealRecipeAttachRowRepository._();
+
+  final detachRow = const MealRecipeDetachRowRepository._();
 
   /// Returns a list of [MealRecipe]s matching the given query parameters.
   ///
@@ -288,6 +602,7 @@ class MealRecipeRepository {
     _is.OrderByBuilder<MealRecipeTable>? orderBy,
     _is.OrderByListBuilder<MealRecipeTable>? orderByList,
     _is.Transaction? transaction,
+    MealRecipeInclude? include,
     _is.LockMode? lockMode,
     _is.LockBehavior? lockBehavior,
   }) async {
@@ -298,6 +613,7 @@ class MealRecipeRepository {
       limit: limit,
       offset: offset,
       transaction: transaction,
+      include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
     );
@@ -327,6 +643,7 @@ class MealRecipeRepository {
     _is.OrderByBuilder<MealRecipeTable>? orderBy,
     _is.OrderByListBuilder<MealRecipeTable>? orderByList,
     _is.Transaction? transaction,
+    MealRecipeInclude? include,
     _is.LockMode? lockMode,
     _is.LockBehavior? lockBehavior,
   }) async {
@@ -336,6 +653,7 @@ class MealRecipeRepository {
       orderByList: orderByList?.call(MealRecipe.t),
       offset: offset,
       transaction: transaction,
+      include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
     );
@@ -346,12 +664,14 @@ class MealRecipeRepository {
     _is.DatabaseSession session,
     _is.UuidValue id, {
     _is.Transaction? transaction,
+    MealRecipeInclude? include,
     _is.LockMode? lockMode,
     _is.LockBehavior? lockBehavior,
   }) async {
     return session.db.findById<MealRecipe>(
       id,
       transaction: transaction,
+      include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
     );
@@ -645,6 +965,104 @@ class MealRecipeRepository {
       where: where(MealRecipe.t),
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+      transaction: transaction,
+    );
+  }
+}
+
+class MealRecipeAttachRowRepository {
+  const MealRecipeAttachRowRepository._();
+
+  /// Creates a relation between the given [MealRecipe] and [AppUser]
+  /// by setting the [MealRecipe]'s foreign key `creatorId` to refer to the [AppUser].
+  Future<void> creator(
+    _is.DatabaseSession session,
+    MealRecipe mealRecipe,
+    _i2j2xfrn.AppUser creator, {
+    _is.Transaction? transaction,
+  }) async {
+    if (mealRecipe.id == null) {
+      throw ArgumentError.notNull('mealRecipe.id');
+    }
+    if (creator.id == null) {
+      throw ArgumentError.notNull('creator.id');
+    }
+
+    var $mealRecipe = mealRecipe.copyWith(creatorId: creator.id);
+    await session.db.updateRow<MealRecipe>(
+      $mealRecipe,
+      columns: [MealRecipe.t.creatorId],
+      transaction: transaction,
+    );
+  }
+
+  /// Creates a relation between the given [MealRecipe] and [FamilyGroup]
+  /// by setting the [MealRecipe]'s foreign key `familyGroupId` to refer to the [FamilyGroup].
+  Future<void> familyGroup(
+    _is.DatabaseSession session,
+    MealRecipe mealRecipe,
+    _i7t9z3g1.FamilyGroup familyGroup, {
+    _is.Transaction? transaction,
+  }) async {
+    if (mealRecipe.id == null) {
+      throw ArgumentError.notNull('mealRecipe.id');
+    }
+    if (familyGroup.id == null) {
+      throw ArgumentError.notNull('familyGroup.id');
+    }
+
+    var $mealRecipe = mealRecipe.copyWith(familyGroupId: familyGroup.id);
+    await session.db.updateRow<MealRecipe>(
+      $mealRecipe,
+      columns: [MealRecipe.t.familyGroupId],
+      transaction: transaction,
+    );
+  }
+}
+
+class MealRecipeDetachRowRepository {
+  const MealRecipeDetachRowRepository._();
+
+  /// Detaches the relation between this [MealRecipe] and the [AppUser] set in `creator`
+  /// by setting the [MealRecipe]'s foreign key `creatorId` to `null`.
+  ///
+  /// This removes the association between the two models without deleting
+  /// the related record.
+  Future<void> creator(
+    _is.DatabaseSession session,
+    MealRecipe mealRecipe, {
+    _is.Transaction? transaction,
+  }) async {
+    if (mealRecipe.id == null) {
+      throw ArgumentError.notNull('mealRecipe.id');
+    }
+
+    var $mealRecipe = mealRecipe.copyWith(creatorId: null);
+    await session.db.updateRow<MealRecipe>(
+      $mealRecipe,
+      columns: [MealRecipe.t.creatorId],
+      transaction: transaction,
+    );
+  }
+
+  /// Detaches the relation between this [MealRecipe] and the [FamilyGroup] set in `familyGroup`
+  /// by setting the [MealRecipe]'s foreign key `familyGroupId` to `null`.
+  ///
+  /// This removes the association between the two models without deleting
+  /// the related record.
+  Future<void> familyGroup(
+    _is.DatabaseSession session,
+    MealRecipe mealRecipe, {
+    _is.Transaction? transaction,
+  }) async {
+    if (mealRecipe.id == null) {
+      throw ArgumentError.notNull('mealRecipe.id');
+    }
+
+    var $mealRecipe = mealRecipe.copyWith(familyGroupId: null);
+    await session.db.updateRow<MealRecipe>(
+      $mealRecipe,
+      columns: [MealRecipe.t.familyGroupId],
       transaction: transaction,
     );
   }
