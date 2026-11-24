@@ -1159,6 +1159,46 @@ class Endpoints extends _is.EndpointDispatch {
                         params['recipe'],
                       ),
         ),
+        'update': _is.MethodConnector(
+          name: 'update',
+          params: {
+            'recipe': _is.ParameterDescription(
+              name: 'recipe',
+              type: _is.getType<_ivpng59x.MealRecipe>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .update(
+                        session,
+                        params['recipe'],
+                      ),
+        ),
+        'delete': _is.MethodConnector(
+          name: 'delete',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .delete(
+                        session,
+                        params['id'],
+                      ),
+        ),
         'getById': _is.MethodConnector(
           name: 'getById',
           params: {
@@ -1177,6 +1217,162 @@ class Endpoints extends _is.EndpointDispatch {
                       .getById(
                         session,
                         params['id'],
+                      ),
+        ),
+        'listMine': _is.MethodConnector(
+          name: 'listMine',
+          params: {
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .listMine(
+                        session,
+                        limit: params['limit'],
+                        offset: params['offset'],
+                      ),
+        ),
+        'listFamily': _is.MethodConnector(
+          name: 'listFamily',
+          params: {
+            'familyGroupId': _is.ParameterDescription(
+              name: 'familyGroupId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .listFamily(
+                        session,
+                        params['familyGroupId'],
+                        limit: params['limit'],
+                        offset: params['offset'],
+                      ),
+        ),
+        'listPublic': _is.MethodConnector(
+          name: 'listPublic',
+          params: {
+            'search': _is.ParameterDescription(
+              name: 'search',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .listPublic(
+                        session,
+                        search: params['search'],
+                        limit: params['limit'],
+                        offset: params['offset'],
+                      ),
+        ),
+        'listSaved': _is.MethodConnector(
+          name: 'listSaved',
+          params: {
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .listSaved(
+                        session,
+                        limit: params['limit'],
+                        offset: params['offset'],
+                      ),
+        ),
+        'saveBookmark': _is.MethodConnector(
+          name: 'saveBookmark',
+          params: {
+            'recipeId': _is.ParameterDescription(
+              name: 'recipeId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .saveBookmark(
+                        session,
+                        params['recipeId'],
+                      ),
+        ),
+        'removeBookmark': _is.MethodConnector(
+          name: 'removeBookmark',
+          params: {
+            'recipeId': _is.ParameterDescription(
+              name: 'recipeId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .removeBookmark(
+                        session,
+                        params['recipeId'],
                       ),
         ),
         'list': _is.MethodConnector(

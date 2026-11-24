@@ -695,10 +695,6 @@ class EndpointMealPlanEntry extends _isc.EndpointRef {
 }
 
 /// API công thức nấu ăn.
-///
-/// Mọi người dùng đã đăng nhập được tạo và đọc công thức. Hiện không có
-/// update/delete: bảng `meal_recipe` không lưu người tạo nên chưa thể giới hạn
-/// quyền sửa/xóa theo chủ sở hữu.
 /// {@category Endpoint}
 class EndpointMealRecipe extends _isc.EndpointRef {
   EndpointMealRecipe(_isc.EndpointCaller caller) : super(caller);
@@ -714,6 +710,22 @@ class EndpointMealRecipe extends _isc.EndpointRef {
         {'recipe': recipe},
       );
 
+  /// Cập nhật công thức (chỉ người tạo hoặc Admin).
+  _ida.Future<_i4di53mu.MealRecipe> update(_i4di53mu.MealRecipe recipe) =>
+      caller.callServerEndpoint<_i4di53mu.MealRecipe>(
+        'mealRecipe',
+        'update',
+        {'recipe': recipe},
+      );
+
+  /// Xóa công thức (chỉ người tạo hoặc Admin).
+  _ida.Future<void> delete(_isc.UuidValue id) =>
+      caller.callServerEndpoint<void>(
+        'mealRecipe',
+        'delete',
+        {'id': id},
+      );
+
   _ida.Future<_i4di53mu.MealRecipe> getById(_isc.UuidValue id) =>
       caller.callServerEndpoint<_i4di53mu.MealRecipe>(
         'mealRecipe',
@@ -721,7 +733,79 @@ class EndpointMealRecipe extends _isc.EndpointRef {
         {'id': id},
       );
 
-  /// Công thức mới nhất trước. [limit] mặc định 20, tối đa 100.
+  /// Danh sách công thức do người gọi tạo.
+  _ida.Future<List<_i4di53mu.MealRecipe>> listMine({
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_i4di53mu.MealRecipe>>(
+    'mealRecipe',
+    'listMine',
+    {
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Danh sách công thức chia sẻ cho nhóm gia đình.
+  _ida.Future<List<_i4di53mu.MealRecipe>> listFamily(
+    _isc.UuidValue familyGroupId, {
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_i4di53mu.MealRecipe>>(
+    'mealRecipe',
+    'listFamily',
+    {
+      'familyGroupId': familyGroupId,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Khám phá công thức công khai (toàn hệ thống).
+  _ida.Future<List<_i4di53mu.MealRecipe>> listPublic({
+    String? search,
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_i4di53mu.MealRecipe>>(
+    'mealRecipe',
+    'listPublic',
+    {
+      'search': search,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Danh sách công thức người dùng đã lưu (bookmark).
+  _ida.Future<List<_i4di53mu.MealRecipe>> listSaved({
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_i4di53mu.MealRecipe>>(
+    'mealRecipe',
+    'listSaved',
+    {
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Lưu công thức (bookmark).
+  _ida.Future<bool> saveBookmark(_isc.UuidValue recipeId) =>
+      caller.callServerEndpoint<bool>(
+        'mealRecipe',
+        'saveBookmark',
+        {'recipeId': recipeId},
+      );
+
+  /// Bỏ lưu công thức (unbookmark).
+  _ida.Future<bool> removeBookmark(_isc.UuidValue recipeId) =>
+      caller.callServerEndpoint<bool>(
+        'mealRecipe',
+        'removeBookmark',
+        {'recipeId': recipeId},
+      );
+
+  /// Giữ tương thích: list tất cả công thức.
   _ida.Future<List<_i4di53mu.MealRecipe>> list({
     int? limit,
     int? offset,

@@ -52,7 +52,15 @@ mealPlanEntry:
   - delete:
 mealRecipe:
   - create:
+  - update:
+  - delete:
   - getById:
+  - listMine:
+  - listFamily:
+  - listPublic:
+  - listSaved:
+  - saveBookmark:
+  - removeBookmark:
   - list:
 userAdmin:
   - listUsers:

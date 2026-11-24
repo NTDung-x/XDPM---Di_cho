@@ -1,33 +1,54 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
+import 'package:intelli_homemaker_server/src/services/app_user_service.dart';
 import 'package:intelli_homemaker_server/src/services/meal_recipe_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
+import 'package:serverpod_auth_idp_server/core.dart';
 
 /// API công thức nấu ăn.
-///
-/// Mọi người dùng đã đăng nhập được tạo và đọc công thức. Hiện không có
-/// update/delete: bảng `meal_recipe` không lưu người tạo nên chưa thể giới hạn
-/// quyền sửa/xóa theo chủ sở hữu.
 class MealRecipeEndpoint extends Endpoint {
   static const int _maxIngredients = 100;
   static const int _maxSteps = 100;
 
   final MealRecipeService _recipes = MealRecipeService();
+  final AppUserService _appUsers = AppUserService();
 
   @override
   bool get requireLogin => true;
 
   /// Tạo công thức. `id` và `createdAt` trong [recipe] bị bỏ qua.
   Future<MealRecipe> create(Session session, MealRecipe recipe) async {
-    if (recipe.ingredients.length > _maxIngredients) {
+    _validateRecipe(recipe);
+    final me = await _currentAppUser(session);
+    return _recipes.create(session, recipe, creatorId: me.id);
+  }
+
+  /// Cập nhật công thức (chỉ người tạo hoặc Admin).
+  Future<MealRecipe> update(Session session, MealRecipe recipe) async {
+    if (recipe.id == null) {
       throw const ValidationException(
-        'Công thức tối đa $_maxIngredients nguyên liệu.',
+        'ID công thức không được để trống khi cập nhật.',
       );
     }
-    if (recipe.step.length > _maxSteps) {
-      throw const ValidationException('Công thức tối đa $_maxSteps bước.');
-    }
-    return _recipes.create(session, recipe);
+    _validateRecipe(recipe);
+    final me = await _currentAppUser(session);
+    return _recipes.update(
+      session,
+      recipe,
+      currentUserId: me.id,
+      isAdmin: _isAdmin(session),
+    );
+  }
+
+  /// Xóa công thức (chỉ người tạo hoặc Admin).
+  Future<void> delete(Session session, UuidValue id) async {
+    final me = await _currentAppUser(session);
+    await _recipes.delete(
+      session,
+      id,
+      currentUserId: me.id,
+      isAdmin: _isAdmin(session),
+    );
   }
 
   Future<MealRecipe> getById(Session session, UuidValue id) async {
@@ -38,12 +59,99 @@ class MealRecipeEndpoint extends Endpoint {
     return recipe;
   }
 
-  /// Công thức mới nhất trước. [limit] mặc định 20, tối đa 100.
+  /// Danh sách công thức do người gọi tạo.
+  Future<List<MealRecipe>> listMine(
+    Session session, {
+    int? limit,
+    int? offset,
+  }) async {
+    final me = await _currentAppUser(session);
+    return _recipes.listMine(session, me.id!, limit: limit, offset: offset);
+  }
+
+  /// Danh sách công thức chia sẻ cho nhóm gia đình.
+  Future<List<MealRecipe>> listFamily(
+    Session session,
+    UuidValue familyGroupId, {
+    int? limit,
+    int? offset,
+  }) async {
+    return _recipes.listFamily(
+      session,
+      familyGroupId,
+      limit: limit,
+      offset: offset,
+    );
+  }
+
+  /// Khám phá công thức công khai (toàn hệ thống).
+  Future<List<MealRecipe>> listPublic(
+    Session session, {
+    String? search,
+    int? limit,
+    int? offset,
+  }) {
+    return _recipes.listPublic(
+      session,
+      search: search,
+      limit: limit,
+      offset: offset,
+    );
+  }
+
+  /// Danh sách công thức người dùng đã lưu (bookmark).
+  Future<List<MealRecipe>> listSaved(
+    Session session, {
+    int? limit,
+    int? offset,
+  }) async {
+    final me = await _currentAppUser(session);
+    return _recipes.listSaved(session, me.id!, limit: limit, offset: offset);
+  }
+
+  /// Lưu công thức (bookmark).
+  Future<bool> saveBookmark(Session session, UuidValue recipeId) async {
+    final me = await _currentAppUser(session);
+    await _recipes.saveBookmark(session, me.id!, recipeId);
+    return true;
+  }
+
+  /// Bỏ lưu công thức (unbookmark).
+  Future<bool> removeBookmark(Session session, UuidValue recipeId) async {
+    final me = await _currentAppUser(session);
+    return _recipes.removeBookmark(session, me.id!, recipeId);
+  }
+
+  /// Giữ tương thích: list tất cả công thức.
   Future<List<MealRecipe>> list(
     Session session, {
     int? limit,
     int? offset,
   }) {
     return _recipes.list(session, limit: limit, offset: offset);
+  }
+
+  void _validateRecipe(MealRecipe recipe) {
+    if (recipe.ingredients.length > _maxIngredients) {
+      throw const ValidationException(
+        'Công thức tối đa $_maxIngredients nguyên liệu.',
+      );
+    }
+    if (recipe.step.length > _maxSteps) {
+      throw const ValidationException('Công thức tối đa $_maxSteps bước.');
+    }
+  }
+
+  Future<AppUser> _currentAppUser(Session session) {
+    final authUserId = session.authenticated?.authUserId;
+    if (authUserId == null) {
+      throw const ForbiddenException('Cần đăng nhập.');
+    }
+    return _appUsers.getOrCreateByAuthUserId(session, authUserId);
+  }
+
+  bool _isAdmin(Session session) {
+    final scopes = session.authenticated?.scopes ?? const <Scope>{};
+    return scopes.contains(Scope.admin);
   }
 }
