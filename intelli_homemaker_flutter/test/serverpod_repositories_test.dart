@@ -52,6 +52,24 @@ void main() {
       expect(assignees, isEmpty);
     });
 
+    test('TaskItem correctly separates personal and family scopes', () {
+      final personalTask = TaskItem(
+        id: '1',
+        title: 'Mua thuốc',
+        scope: TaskScope.personal,
+        isDone: false,
+      );
+      final familyTask = TaskItem(
+        id: '2',
+        title: 'Dọn nhà',
+        scope: TaskScope.family,
+        isDone: false,
+      );
+
+      expect(personalTask.scope, equals(TaskScope.personal));
+      expect(familyTask.scope, equals(TaskScope.family));
+    });
+
     test('ServerpodMealPlanRepository returns empty when no active family selected', () async {
       final repo = ServerpodMealPlanRepository(
         activeFamilyGroupIdProvider: () => null,

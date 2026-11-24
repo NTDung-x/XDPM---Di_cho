@@ -20,6 +20,7 @@ class ServerpodTaskRepository implements TaskRepository {
   protocol.Client get _client => client ?? app_client.client;
 
   static const String _donePrefix = '[DONE] ';
+  static const String _personalTag = '[PERSONAL] ';
 
   @override
   Future<List<TaskItem>> getTasks(TaskScope scope) async {
@@ -33,7 +34,7 @@ class ServerpodTaskRepository implements TaskRepository {
       if (scope == TaskScope.personal) {
         return mapped.where((t) => t.scope == TaskScope.personal).toList();
       }
-      return mapped;
+      return mapped.where((t) => t.scope == TaskScope.family).toList();
     } catch (_) {
       return const [];
     }
@@ -67,15 +68,35 @@ class ServerpodTaskRepository implements TaskRepository {
     }
 
     final normalized = draft.normalized();
-    final assignedToId = int.tryParse(normalized.assignee?.id ?? '') ?? 1;
+    final members = await _client.familyGroup.listMembers(familyId);
+    if (members.isEmpty) {
+      throw StateError('Nhóm gia đình chưa có thành viên.');
+    }
+
+    int resolvedAssigneeId;
+    if (normalized.assignee?.id != null) {
+      final parsed = int.tryParse(normalized.assignee!.id);
+      if (parsed != null && members.any((m) => m.appUserId == parsed)) {
+        resolvedAssigneeId = parsed;
+      } else {
+        resolvedAssigneeId = members.first.appUserId;
+      }
+    } else {
+      resolvedAssigneeId = members.first.appUserId;
+    }
+
+    var description = '';
+    if (normalized.scope == TaskScope.personal) {
+      description = _personalTag;
+    }
 
     final task = protocol.FamilyTask(
       familyGroupId: familyId,
       name: normalized.title,
-      description: '',
+      description: description,
       items: const [],
-      assignedToId: assignedToId,
-      createById: assignedToId,
+      assignedToId: resolvedAssigneeId,
+      createById: resolvedAssigneeId,
       dueDate: normalized.dueDate,
     );
 
@@ -90,18 +111,37 @@ class ServerpodTaskRepository implements TaskRepository {
       throw StateError('Chưa chọn nhóm gia đình.');
     }
 
-    final assignedToId = int.tryParse(task.assignee?.id ?? '') ?? 1;
+    final members = await _client.familyGroup.listMembers(familyId);
+    int resolvedAssigneeId;
+    if (task.assignee?.id != null) {
+      final parsed = int.tryParse(task.assignee!.id);
+      if (parsed != null && members.any((m) => m.appUserId == parsed)) {
+        resolvedAssigneeId = parsed;
+      } else {
+        resolvedAssigneeId = members.isNotEmpty ? members.first.appUserId : 1;
+      }
+    } else {
+      resolvedAssigneeId = members.isNotEmpty ? members.first.appUserId : 1;
+    }
+
     final isDone = task.isDone;
+    final isPersonal = task.scope == TaskScope.personal;
 
     final existing = await _client.familyTask.getById(
       protocol.UuidValue.fromString(task.id),
     );
 
     var description = existing.description ?? '';
-    if (isDone && !description.startsWith(_donePrefix)) {
+    if (isPersonal && !description.contains(_personalTag)) {
+      description = '$_personalTag$description';
+    } else if (!isPersonal && description.contains(_personalTag)) {
+      description = description.replaceAll(_personalTag, '');
+    }
+
+    if (isDone && !description.contains(_donePrefix)) {
       description = '$_donePrefix$description';
-    } else if (!isDone && description.startsWith(_donePrefix)) {
-      description = description.substring(_donePrefix.length);
+    } else if (!isDone && description.contains(_donePrefix)) {
+      description = description.replaceAll(_donePrefix, '');
     }
 
     final updated = protocol.FamilyTask(
@@ -110,7 +150,7 @@ class ServerpodTaskRepository implements TaskRepository {
       name: task.title,
       description: description,
       items: existing.items,
-      assignedToId: assignedToId,
+      assignedToId: resolvedAssigneeId,
       createById: existing.createById,
       dueDate: task.dueDate,
     );
@@ -131,10 +171,10 @@ class ServerpodTaskRepository implements TaskRepository {
     );
 
     var description = task.description ?? '';
-    if (isDone && !description.startsWith(_donePrefix)) {
+    if (isDone && !description.contains(_donePrefix)) {
       description = '$_donePrefix$description';
-    } else if (!isDone && description.startsWith(_donePrefix)) {
-      description = description.substring(_donePrefix.length);
+    } else if (!isDone && description.contains(_donePrefix)) {
+      description = description.replaceAll(_donePrefix, '');
     }
 
     final updated = task.copyWith(description: description);
@@ -144,11 +184,12 @@ class ServerpodTaskRepository implements TaskRepository {
 
   TaskItem _mapTask(protocol.FamilyTask task) {
     final description = task.description ?? '';
-    final isDone = description.startsWith(_donePrefix);
+    final isDone = description.contains(_donePrefix);
+    final isPersonal = description.contains(_personalTag);
     final title = task.name ?? 'Công việc';
 
     TaskAssignee? assignee;
-    if (task.assignedTo != null || task.assignedToId > 0) {
+    if (task.assignedToId > 0) {
       assignee = TaskAssignee(
         id: task.assignedToId.toString(),
         name: 'Thành viên #${task.assignedToId}',
@@ -159,7 +200,7 @@ class ServerpodTaskRepository implements TaskRepository {
     return TaskItem(
       id: task.id!.uuid,
       title: title,
-      scope: TaskScope.family,
+      scope: isPersonal ? TaskScope.personal : TaskScope.family,
       isDone: isDone,
       dueDate: task.dueDate,
       assignee: assignee,
