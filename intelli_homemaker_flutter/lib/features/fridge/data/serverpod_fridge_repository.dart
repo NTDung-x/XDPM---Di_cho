@@ -121,9 +121,7 @@ class ServerpodFridgeRepository implements FridgeRepository {
   FridgeItem _mapFridgeItem(protocol.FridgeItem item) {
     final foodName = item.foodItem?.name ?? 'Thực phẩm';
     final itemId = item.id!.uuid;
-    if (item.measuringUnitId != null) {
-      _itemUnitIdCache[itemId] = item.measuringUnitId!;
-    }
+    _itemUnitIdCache[itemId] = item.measuringUnitId;
     return FridgeItem(
       id: itemId,
       foodId: item.foodItemId.uuid,

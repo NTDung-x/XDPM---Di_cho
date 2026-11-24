@@ -46,6 +46,7 @@ void main() {
         note: '',
       );
 
+      expect(repo, isNotNull);
       expect(testItem.unitName, equals('hộp'));
     });
 
