@@ -1,0 +1,118 @@
+import 'dart:typed_data';
+
+import 'package:intelli_homemaker_server/src/generated/protocol.dart';
+import 'package:intelli_homemaker_server/src/services/app_user_service.dart';
+import 'package:intelli_homemaker_server/src/services/image_service.dart';
+import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
+import 'package:intelli_homemaker_server/src/services/system/category_service.dart';
+import 'package:intelli_homemaker_server/src/services/system/food_item_service.dart';
+import 'package:serverpod/serverpod.dart';
+import 'package:serverpod_auth_idp_server/core.dart';
+
+/// API xử lý ảnh (lưu trong storage `datacloud`).
+///
+/// Đường dẫn ảnh: `<Type>/<id>/<version>`
+/// - Ảnh thực phẩm:  `FoodItem/<uuid>/<version>`   (chỉ admin)
+/// - Ảnh danh mục:   `Category/<uuid>/<version>`   (chỉ admin)
+/// - Avatar cá nhân: `User/Avatar/<appUserId>/<version>` (chính chủ)
+///
+/// Mỗi lần tạo sinh một version mới và chỉ giữ 5 version mới nhất; "sửa ảnh"
+/// do client thực hiện bằng cách tạo ảnh mới (hoặc xóa rồi tạo). Xóa sẽ xóa mọi
+/// version. Xóa thực phẩm hoặc danh mục cũng xóa mọi version ảnh của nó. Ảnh tối đa 2MB
+/// (xem `maxRequestSize` trong config để request đủ lớn).
+class ImageEndpoint extends Endpoint {
+  final ImageService _images = ImageService();
+  final FoodItemService _foods = FoodItemService();
+  final CategoryService _categories = CategoryService();
+  final AppUserService _appUsers = AppUserService();
+
+  @override
+  bool get requireLogin => true;
+
+  // --- FoodItem (admin) -----------------------------------------------------
+
+  /// Thêm ảnh (version mới) cho thực phẩm; trả về path đã lưu.
+  Future<String> createFoodItemImage(
+    Session session,
+    UuidValue foodItemId,
+    ByteData data,
+  ) async {
+    _requireAdmin(session);
+    if (await _foods.getById(session, foodItemId) == null) {
+      throw const NotFoundException('Thực phẩm không tồn tại.');
+    }
+    return _images.saveNewVersion(
+      session,
+      prefix: ImagePaths.foodItem(foodItemId),
+      data: data,
+    );
+  }
+
+  /// Xóa mọi version ảnh của thực phẩm; trả về số ảnh đã xóa.
+  ///
+  /// Không yêu cầu thực phẩm còn tồn tại để dọn được ảnh mồ côi.
+  Future<int> deleteFoodItemImage(Session session, UuidValue foodItemId) async {
+    _requireAdmin(session);
+    return _images.deleteAll(session, ImagePaths.foodItem(foodItemId));
+  }
+
+  // --- Category (admin) -----------------------------------------------------
+
+  /// Thêm ảnh (version mới) cho danh mục; trả về path đã lưu.
+  Future<String> createCategoryImage(
+    Session session,
+    UuidValue categoryId,
+    ByteData data,
+  ) async {
+    _requireAdmin(session);
+    if (await _categories.getById(session, categoryId) == null) {
+      throw const NotFoundException('Danh mục không tồn tại.');
+    }
+    return _images.saveNewVersion(
+      session,
+      prefix: ImagePaths.category(categoryId),
+      data: data,
+    );
+  }
+
+  /// Xóa mọi version ảnh của danh mục; trả về số ảnh đã xóa.
+  Future<int> deleteCategoryImage(Session session, UuidValue categoryId) async {
+    _requireAdmin(session);
+    return _images.deleteAll(session, ImagePaths.category(categoryId));
+  }
+
+  // --- Avatar (chính chủ) ---------------------------------------------------
+
+  /// Thêm avatar (version mới) cho người gọi; trả về path đã lưu.
+  Future<String> createUserAvatar(Session session, ByteData data) async {
+    final me = await _currentAppUser(session);
+    return _images.saveNewVersion(
+      session,
+      prefix: ImagePaths.userAvatar(me.id!),
+      data: data,
+    );
+  }
+
+  /// Xóa mọi version avatar của người gọi; trả về số ảnh đã xóa.
+  Future<int> deleteUserAvatar(Session session) async {
+    final me = await _currentAppUser(session);
+    return _images.deleteAll(session, ImagePaths.userAvatar(me.id!));
+  }
+
+  // --- Helpers --------------------------------------------------------------
+
+  void _requireAdmin(Session session) {
+    final scopes = session.authenticated?.scopes ?? const <Scope>{};
+    if (!scopes.contains(Scope.admin)) {
+      throw const ForbiddenException('Chỉ quản trị viên mới có quyền này.');
+    }
+  }
+
+  Future<AppUser> _currentAppUser(Session session) {
+    final authUserId = session.authenticated?.authUserId;
+    if (authUserId == null) {
+      throw const ForbiddenException('Cần đăng nhập.');
+    }
+    return _appUsers.getOrCreateByAuthUserId(session, authUserId);
+  }
+}

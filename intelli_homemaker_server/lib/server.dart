@@ -100,6 +100,10 @@ void run(List<String> args) async {
     ),
   );
 
+  // Storage lưu ảnh nghiệp vụ (FoodItem, Category, avatar) trong database.
+  // Id phải khớp `ImageService.storageId`.
+  pod.addCloudStorage(DatabaseCloudStorage('datacloud'));
+
   // Start the server.
   await pod.start();
 }
