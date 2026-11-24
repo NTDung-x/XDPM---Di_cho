@@ -31,6 +31,7 @@ class AppShell extends StatefulWidget {
     this.foodCatalogRepository,
     this.mealRecipeRepository,
     this.homeRepository,
+    this.onActiveFamilyChanged,
     this.initialIndex = 0,
   });
 
@@ -42,6 +43,7 @@ class AppShell extends StatefulWidget {
   final FoodCatalogRepository? foodCatalogRepository;
   final MealRecipeRepository? mealRecipeRepository;
   final HomeRepository? homeRepository;
+  final void Function(String? familyId)? onActiveFamilyChanged;
   final int initialIndex;
 
   @override
@@ -57,6 +59,7 @@ class _AppShellState extends State<AppShell> {
   late final HomeController _homeController;
   late final FamilySpacesController _familySpacesController;
   late int _currentIndex;
+  String? _lastSpaceId;
 
   @override
   void initState() {
@@ -67,6 +70,7 @@ class _AppShellState extends State<AppShell> {
     _familySpacesController = FamilySpacesController(
       repository: widget.familyRepository,
     );
+    _familySpacesController.addListener(_onFamilySpaceChanged);
     _familySpacesController.load();
 
     _fridgeController = FridgeController(
@@ -107,8 +111,21 @@ class _AppShellState extends State<AppShell> {
     _homeController.load();
   }
 
+  void _onFamilySpaceChanged() {
+    final currentId = _familySpacesController.selectedSpaceId;
+    if (currentId != null && currentId != _lastSpaceId) {
+      _lastSpaceId = currentId;
+      widget.onActiveFamilyChanged?.call(currentId);
+      _fridgeController.load();
+      _mealPlanController.load();
+      _tasksController.load();
+      _homeController.load();
+    }
+  }
+
   @override
   void dispose() {
+    _familySpacesController.removeListener(_onFamilySpaceChanged);
     _fridgeController.dispose();
     _mealPlanController.dispose();
     _tasksController.dispose();

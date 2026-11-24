@@ -241,6 +241,13 @@ Nằm trong `intelli_homemaker_server/lib/src/endpoints/`:
   - `create`: Tạo công thức mới.
   - `getById`: Đọc công thức.
   - `list`: Danh sách công thức.
+- **`UserProfileEndpoint`** (`user_profile_endpoint.dart`):
+  - Kế thừa `UserProfileEditBaseEndpoint` của Serverpod Auth Core:
+    - `get`: Lấy thông tin hồ sơ người dùng (`UserProfileModel`: email, userName, fullName), tự động khởi tạo hồ sơ nếu chưa có.
+    - `changeUserName`: Đổi tên hiển thị / nickname.
+    - `changeFullName`: Đổi họ và tên đầy đủ.
+    - `removeUserImage`, `setUserImage`: Quản lý ảnh đại diện dạng bytes.
+    - `deleteMe`: Tự xóa tài khoản cá nhân (kiểm tra ràng buộc trưởng nhóm).
 - **`FoodItemEndpoint`**, **`CategoryEndpoint`**, **`MeasuringUnitEndpoint`** (`endpoints/system/`):
   - Các endpoint tra cứu chỉ đọc cho người dùng thông thường (`search`, `getById`, `list`).
 
@@ -253,7 +260,21 @@ Tất cả nằm trong `intelli_homemaker_server/lib/src/endpoints/system/`:
 
 ---
 
-## 5. Quy trình Kiểm thử (Integration Testing)
+## 5. Tầng Repository Phía Client (Flutter Repositories)
+
+Nằm trong `intelli_homemaker_flutter/lib/features/`:
+- **`ServerpodFamilyRepository`** (`family/data/`): Quản lý nhóm gia đình, danh sách nhóm, thêm/xóa thành viên qua `client.familyGroup`.
+- **`ServerpodFoodCatalogRepository`** (`fridge/data/`): Tra cứu thực phẩm gốc, danh mục và đơn vị đo qua `client.foodItem`, `client.category`, `client.measuringUnit`.
+- **`ServerpodFridgeRepository`** (`fridge/data/`): Quản lý thực phẩm trong tủ lạnh theo nhóm gia đình đang chọn qua `client.fridgeItem`.
+- **`ServerpodTaskRepository`** (`tasks/data/`): Quản lý danh sách mua sắm và công việc gia đình qua `client.familyTask`.
+- **`ServerpodMealPlanRepository`** (`meal_plan/data/`): Lên kế hoạch bữa ăn theo ngày/tuần qua `client.mealPlanEntry`.
+- **`ServerpodMealRecipeRepository`** (`settings/data/`): Danh sách và chi tiết công thức nấu ăn qua `client.mealRecipe`.
+- **`ServerpodSettingsRepository`** (`settings/data/`): Quản lý hồ sơ cá nhân và thành viên gia đình qua `client.userProfile` và `client.familyGroup`.
+- **`ServerpodHomeRepository`** (`home/data/`): Tổng hợp số liệu thống kê thời gian thực (đồ sắp hết hạn, công việc mở, món ăn hôm nay) từ các repository cơ sở.
+
+---
+
+## 6. Quy trình Kiểm thử (Integration Testing)
 
 - **Vị trí test:** `intelli_homemaker_server/test/integration/`.
 - **Cơ chế:** Dùng `serverpod_test` với embedded PostgreSQL tự động của Serverpod (không phụ thuộc Docker ngoài).

@@ -1,0 +1,74 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intelli_homemaker_client/intelli_homemaker_client.dart';
+import 'package:intelli_homemaker_flutter/features/fridge/data/mock_fridge_repository.dart';
+import 'package:intelli_homemaker_flutter/features/fridge/data/serverpod_fridge_repository.dart';
+import 'package:intelli_homemaker_flutter/features/home/data/serverpod_home_repository.dart';
+import 'package:intelli_homemaker_flutter/features/meal_plan/data/mock_meal_plan_repository.dart';
+import 'package:intelli_homemaker_flutter/features/meal_plan/data/serverpod_meal_plan_repository.dart';
+import 'package:intelli_homemaker_flutter/features/settings/data/mock_settings_repository.dart';
+import 'package:intelli_homemaker_flutter/features/settings/data/serverpod_settings_repository.dart';
+import 'package:intelli_homemaker_flutter/features/tasks/data/mock_task_repository.dart';
+import 'package:intelli_homemaker_flutter/features/tasks/data/serverpod_task_repository.dart';
+import 'package:intelli_homemaker_flutter/features/tasks/domain/task_item.dart';
+
+void main() {
+  group('Serverpod Repositories Unit Tests', () {
+    test('ServerpodFridgeRepository returns empty when no active family selected', () async {
+      final repo = ServerpodFridgeRepository(
+        activeFamilyGroupIdProvider: () => null,
+      );
+      final items = await repo.getFridgeItems();
+      expect(items, isEmpty);
+    });
+
+    test('ServerpodTaskRepository returns empty when no active family selected', () async {
+      final repo = ServerpodTaskRepository(
+        activeFamilyGroupIdProvider: () => null,
+      );
+      final tasks = await repo.getTasks(TaskScope.family);
+      expect(tasks, isEmpty);
+
+      final assignees = await repo.getAssignees();
+      expect(assignees, isEmpty);
+    });
+
+    test('ServerpodMealPlanRepository returns empty when no active family selected', () async {
+      final repo = ServerpodMealPlanRepository(
+        activeFamilyGroupIdProvider: () => null,
+      );
+      final plans = await repo.getPlanForDate(DateTime.now());
+      expect(plans, isEmpty);
+    });
+
+    test('ServerpodSettingsRepository fallback profile formatting works', () async {
+      final repo = ServerpodSettingsRepository(
+        activeFamilyGroupIdProvider: () => null,
+      );
+      final profile = await repo.getProfile();
+      expect(profile.name, isNotEmpty);
+      expect(profile.avatarText, isNotEmpty);
+    });
+
+    test('ServerpodHomeRepository aggregates real data from underlying repositories', () async {
+      final taskRepo = MockTaskRepository();
+      final fridgeRepo = MockFridgeRepository();
+      final mealPlanRepo = MockMealPlanRepository();
+      final settingsRepo = MockSettingsRepository();
+
+      final homeRepo = ServerpodHomeRepository(
+        taskRepository: taskRepo,
+        fridgeRepository: fridgeRepo,
+        mealPlanRepository: mealPlanRepo,
+        settingsRepository: settingsRepo,
+      );
+
+      final now = DateTime.now();
+      final summary = await homeRepo.loadSummary(now);
+
+      expect(summary.userName, equals('Minh Châu'));
+      expect(summary.openTaskCount, greaterThan(0));
+      expect(summary.expiringFoodCount, greaterThanOrEqualTo(0));
+      expect(summary.mealsTodayCount, greaterThanOrEqualTo(0));
+    });
+  });
+}
