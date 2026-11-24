@@ -117,5 +117,26 @@ void main() {
       expect(summary.expiringFoodCount, greaterThanOrEqualTo(0));
       expect(summary.mealsTodayCount, greaterThanOrEqualTo(0));
     });
+
+    test('ServerpodHomeRepository does not count expired items as expiring soon', () async {
+      final taskRepo = MockTaskRepository();
+      final fridgeRepo = MockFridgeRepository();
+      final mealPlanRepo = MockMealPlanRepository();
+      final settingsRepo = MockSettingsRepository();
+
+      final homeRepo = ServerpodHomeRepository(
+        taskRepository: taskRepo,
+        fridgeRepository: fridgeRepo,
+        mealPlanRepository: mealPlanRepo,
+        settingsRepository: settingsRepo,
+      );
+
+      // Testing for a date far in the future where everything is already expired
+      final futureDate = DateTime(2035, 1, 1);
+      final summary = await homeRepo.loadSummary(futureDate);
+      // Items expiring before 2035 have negative diff, so expiringFoodCount must be 0
+      expect(summary.expiringFoodCount, equals(0));
+      expect(summary.useSoonItems, isEmpty);
+    });
   });
 }

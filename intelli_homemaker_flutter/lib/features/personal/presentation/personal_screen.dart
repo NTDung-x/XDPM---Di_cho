@@ -92,11 +92,15 @@ class PersonalScreen extends StatelessWidget {
                 await Navigator.of(context).push<void>(
                   MaterialPageRoute<void>(
                     builder: (_) => EditProfileScreen(
-                      onProfileUpdated: () => settingsController.load(),
+                      onProfileUpdated: () {
+                        settingsController.load();
+                        homeController.load();
+                      },
                     ),
                   ),
                 );
                 settingsController.load();
+                homeController.load();
               },
             ),
           const SizedBox(height: AppSpacing.md),

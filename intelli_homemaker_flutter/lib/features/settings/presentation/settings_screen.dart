@@ -119,7 +119,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 borderRadius: BorderRadius.circular(AppRadii.lg),
                 onTap: () => _navigateTo(
                   EditProfileScreen(
-                    onProfileUpdated: () => setState(() {}),
+                    onProfileUpdated: () {
+                      widget.controller.load();
+                      setState(() {});
+                    },
                   ),
                 ),
                 child: Padding(
@@ -192,7 +195,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: 'Đổi họ tên, biệt danh và màu avatar',
               onTap: () => _navigateTo(
                 EditProfileScreen(
-                  onProfileUpdated: () => setState(() {}),
+                  onProfileUpdated: () {
+                    widget.controller.load();
+                    setState(() {});
+                  },
                 ),
               ),
             ),

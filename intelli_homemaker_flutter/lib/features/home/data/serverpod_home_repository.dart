@@ -34,8 +34,7 @@ class ServerpodHomeRepository implements HomeRepository {
         familyTasks.where((t) => !t.isDone).length;
 
     final fridgeItems = await _fridgeRepo.getFridgeItems();
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final targetDay = DateTime(date.year, date.month, date.day);
 
     final expiringItems = fridgeItems.where((item) {
       if (item.expiryDate == null) return false;
@@ -44,8 +43,8 @@ class ServerpodHomeRepository implements HomeRepository {
         item.expiryDate!.month,
         item.expiryDate!.day,
       );
-      final diff = exp.difference(today).inDays;
-      return diff <= 3;
+      final diff = exp.difference(targetDay).inDays;
+      return diff >= 0 && diff <= 3;
     }).toList();
 
     final useSoonSummaries = expiringItems.map((item) {
@@ -54,7 +53,7 @@ class ServerpodHomeRepository implements HomeRepository {
         item.expiryDate!.month,
         item.expiryDate!.day,
       );
-      final days = exp.difference(today).inDays;
+      final days = exp.difference(targetDay).inDays;
       return ExpiringItemSummary(
         name: item.name,
         daysUntilExpiry: days,
