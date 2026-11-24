@@ -113,7 +113,7 @@ class _AppShellState extends State<AppShell> {
 
   void _onFamilySpaceChanged() {
     final currentId = _familySpacesController.selectedSpaceId;
-    if (currentId != null && currentId != _lastSpaceId) {
+    if (currentId != _lastSpaceId) {
       _lastSpaceId = currentId;
       widget.onActiveFamilyChanged?.call(currentId);
       _fridgeController.load();
