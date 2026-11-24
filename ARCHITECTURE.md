@@ -109,12 +109,24 @@ Tất cả model được định nghĩa trong `intelli_homemaker_server/lib/src
 
 ### 2.4. Nhóm Công thức & Kế hoạch Nấu ăn (Recipe & Meal Plan Domain)
 - **`MealRecipe`** (`table: meal_recipe`):
-  - Công thức nấu ăn.
+  - Công thức nấu ăn chi tiết.
   - `id`: `UuidValue` (gen_random_uuid_v7).
-  - `name`: `String?`.
+  - `name`: `String` (Tên món ăn/công thức).
   - `description`: `String?`.
-  - `ingredients`: `List<FoodItemInstance>` (Nguyên liệu).
-  - `step`: `List<MealRecipeStep>` (Các bước nấu).
+  - `mealType`: `String?` (Breakfast, Lunch, Dinner, Snack...).
+  - `prepTimeMinutes`: `int?` (Thời gian chuẩn bị/nấu).
+  - `servings`: `int?` (Khẩu phần ăn).
+  - `creator`: `AppUser?, relation(optional, onDelete=SetNull)` (`creatorId: int?` - Người tạo công thức).
+  - `familyGroup`: `FamilyGroup?, relation(optional, onDelete=SetNull)` (`familyGroupId: UuidValue?` - Gắn với không gian gia đình nếu có).
+  - `isPublic`: `bool` (Công khai cho toàn bộ cộng đồng khám phá).
+  - `ingredients`: `List<FoodItemInstance>` (Danh sách nguyên liệu).
+  - `step`: `List<MealRecipeStep>` (Các bước chế biến).
+  - `createdAt`: `DateTime?`.
+- **`MealRecipeBookmark`** (`table: meal_recipe_bookmark`):
+  - Bảng lưu trữ bookmark/công thức yêu thích của người dùng.
+  - `id`: `UuidValue` (gen_random_uuid_v7).
+  - `appUser`: `AppUser?, relation(onDelete=Cascade)` (`appUserId: int`).
+  - `mealRecipe`: `MealRecipe?, relation(onDelete=Cascade)` (`mealRecipeId: UuidValue`).
   - `createdAt`: `DateTime?`.
 - **`MealRecipeStep`** (Value Object):
   - `description`: `String?`.
@@ -187,10 +199,16 @@ Nằm trong `intelli_homemaker_server/lib/src/services/`:
 
 ### 3.2. Nghiệp vụ Nấu ăn & Master Data Hệ thống
 - **`MealRecipeService`** (`meal_recipe_service.dart`):
-  - `getById(session, id)`: Lấy chi tiết công thức.
+  - `getById(session, id)`: Lấy chi tiết công thức kèm creator và familyGroup.
   - `list(session, {limit, offset})`: Danh sách công thức mới nhất trước.
-  - `searchByName(session, query, {limit, offset})`: Tìm kiếm công thức theo tên.
-  - `create(session, recipe)`: Tạo công thức mới (xác thực nguyên liệu từ DB).
+  - `listMine(session, creatorAppUserId, {limit, offset})`: Danh sách công thức do chính user tạo.
+  - `listFamily(session, familyGroupId, {limit, offset})`: Danh sách công thức thuộc nhóm gia đình.
+  - `listPublic(session, {search, limit, offset})`: Danh sách công thức công khai (`isPublic = true`), hỗ trợ tìm kiếm không dấu qua `StringHelper`.
+  - `listSaved(session, appUserId, {limit, offset})`: Danh sách công thức user đã bookmark lưu lại.
+  - `saveBookmark(session, appUserId, mealRecipeId)` / `removeBookmark(...)`: Thêm / hủy lưu bookmark công thức.
+  - `create(session, recipe, {creatorAppUserId})`: Tạo công thức mới (validate name, ingredients, steps; gán creatorId).
+  - `update(session, recipe, {callerAppUserId})`: Sửa công thức (chỉ creator mới có quyền sửa).
+  - `delete(session, id, {callerAppUserId})`: Xóa công thức (chỉ creator mới có quyền xóa).
 - **`FoodItemService`** (`system/food_item_service.dart`):
   - Tìm kiếm và quản trị danh mục thực phẩm gốc.
   - Tích hợp `StringHelper` để tìm kiếm không phân biệt hoa thường và không phân biệt dấu tiếng Việt (ví dụ "ca" khớp "Cá hồi").
@@ -203,7 +221,7 @@ Nằm trong `intelli_homemaker_server/lib/src/services/`:
 ### 3.3. Ảnh (Image Storage)
 - **`ImageService`** (`image_service.dart`):
   - Lưu ảnh trong `DatabaseCloudStorage` có id **`datacloud`** (đăng ký ở `lib/server.dart`, bảng `serverpod_cloud_storage`, không cần migration).
-  - Path: `<Type>/<id>/<version>` — `FoodItem/<uuid>/<v>`, `Category/<uuid>/<v>`, `User/Avatar/<appUserId>/<v>` (xem `ImagePaths`).
+  - Path: `<Type>/<id>/<version>` — `FoodItem/<uuid>/<v>`, `Category/<uuid>/<v>`, `User/Avatar/<appUserId>/<v>`, `MealRecipe/<uuid>/<v>` (xem `ImagePaths`).
   - `saveNewVersion(prefix, data)`: validate (≤ 2MB, PNG/JPEG/GIF/WebP) rồi ghi version `max + 1` (bắt đầu từ 1), rồi xóa các version cũ để chỉ giữ 5 version mới nhất (`maxVersions`).
   - `latestPath(prefix)`: tìm path trùng prefix và lấy version lớn nhất.
   - `deleteAll(prefix)`: xóa mọi version của prefix; trả về số ảnh đã xóa.
@@ -247,10 +265,17 @@ Nằm trong `intelli_homemaker_server/lib/src/endpoints/`:
   - `getById(id)`: Xem chi tiết thực phẩm trong tủ lạnh.
   - `update(item)`: Cập nhật số lượng, đơn vị, hạn dùng (tự động xóa thông báo nhắc cũ và lập lại thông báo mới trước 3 ngày nếu có hạn sử dụng).
   - `delete(id)`: Xóa thực phẩm khỏi tủ lạnh (tự động dọn sạch các thông báo nhắc hạn đã lập lịch của thực phẩm đó).
-- **`MealRecipeEndpoint`** (`meal_recipe_endpoint.dart`):
-  - `create`: Tạo công thức mới.
-  - `getById`: Đọc công thức.
-  - `list`: Danh sách công thức.
+- **`MealRecipeEndpoint`** (`meal_recipe_endpoint.dart`, `requireLogin => true`):
+  - `create(recipe)`: Tạo công thức mới (gán creatorId tự động theo user hiện tại).
+  - `getById(id)`: Đọc chi tiết công thức kèm creator và familyGroup.
+  - `list`: Danh sách công thức theo thứ tự mới nhất.
+  - `listMine`: Lấy danh sách công thức do chính mình tạo.
+  - `listFamily(familyGroupId)`: Lấy danh sách công thức thuộc nhóm gia đình.
+  - `listPublic(search, limit, offset)`: Lấy danh sách công thức công khai để người dùng khám phá.
+  - `listSaved`: Lấy danh sách công thức người dùng đã bookmark lưu lại.
+  - `saveBookmark(recipeId)` / `removeBookmark(recipeId)`: Thao tác bookmark công thức.
+  - `update(recipe)`: Cập nhật công thức (chỉ creator mới có quyền sửa).
+  - `delete(id)`: Xóa công thức (chỉ creator mới có quyền xóa).
 - **`UserProfileEndpoint`** (`user_profile_endpoint.dart`):
   - Kế thừa `UserProfileEditBaseEndpoint` của Serverpod Auth Core:
     - `get`: Lấy thông tin hồ sơ người dùng (`UserProfileModel`: email, userName, fullName), tự động khởi tạo hồ sơ nếu chưa có.
@@ -260,12 +285,20 @@ Nằm trong `intelli_homemaker_server/lib/src/endpoints/`:
     - `deleteMe`: Tự xóa tài khoản cá nhân (kiểm tra ràng buộc trưởng nhóm).
 - **`FoodItemEndpoint`**, **`CategoryEndpoint`**, **`MeasuringUnitEndpoint`** (`endpoints/system/`):
   - Các endpoint tra cứu chỉ đọc cho người dùng thông thường (`search`, `getById`, `list`).
-- **`ImageEndpoint`** (`image_endpoint.dart`, `requireLogin => true`, quyền kiểm tra theo từng method):
-  - `createFoodItemImage` / `deleteFoodItemImage`: ảnh thực phẩm (chỉ `Scope.admin`; tạo thì thực phẩm phải tồn tại, xóa không cần để dọn ảnh mồ côi).
-  - `createCategoryImage` / `deleteCategoryImage`: ảnh danh mục (chỉ `Scope.admin`).
-  - `createUserAvatar` / `deleteUserAvatar`: avatar của chính người gọi (`User/Avatar/<appUserId>`).
-  - Sửa ảnh = client tạo ảnh mới (version mới, chỉ giữ 5 version mới nhất) hoặc xóa rồi tạo.
-  - `getFoodItemImage` / `getCategoryImage` / `getUserAvatar(session, {appUserId})`: đọc ảnh version mới nhất, trả về `null` nếu chưa có; ai đăng nhập cũng đọc được (khớp quyền đọc của `FoodItemEndpoint`/`CategoryEndpoint`; avatar không nhạy cảm nên xem được avatar người khác qua `appUserId`).
+- **`ImageEndpoint`** (`image_endpoint.dart`, `requireLogin => true`, `logSessions => false` để chống lag console khi nhận Base64 nhị phân):
+  - `createFoodItemImage` / `deleteFoodItemImage`: Quản lý ảnh thực phẩm (chỉ `Scope.admin`).
+  - `getFoodItemImage`: Đọc ByteData ảnh phiên bản mới nhất của thực phẩm theo UUID.
+  - `createCategoryImage` / `deleteCategoryImage`: Quản lý ảnh danh mục (chỉ `Scope.admin`).
+  - `getCategoryImage`: Đọc ByteData ảnh phiên bản mới nhất của danh mục theo UUID.
+  - `createMealRecipeImage` / `deleteMealRecipeImage`: Quản lý ảnh công thức món ăn (`MealRecipe/<uuid>`).
+  - `getMealRecipeImage`: Đọc ByteData ảnh công thức theo UUID.
+  - `createUserAvatar` / `deleteUserAvatar`: Quản lý avatar của chính người gọi (`User/Avatar/<appUserId>`).
+  - `getUserAvatar`: Đọc ByteData avatar của một người dùng theo UUID `appUserId`.
+  - `getMyAvatar`: Đọc ByteData avatar của chính người dùng hiện tại đang đăng nhập.
+  - Sửa ảnh = client tạo ảnh mới (phiên bản mới, giữ tối đa 5 version mới nhất) hoặc xóa rồi tạo lại.
+  - Client & Admin Integration:
+    - Mobile `EditProfileScreen`: Tải avatar tự động qua `getMyAvatar`, cho phép chọn từ thiết bị hoặc ảnh mẫu (`app_image_picker.dart`), tải lên hoặc gỡ avatar qua `createUserAvatar` / `deleteUserAvatar`.
+    - Admin Web (`AdminStore` & `AdminScreen`): Hiển thị thumbnail ảnh thực phẩm bằng `Image.memory` trong danh sách, chọn ảnh và cập nhật/xóa ảnh thực phẩm trong form quản trị qua `createFoodItemImage` / `deleteFoodItemImage`.
 
 ### 4.2. Endpoints cho Quản trị viên (`requiredScopes => {Scope.admin}`)
 Tất cả nằm trong `intelli_homemaker_server/lib/src/endpoints/system/`:
@@ -284,10 +317,29 @@ Nằm trong `intelli_homemaker_flutter/lib/features/`:
 - **`ServerpodFridgeRepository`** (`fridge/data/`): Quản lý thực phẩm trong tủ lạnh theo nhóm gia đình đang chọn qua `client.fridgeItem`.
 - **`ServerpodTaskRepository`** (`tasks/data/`): Quản lý danh sách mua sắm và công việc gia đình qua `client.familyTask`.
 - **`ServerpodMealPlanRepository`** (`meal_plan/data/`): Lên kế hoạch bữa ăn theo ngày/tuần qua `client.mealPlanEntry`.
-- **`ServerpodMealRecipeRepository`** (`settings/data/`): Danh sách và chi tiết công thức nấu ăn qua `client.mealRecipe`.
+- **`ServerpodMealRecipeRepository`** (`settings/data/`): Triển khai đầy đủ CRUD, các luồng đa phạm vi (`listMineRecipes`, `listFamilyRecipes`, `listPublicRecipes`, `listSavedRecipes`) và bookmark (`bookmarkRecipe`, `unbookmarkRecipe`) qua `client.mealRecipe`.
 - **`ServerpodSettingsRepository`** (`settings/data/`): Quản lý hồ sơ cá nhân và thành viên gia đình qua `client.userProfile` và `client.familyGroup`.
 - **`ServerpodHomeRepository`** (`home/data/`): Tổng hợp số liệu thống kê thời gian thực (đồ sắp hết hạn, công việc mở, món ăn hôm nay) từ các repository cơ sở.
-- **`AdminStore`** (`admin/admin_store.dart`, app admin): Quản trị thực phẩm, danh mục, người dùng. Ảnh thực phẩm và danh mục đi theo 3 bước: tạo bản ghi qua `foodItemAdmin.create` / `categoryAdmin.create`, lấy `id` từ response, rồi đẩy ảnh bằng `client.image.createFoodItemImage(id, bytes)` / `createCategoryImage(id, bytes)`. Sửa mà chọn ảnh mới thì thêm version mới; xóa bản ghi thì server tự xóa ảnh. Nếu bản ghi đã lưu mà ảnh lỗi thì báo `ImageUploadFailure` và không hoàn tác bản ghi. Ảnh chọn bằng `image_picker` (`_ImagePickField` trong `admin_screen.dart`), kiểm tra ≤ 2MB ở client trước khi gửi.
+- **`AppImageCache`** (`shared/utils/app_image_cache.dart`): Quản lý bộ nhớ đệm ảnh avatar, thực phẩm và công thức món ăn (`getMealRecipeImage`, `setMealRecipeImage`), hoạt động mượt mà cả khi offline hoặc test môi trường giả lập.
+
+---
+
+## 6. Trải nghiệm Người dùng & Tinh gọn Giao diện (Mobile UI Improvements)
+
+- **Màn hình Home / Cá nhân (`HomeScreen`):**
+  - Loại bỏ thẻ lời chào khổng lồ `HomeGreetingCard` gây lặp thông tin; tên người dùng được đưa lên `AppBar` trang nhã kèm avatar.
+  - Thống nhất dashboard thành 3 khối nghiệp vụ chuẩn: Công việc cần làm (Tasks), Thực phẩm cần dùng sớm (Fridge), Bữa ăn hôm nay (Meal Plan) với số liệu đếm và hành động chuyển tiếp nhanh.
+- **Không gian Gia đình (`FamilyScreen`):**
+  - Family Selector được nâng cấp thành thẻ Card nổi bật ở đầu trang (hiển thị tên không gian gia đình hiện tại, mô tả và nút chuyển đổi nhanh).
+  - 4 công cụ chính (`Thành viên`, `Tủ lạnh chung`, `Công việc`, `Bữa ăn`) được sắp xếp theo dạng lưới 2×2 hiện đại, bo góc tiêu chuẩn và tương tác mượt mà.
+  - `FamilySpaceFormSheet`: Nền trắng chuẩn `AppColors.surface`, cờ chống double-submit khi tạo không gian và đóng sheet an toàn sau khi tạo thành công.
+- **Thư viện Công thức & Chia sẻ (`RecipeLibraryScreen` & `ExploreRecipesScreen`):**
+  - Cung cấp thanh điều hướng 3 phạm vi: "Của tôi" (`RecipeScope.mine`), "Gia đình" (`RecipeScope.family`), "Đã lưu" (`RecipeScope.saved`).
+  - Hỗ trợ chọn và hiển thị ảnh công thức nấu ăn từ camera/thư viện ảnh/ảnh mẫu (`showImagePickerDialog`), upload tự động lên Serverpod và hiển thị với cache thông minh.
+  - Màn hình Khám phá công thức cộng đồng (`ExploreRecipesScreen`) cho phép tìm kiếm món ăn công khai và lưu vào danh sách yêu thích bằng 1 chạm.
+- **Màn hình Cài đặt (`SettingsScreen`):**
+  - Loại bỏ tile nhỏ "Hồ sơ cá nhân" bị trùng lặp với thẻ thông tin Profile Card ở đầu trang.
+  - Loại bỏ hoàn toàn nhóm "Chung" (Ngôn ngữ / Giao diện không hoạt động) để giao diện gọn gàng, tập trung vào các chức năng cốt lõi.
 
 ---
 

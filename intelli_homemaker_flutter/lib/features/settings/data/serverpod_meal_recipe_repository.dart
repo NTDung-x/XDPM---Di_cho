@@ -58,8 +58,8 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
 
     final steps = normalized.instructions.isNotEmpty
         ? normalized.instructions
-            .map((s) => MealRecipeStep(description: s))
-            .toList()
+              .map((s) => MealRecipeStep(description: s))
+              .toList()
         : [MealRecipeStep(description: 'Chế biến món ăn')];
 
     final created = await _client.mealRecipe.create(
@@ -89,8 +89,8 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
         servings: recipe.servings,
         step: recipe.instructions.isNotEmpty
             ? recipe.instructions
-                .map((s) => MealRecipeStep(description: s))
-                .toList()
+                  .map((s) => MealRecipeStep(description: s))
+                  .toList()
             : existing.step,
       ),
     );
@@ -104,7 +104,10 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
 
   @override
   Future<List<Recipe>> listMineRecipes({int? limit, int? offset}) async {
-    final list = await _client.mealRecipe.listMine(limit: limit, offset: offset);
+    final list = await _client.mealRecipe.listMine(
+      limit: limit,
+      offset: offset,
+    );
     return list.map(_mapRecipe).toList();
   }
 
@@ -124,7 +127,10 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
 
   @override
   Future<List<Recipe>> listSavedRecipes({int? limit, int? offset}) async {
-    final list = await _client.mealRecipe.listSaved(limit: limit, offset: offset);
+    final list = await _client.mealRecipe.listSaved(
+      limit: limit,
+      offset: offset,
+    );
     return list.map(_mapRecipe).toList();
   }
 

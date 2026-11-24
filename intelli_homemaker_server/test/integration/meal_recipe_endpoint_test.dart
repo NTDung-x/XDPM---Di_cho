@@ -265,36 +265,45 @@ void main() {
       expect(mineA.every((r) => r.creatorId == recipeA.creatorId), isTrue);
     });
 
-    test('bookmarks: saveBookmark, listSaved, removeBookmark lifecycle', () async {
-      final egg = await seedFood('Egg');
-      final author = await signedInAs(sessionBuilder);
-      final reader = await signedInAs(sessionBuilder);
+    test(
+      'bookmarks: saveBookmark, listSaved, removeBookmark lifecycle',
+      () async {
+        final egg = await seedFood('Egg');
+        final author = await signedInAs(sessionBuilder);
+        final reader = await signedInAs(sessionBuilder);
 
-      final recipe = await endpoints.mealRecipe.create(
-        author.session,
-        MealRecipe(
-          name: 'Bookmark recipe',
-          isPublic: true,
-          ingredients: [FoodItemInstance(foodItem: egg, quantity: 1)],
-          step: [MealRecipeStep(description: 'Step')],
-        ),
-      );
+        final recipe = await endpoints.mealRecipe.create(
+          author.session,
+          MealRecipe(
+            name: 'Bookmark recipe',
+            isPublic: true,
+            ingredients: [FoodItemInstance(foodItem: egg, quantity: 1)],
+            step: [MealRecipeStep(description: 'Step')],
+          ),
+        );
 
-      // Initially saved is empty
-      expect(await endpoints.mealRecipe.listSaved(reader.session), isEmpty);
+        // Initially saved is empty
+        expect(await endpoints.mealRecipe.listSaved(reader.session), isEmpty);
 
-      // Save bookmark
-      final saved = await endpoints.mealRecipe.saveBookmark(reader.session, recipe.id!);
-      expect(saved, isTrue);
+        // Save bookmark
+        final saved = await endpoints.mealRecipe.saveBookmark(
+          reader.session,
+          recipe.id!,
+        );
+        expect(saved, isTrue);
 
-      final savedList = await endpoints.mealRecipe.listSaved(reader.session);
-      expect(savedList.length, 1);
-      expect(savedList.first.id, recipe.id);
+        final savedList = await endpoints.mealRecipe.listSaved(reader.session);
+        expect(savedList.length, 1);
+        expect(savedList.first.id, recipe.id);
 
-      // Remove bookmark
-      final removed = await endpoints.mealRecipe.removeBookmark(reader.session, recipe.id!);
-      expect(removed, isTrue);
-      expect(await endpoints.mealRecipe.listSaved(reader.session), isEmpty);
-    });
+        // Remove bookmark
+        final removed = await endpoints.mealRecipe.removeBookmark(
+          reader.session,
+          recipe.id!,
+        );
+        expect(removed, isTrue);
+        expect(await endpoints.mealRecipe.listSaved(reader.session), isEmpty);
+      },
+    );
   });
 }

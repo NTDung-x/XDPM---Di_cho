@@ -74,7 +74,7 @@ void main() {
         await tester.tap(find.text('Cài đặt'));
         await tester.pumpAndSettle();
         expect(find.text('Tài khoản'), findsOneWidget);
-        expect(find.text('Hồ sơ cá nhân'), findsOneWidget);
+        expect(find.text('Đổi thông tin tên & avatar ›'), findsOneWidget);
       },
     );
 
@@ -86,10 +86,10 @@ void main() {
 
         // Currently on Personal screen
         expect(find.text('Không gian cá nhân'), findsOneWidget);
-        expect(find.text('Công việc'), findsOneWidget);
+        expect(find.text('Công việc'), findsWidgets);
 
         // Tap Công việc -> navigates to TasksScreen
-        await tester.tap(find.text('Công việc'));
+        await tester.tap(find.text('Công việc').first);
         await tester.pumpAndSettle();
         expect(find.text('Tasks'), findsWidgets);
 
@@ -112,7 +112,7 @@ void main() {
         // Switch to Cài đặt
         await tester.tap(find.text('Cài đặt'));
         await tester.pumpAndSettle();
-        expect(find.text('Hồ sơ cá nhân'), findsOneWidget);
+        expect(find.text('Đổi thông tin tên & avatar ›'), findsOneWidget);
 
         // Switch back to Gia đình
         await tester.tap(find.text('Gia đình'));

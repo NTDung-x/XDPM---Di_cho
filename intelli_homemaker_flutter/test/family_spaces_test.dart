@@ -316,17 +316,20 @@ void main() {
       expect(createdName, 'Tổ Ấm Nhỏ');
     });
 
-    test('deleting active space resets selectedSpaceId to remaining or null', () async {
-      final repo = MockFamilyRepository();
-      final ctrl = FamilySpacesController(repository: repo);
-      await ctrl.load();
-      final allSpaces = List<FamilySpace>.from(ctrl.spaces);
-      for (final s in allSpaces) {
-        await ctrl.deleteSpace(s.id);
-      }
-      expect(ctrl.spaces, isEmpty);
-      expect(ctrl.selectedSpaceId, isNull);
-    });
+    test(
+      'deleting active space resets selectedSpaceId to remaining or null',
+      () async {
+        final repo = MockFamilyRepository();
+        final ctrl = FamilySpacesController(repository: repo);
+        await ctrl.load();
+        final allSpaces = List<FamilySpace>.from(ctrl.spaces);
+        for (final s in allSpaces) {
+          await ctrl.deleteSpace(s.id);
+        }
+        expect(ctrl.spaces, isEmpty);
+        expect(ctrl.selectedSpaceId, isNull);
+      },
+    );
 
     testWidgets(
       'FamilyMembersScreen displays members, Serverpod contract banner, and add member dialog',

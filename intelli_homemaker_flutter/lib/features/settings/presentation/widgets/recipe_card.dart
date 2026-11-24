@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:serverpod_client/serverpod_client.dart';
 
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/utils/app_image_cache.dart';

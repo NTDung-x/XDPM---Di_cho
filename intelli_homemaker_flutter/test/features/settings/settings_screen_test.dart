@@ -62,7 +62,9 @@ void main() {
       expect(find.text('Âm thanh'), findsOneWidget);
     });
 
-    testWidgets('tapping profile card navigates to EditProfileScreen', (tester) async {
+    testWidgets('tapping profile card navigates to EditProfileScreen', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -90,7 +92,9 @@ void main() {
       expect(find.text('Cài đặt'), findsOneWidget);
     });
 
-    testWidgets('tapping Đổi mật khẩu navigates to ChangePasswordScreen', (tester) async {
+    testWidgets('tapping Đổi mật khẩu navigates to ChangePasswordScreen', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -117,32 +121,35 @@ void main() {
       expect(find.text('Cài đặt'), findsOneWidget);
     });
 
-    testWidgets('tapping Liên kết tài khoản navigates to AccountLinkingScreen', (tester) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    testWidgets(
+      'tapping Liên kết tài khoản navigates to AccountLinkingScreen',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      await settingsController.load();
+        await settingsController.load();
 
-      await tester.pumpWidget(
-        createSettingsScreen(settingsController: settingsController),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          createSettingsScreen(settingsController: settingsController),
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Liên kết tài khoản'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Liên kết tài khoản'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Google Account'), findsOneWidget);
-      expect(find.text('Apple ID'), findsOneWidget);
+        expect(find.text('Google Account'), findsOneWidget);
+        expect(find.text('Apple ID'), findsOneWidget);
 
-      // Pop back
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text('Cài đặt'), findsOneWidget);
-    });
+        // Pop back
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Cài đặt'), findsOneWidget);
+      },
+    );
 
     testWidgets('tapping Đăng xuất shows confirmation dialog', (tester) async {
       tester.view.physicalSize = const Size(800, 1600);

@@ -14,7 +14,10 @@ class UserProfileEndpoint extends UserProfileEditBaseEndpoint {
   @override
   bool get requireLogin => true;
 
-  Future<void> _ensureProfileExists(Session session, UuidValue authUserId) async {
+  Future<void> _ensureProfileExists(
+    Session session,
+    UuidValue authUserId,
+  ) async {
     final existing = await userProfiles.maybeFindUserProfileByUserId(
       session,
       authUserId,

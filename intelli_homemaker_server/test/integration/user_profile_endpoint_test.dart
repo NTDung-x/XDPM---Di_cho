@@ -1,5 +1,3 @@
-// ignore: depend_on_referenced_packages
-import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:test/test.dart';
@@ -22,12 +20,15 @@ void main() {
   });
 
   withServerpod('Given UserProfileEndpoint', (sessionBuilder, endpoints) {
-    test('when calling get without login then throws ForbiddenException or rejected', () async {
-      expect(
-        () => endpoints.userProfile.get(sessionBuilder),
-        throwsA(isA<Exception>()),
-      );
-    });
+    test(
+      'when calling get without login then throws ForbiddenException or rejected',
+      () async {
+        expect(
+          () => endpoints.userProfile.get(sessionBuilder),
+          throwsA(isA<Exception>()),
+        );
+      },
+    );
 
     test('when calling get as signed-in user then returns profile', () async {
       final user = await signedInAs(sessionBuilder);

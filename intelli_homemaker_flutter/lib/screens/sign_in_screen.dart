@@ -440,9 +440,10 @@ class _AuthFlowState extends State<_AuthFlow> {
 
   String get _subtitle => switch (_page) {
     _AuthPage.signIn => 'Đăng nhập để tiếp tục quản lý tổ ấm của bạn.',
-    _AuthPage.register => _step == 3
-        ? 'Thiết lập họ tên và tên hiển thị để các thành viên dễ nhận diện bạn.'
-        : 'Xác minh email để tạo tài khoản Intelli Homemaker.',
+    _AuthPage.register =>
+      _step == 3
+          ? 'Thiết lập họ tên và tên hiển thị để các thành viên dễ nhận diện bạn.'
+          : 'Xác minh email để tạo tài khoản Intelli Homemaker.',
     _AuthPage.reset => 'Làm theo các bước để đặt lại mật khẩu an toàn.',
   };
 
@@ -695,7 +696,9 @@ class _AuthFlowState extends State<_AuthFlow> {
                                               Navigator.of(context).pop(true);
                                             }
                                           },
-                                    child: const Text('Bỏ qua bước này, để sau'),
+                                    child: const Text(
+                                      'Bỏ qua bước này, để sau',
+                                    ),
                                   ),
                                 ] else if (_page == _AuthPage.signIn) ...[
                                   Align(

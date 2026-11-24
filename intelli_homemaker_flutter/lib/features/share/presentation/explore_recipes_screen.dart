@@ -118,90 +118,91 @@ class _ExploreRecipesScreenState extends State<ExploreRecipesScreen> {
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : _publicRecipes.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.travel_explore,
-                                size: 56,
-                                color: AppColors.textSecondary,
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              Text(
-                                _query.isEmpty
-                                    ? 'Chưa có công thức công khai nào.'
-                                    : 'Không tìm thấy công thức phù hợp.',
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 15,
-                                ),
-                              ),
-                            ],
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.travel_explore,
+                            size: 56,
+                            color: AppColors.textSecondary,
                           ),
-                        )
-                      : LayoutBuilder(
-                          builder: (context, constraints) {
-                            final width = constraints.maxWidth;
-                            final columns = width >= 900
-                                ? 4
-                                : width >= 600
-                                    ? 3
-                                    : 2;
-                            return GridView.builder(
-                              padding: const EdgeInsets.all(AppSpacing.md),
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            _query.isEmpty
+                                ? 'Chưa có công thức công khai nào.'
+                                : 'Không tìm thấy công thức phù hợp.',
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth;
+                        final columns = width >= 900
+                            ? 4
+                            : width >= 600
+                            ? 3
+                            : 2;
+                        return GridView.builder(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: columns,
                                 mainAxisSpacing: 12,
                                 crossAxisSpacing: 12,
                                 childAspectRatio: 0.82,
                               ),
-                              itemCount: _publicRecipes.length,
-                              itemBuilder: (context, index) {
-                                final recipe = _publicRecipes[index];
-                                return Stack(
-                                  children: [
-                                    RecipeCard(
-                                      recipe: recipe,
-                                      onTap: () => _openRecipe(recipe),
+                          itemCount: _publicRecipes.length,
+                          itemBuilder: (context, index) {
+                            final recipe = _publicRecipes[index];
+                            return Stack(
+                              children: [
+                                RecipeCard(
+                                  recipe: recipe,
+                                  onTap: () => _openRecipe(recipe),
+                                ),
+                                Positioned(
+                                  top: 6,
+                                  right: 6,
+                                  child: IconButton(
+                                    icon: const Icon(
+                                      Icons.bookmark_border,
+                                      color: AppColors.primary,
                                     ),
-                                    Positioned(
-                                      top: 6,
-                                      right: 6,
-                                      child: IconButton(
-                                        icon: const Icon(
-                                          Icons.bookmark_border,
-                                          color: AppColors.primary,
-                                        ),
-                                        tooltip: 'Lưu công thức',
-                                        onPressed: () async {
-                                          try {
-                                            await widget.recipesController
-                                                .toggleBookmark(
+                                    tooltip: 'Lưu công thức',
+                                    onPressed: () async {
+                                      try {
+                                        await widget.recipesController
+                                            .toggleBookmark(
                                               recipe.id,
                                               isBookmarked: true,
                                             );
-                                            if (context.mounted) {
-                                              ScaffoldMessenger.of(context)
-                                                  .showSnackBar(
-                                                SnackBar(
-                                                  content: Text(
-                                                    'Đã lưu "${recipe.name}"',
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                          } catch (_) {}
-                                        },
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Đã lưu "${recipe.name}"',
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      } catch (_) {}
+                                    },
+                                  ),
+                                ),
+                              ],
                             );
                           },
-                        ),
+                        );
+                      },
+                    ),
             ),
           ],
         ),

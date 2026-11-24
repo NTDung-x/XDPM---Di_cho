@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:serverpod_client/serverpod_client.dart';
+import 'package:intelli_homemaker_client/intelli_homemaker_client.dart';
 
 import '../../../client.dart';
 import '../../../shared/utils/app_image_cache.dart';

@@ -43,13 +43,21 @@ class UnsupportedMealRecipeRepository implements MealRecipeRepository {
       listRecipes(limit: limit, offset: offset);
 
   @override
-  Future<List<Recipe>> listFamilyRecipes(String familyId, {int? limit, int? offset}) async => [];
+  Future<List<Recipe>> listFamilyRecipes(
+    String familyId, {
+    int? limit,
+    int? offset,
+  }) async => [];
 
   @override
   Future<List<Recipe>> listSavedRecipes({int? limit, int? offset}) async => [];
 
   @override
-  Future<List<Recipe>> listPublicRecipes({String? search, int? limit, int? offset}) async => [];
+  Future<List<Recipe>> listPublicRecipes({
+    String? search,
+    int? limit,
+    int? offset,
+  }) async => [];
 
   @override
   Future<bool> bookmarkRecipe(String id) async => false;
@@ -89,13 +97,21 @@ class FailingMealRecipeRepository implements MealRecipeRepository {
       listRecipes(limit: limit, offset: offset);
 
   @override
-  Future<List<Recipe>> listFamilyRecipes(String familyId, {int? limit, int? offset}) async => [];
+  Future<List<Recipe>> listFamilyRecipes(
+    String familyId, {
+    int? limit,
+    int? offset,
+  }) async => [];
 
   @override
   Future<List<Recipe>> listSavedRecipes({int? limit, int? offset}) async => [];
 
   @override
-  Future<List<Recipe>> listPublicRecipes({String? search, int? limit, int? offset}) async => [];
+  Future<List<Recipe>> listPublicRecipes({
+    String? search,
+    int? limit,
+    int? offset,
+  }) async => [];
 
   @override
   Future<bool> bookmarkRecipe(String id) async => false;

@@ -398,66 +398,73 @@ void main() {
       );
     });
 
-    test('when updating expiry or deleting fridge item then syncs scheduled notifications', () async {
-      final alice = await signedInAs(sessionBuilder);
-      final group = await endpoints.familyGroup.create(
-        alice.session,
-        'Nhà Đồng Bộ Nhắc Hạn',
-      );
-      final aliceAppUser = await getAppUser(alice);
-      final yogurt = await seedFood('Sữa chua');
-      final box = await seedUnit('Hũ');
-      final expiry1 = DateTime.now().add(const Duration(days: 10));
+    test(
+      'when updating expiry or deleting fridge item then syncs scheduled notifications',
+      () async {
+        final alice = await signedInAs(sessionBuilder);
+        final group = await endpoints.familyGroup.create(
+          alice.session,
+          'Nhà Đồng Bộ Nhắc Hạn',
+        );
+        final aliceAppUser = await getAppUser(alice);
+        final yogurt = await seedFood('Sữa chua');
+        final box = await seedUnit('Hũ');
+        final expiry1 = DateTime.now().add(const Duration(days: 10));
 
-      final created = await endpoints.fridgeItem.create(
-        alice.session,
-        FridgeItem(
-          familyId: group.id!,
-          foodItemId: yogurt.id!,
-          quantity: 4.0,
-          measuringUnitId: box.id!,
-          expiry: expiry1,
-        ),
-      );
+        final created = await endpoints.fridgeItem.create(
+          alice.session,
+          FridgeItem(
+            familyId: group.id!,
+            foodItemId: yogurt.id!,
+            quantity: 4.0,
+            measuringUnitId: box.id!,
+            expiry: expiry1,
+          ),
+        );
 
-      final session = sessionBuilder.build();
-      var notis = await ScheduledNotifyInstance.db.find(
-        session,
-        where: (t) => t.targetId.equals(aliceAppUser.id!),
-      );
-      expect(
-        notis.where((n) => n.description == 'Thực phẩm sắp hết hạn: Sữa chua'),
-        hasLength(1),
-      );
+        final session = sessionBuilder.build();
+        var notis = await ScheduledNotifyInstance.db.find(
+          session,
+          where: (t) => t.targetId.equals(aliceAppUser.id!),
+        );
+        expect(
+          notis.where(
+            (n) => n.description == 'Thực phẩm sắp hết hạn: Sữa chua',
+          ),
+          hasLength(1),
+        );
 
-      // Cập nhật ngày hết hạn mới
-      final expiry2 = DateTime.now().add(const Duration(days: 20));
-      await endpoints.fridgeItem.update(
-        alice.session,
-        created.copyWith(expiry: expiry2),
-      );
+        // Cập nhật ngày hết hạn mới
+        final expiry2 = DateTime.now().add(const Duration(days: 20));
+        await endpoints.fridgeItem.update(
+          alice.session,
+          created.copyWith(expiry: expiry2),
+        );
 
-      notis = await ScheduledNotifyInstance.db.find(
-        session,
-        where: (t) => t.targetId.equals(aliceAppUser.id!),
-      );
-      final updatedNotis = notis
-          .where((n) => n.description == 'Thực phẩm sắp hết hạn: Sữa chua')
-          .toList();
-      expect(updatedNotis, hasLength(1));
-      final diff = expiry2.difference(updatedNotis.first.scheduledAt!).inDays;
-      expect(diff, 3);
+        notis = await ScheduledNotifyInstance.db.find(
+          session,
+          where: (t) => t.targetId.equals(aliceAppUser.id!),
+        );
+        final updatedNotis = notis
+            .where((n) => n.description == 'Thực phẩm sắp hết hạn: Sữa chua')
+            .toList();
+        expect(updatedNotis, hasLength(1));
+        final diff = expiry2.difference(updatedNotis.first.scheduledAt!).inDays;
+        expect(diff, 3);
 
-      // Xóa thực phẩm -> thông báo được dọn sạch
-      await endpoints.fridgeItem.delete(alice.session, created.id!);
-      notis = await ScheduledNotifyInstance.db.find(
-        session,
-        where: (t) => t.targetId.equals(aliceAppUser.id!),
-      );
-      expect(
-        notis.where((n) => n.description == 'Thực phẩm sắp hết hạn: Sữa chua'),
-        isEmpty,
-      );
-    });
+        // Xóa thực phẩm -> thông báo được dọn sạch
+        await endpoints.fridgeItem.delete(alice.session, created.id!);
+        notis = await ScheduledNotifyInstance.db.find(
+          session,
+          where: (t) => t.targetId.equals(aliceAppUser.id!),
+        );
+        expect(
+          notis.where(
+            (n) => n.description == 'Thực phẩm sắp hết hạn: Sữa chua',
+          ),
+          isEmpty,
+        );
+      },
+    );
   });
 }

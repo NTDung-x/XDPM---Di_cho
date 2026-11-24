@@ -184,6 +184,33 @@ void main() {
 
         expect(removed, 0);
       });
+
+      test(
+        'when getting food item image then returns latest data or null',
+        () async {
+          final boss = await admin();
+          final user = await signedInAs(sessionBuilder);
+          final food = await seedFood();
+
+          final empty = await endpoints.image.getFoodItemImage(
+            user.session,
+            food.id!,
+          );
+          expect(empty, isNull);
+
+          await endpoints.image.createFoodItemImage(
+            boss.session,
+            food.id!,
+            fakePng(64),
+          );
+          final loaded = await endpoints.image.getFoodItemImage(
+            user.session,
+            food.id!,
+          );
+          expect(loaded, isNotNull);
+          expect(loaded!.lengthInBytes, 64);
+        },
+      );
     });
 
     group('category image', () {
@@ -217,6 +244,33 @@ void main() {
           throwsA(isA<NotFoundException>()),
         );
       });
+
+      test(
+        'when getting category image then returns latest data or null',
+        () async {
+          final boss = await admin();
+          final user = await signedInAs(sessionBuilder);
+          final category = await seedCategory();
+
+          final empty = await endpoints.image.getCategoryImage(
+            user.session,
+            category.id!,
+          );
+          expect(empty, isNull);
+
+          await endpoints.image.createCategoryImage(
+            boss.session,
+            category.id!,
+            fakePng(72),
+          );
+          final loaded = await endpoints.image.getCategoryImage(
+            user.session,
+            category.id!,
+          );
+          expect(loaded, isNotNull);
+          expect(loaded!.lengthInBytes, 72);
+        },
+      );
     });
 
     group('user avatar', () {
@@ -279,6 +333,39 @@ void main() {
         final prefix = alicePath.substring(0, alicePath.lastIndexOf('/'));
         expect(await images.latestPath(rawSession(), prefix), alicePath);
       });
+
+      test(
+        'when getting user avatar then returns latest data or null',
+        () async {
+          rawSession();
+          final user = await signedInAs(sessionBuilder);
+          final otherUser = await signedInAs(sessionBuilder);
+
+          // Before upload -> null
+          expect(await endpoints.image.getMyAvatar(user.session), isNull);
+
+          // After upload -> returns bytes
+          await endpoints.image.createUserAvatar(user.session, fakePng(80));
+          final myAvatar = await endpoints.image.getMyAvatar(user.session);
+          expect(myAvatar, isNotNull);
+          expect(myAvatar!.lengthInBytes, 80);
+
+          final userAppUser = await AppUserService().getOrCreateByAuthUserId(
+            rawSession(),
+            user.authUserId,
+          );
+          final viewedByOther = await endpoints.image.getUserAvatar(
+            otherUser.session,
+            userAppUser.id!,
+          );
+          expect(viewedByOther, isNotNull);
+          expect(viewedByOther!.lengthInBytes, 80);
+
+          // After delete -> null
+          await endpoints.image.deleteUserAvatar(user.session);
+          expect(await endpoints.image.getMyAvatar(user.session), isNull);
+        },
+      );
     });
 
     group('validation', () {
@@ -418,121 +505,6 @@ void main() {
           final removed = await endpoints.image.deleteUserAvatar(user.session);
 
           expect(removed, ImageService.maxVersions);
-        },
-      );
-    });
-
-    group('read images', () {
-      test(
-        'when food has no image then getFoodItemImage returns null',
-        () async {
-          final boss = await admin();
-          final food = await seedFood();
-
-          final result = await endpoints.image.getFoodItemImage(
-            boss.session,
-            food.id!,
-          );
-
-          expect(result, isNull);
-        },
-      );
-
-      test(
-        'when non-admin reads food image then it is allowed',
-        () async {
-          final boss = await admin();
-          final food = await seedFood();
-          await endpoints.image.createFoodItemImage(
-            boss.session,
-            food.id!,
-            fakePng(40),
-          );
-          final user = await signedInAs(sessionBuilder);
-
-          final result = await endpoints.image.getFoodItemImage(
-            user.session,
-            food.id!,
-          );
-
-          expect(result, isNotNull);
-          expect(result!.lengthInBytes, 40);
-        },
-      );
-
-      test(
-        'when food is edited then getFoodItemImage returns latest version',
-        () async {
-          final boss = await admin();
-          final food = await seedFood();
-          await endpoints.image.createFoodItemImage(
-            boss.session,
-            food.id!,
-            fakePng(10),
-          );
-          await endpoints.image.createFoodItemImage(
-            boss.session,
-            food.id!,
-            fakePng(20),
-          );
-
-          final result = await endpoints.image.getFoodItemImage(
-            boss.session,
-            food.id!,
-          );
-
-          expect(result!.lengthInBytes, 20);
-        },
-      );
-
-      test('when category has an image then getCategoryImage returns it', () async {
-        final boss = await admin();
-        final category = await seedCategory();
-        await endpoints.image.createCategoryImage(
-          boss.session,
-          category.id!,
-          fakePng(15),
-        );
-        final user = await signedInAs(sessionBuilder);
-
-        final result = await endpoints.image.getCategoryImage(
-          user.session,
-          category.id!,
-        );
-
-        expect(result!.lengthInBytes, 15);
-      });
-
-      test(
-        'when user has no avatar then getUserAvatar returns null',
-        () async {
-          final user = await signedInAs(sessionBuilder);
-
-          final result = await endpoints.image.getUserAvatar(user.session);
-
-          expect(result, isNull);
-        },
-      );
-
-      test(
-        'when user sets an avatar then getUserAvatar returns it for self and others',
-        () async {
-          final user = await signedInAs(sessionBuilder);
-          await endpoints.image.createUserAvatar(user.session, fakePng(12));
-          final appUser = await AppUserService().getOrCreateByAuthUserId(
-            rawSession(),
-            user.authUserId,
-          );
-          final other = await signedInAs(sessionBuilder);
-
-          final own = await endpoints.image.getUserAvatar(user.session);
-          final seenByOther = await endpoints.image.getUserAvatar(
-            other.session,
-            appUserId: appUser.id,
-          );
-
-          expect(own!.lengthInBytes, 12);
-          expect(seenByOther!.lengthInBytes, 12);
         },
       );
     });

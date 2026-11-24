@@ -207,7 +207,8 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
       return _LibraryMessage(
         icon: Icons.restaurant_menu_outlined,
         message: emptyMsg,
-        actionLabel: _query.isEmpty && controller.currentScope == RecipeScope.mine
+        actionLabel:
+            _query.isEmpty && controller.currentScope == RecipeScope.mine
             ? 'Tạo công thức'
             : null,
         onAction: _query.isEmpty ? _openAddRecipe : null,

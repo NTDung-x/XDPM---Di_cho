@@ -51,7 +51,9 @@ void main() {
       expect(find.text('Gạo arborio'), findsOneWidget);
     });
 
-    testWidgets('adds recipe via form from RecipeLibrary screen', (tester) async {
+    testWidgets('adds recipe via form from RecipeLibrary screen', (
+      tester,
+    ) async {
       await recipesController.load();
 
       await tester.pumpWidget(

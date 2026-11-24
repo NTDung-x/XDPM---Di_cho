@@ -65,7 +65,7 @@ class FoodCard extends StatelessWidget {
               color: AppColors.textPrimary.withValues(alpha: 0.04),
               blurRadius: 2,
               offset: const Offset(0, 1),
-            )
+            ),
           ],
         ),
         padding: const EdgeInsets.all(10),
@@ -103,7 +103,7 @@ class FoodCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            
+
             // Khối lượng / Số lượng
             Text(
               '${food.quantity.toInt()} ${food.unit}',
@@ -118,7 +118,9 @@ class FoodCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: isSoon ? AppColors.dangerContainer : AppColors.primaryContainer,
+                color: isSoon
+                    ? AppColors.dangerContainer
+                    : AppColors.primaryContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(

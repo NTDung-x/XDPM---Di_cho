@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:serverpod_client/serverpod_client.dart';
 
 import '../../../../screens/component/share_delete_dialog.dart';
 import '../../../../shared/theme/app_colors.dart';

@@ -199,6 +199,8 @@ class FamilyScreen extends StatelessWidget {
                       icon: const Icon(Icons.swap_horiz, size: 18),
                       label: const Text('Đổi'),
                       style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(60, 36),
+                        maximumSize: const Size(120, 36),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 8,
@@ -299,7 +301,7 @@ class _FamilyFeatureGridCard extends StatelessWidget {
     elevation: 0,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadii.lg),
-      side: const BorderSide(color: AppColors.outlineVariant),
+      side: const BorderSide(color: AppColors.outline),
     ),
     child: InkWell(
       borderRadius: BorderRadius.circular(AppRadii.lg),
