@@ -200,7 +200,17 @@ Nằm trong `intelli_homemaker_server/lib/src/services/`:
 - **`MeasuringUnitService`** (`system/measuring_unit.dart`):
   - Quản trị đơn vị đo lường và hệ số quy đổi.
 
-### 3.3. Helpers
+### 3.3. Ảnh (Image Storage)
+- **`ImageService`** (`image_service.dart`):
+  - Lưu ảnh trong `DatabaseCloudStorage` có id **`datacloud`** (đăng ký ở `lib/server.dart`, bảng `serverpod_cloud_storage`, không cần migration).
+  - Path: `<Type>/<id>/<version>` — `FoodItem/<uuid>/<v>`, `Category/<uuid>/<v>`, `User/Avatar/<appUserId>/<v>` (xem `ImagePaths`).
+  - `saveNewVersion(prefix, data)`: validate (≤ 2MB, PNG/JPEG/GIF/WebP) rồi ghi version `max + 1` (bắt đầu từ 1).
+  - `latestPath(prefix)`: tìm path trùng prefix và lấy version lớn nhất.
+  - `deleteAll(prefix)`: xóa mọi version của prefix; trả về số ảnh đã xóa.
+  - Liệt kê path bằng SQL (`unsafeQuery`) để không tải nội dung ảnh.
+  - `maxRequestSize` trong `config/*.yaml` được nâng lên 4MiB để chứa ảnh 2MB (base64).
+
+### 3.4. Helpers
 - **`PaginationHelper`** (`helpers/pagination_helper.dart`): Chuẩn hóa `limit` (1..100, default 20) và `offset` (>= 0).
 - **`StringHelper`** (`helpers/string_helper.dart`): Chuẩn hóa chuỗi tiếng Việt, bỏ dấu để phục vụ tìm kiếm.
 
@@ -243,6 +253,11 @@ Nằm trong `intelli_homemaker_server/lib/src/endpoints/`:
   - `list`: Danh sách công thức.
 - **`FoodItemEndpoint`**, **`CategoryEndpoint`**, **`MeasuringUnitEndpoint`** (`endpoints/system/`):
   - Các endpoint tra cứu chỉ đọc cho người dùng thông thường (`search`, `getById`, `list`).
+- **`ImageEndpoint`** (`image_endpoint.dart`, `requireLogin => true`, quyền kiểm tra theo từng method):
+  - `createFoodItemImage` / `deleteFoodItemImage`: ảnh thực phẩm (chỉ `Scope.admin`; tạo thì thực phẩm phải tồn tại, xóa không cần để dọn ảnh mồ côi).
+  - `createCategoryImage` / `deleteCategoryImage`: ảnh danh mục (chỉ `Scope.admin`).
+  - `createUserAvatar` / `deleteUserAvatar`: avatar của chính người gọi (`User/Avatar/<appUserId>`).
+  - Sửa ảnh = client tạo ảnh mới (version mới) hoặc xóa rồi tạo; chưa có endpoint đọc ảnh.
 
 ### 4.2. Endpoints cho Quản trị viên (`requiredScopes => {Scope.admin}`)
 Tất cả nằm trong `intelli_homemaker_server/lib/src/endpoints/system/`:
