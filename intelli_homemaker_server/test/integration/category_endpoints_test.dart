@@ -1,9 +1,11 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
+import 'package:intelli_homemaker_server/src/services/image_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 
 import 'support/auth_helpers.dart';
+import 'support/storage_helpers.dart';
 import 'test_tools/serverpod_test_tools.dart';
 
 void main() {
@@ -69,25 +71,31 @@ void main() {
       );
     });
 
-    test('when admin updates and deletes category then state updates', () async {
-      final boss = await admin();
-      final cat = await endpoints.categoryAdmin.create(boss.session, 'Gia vị');
+    test(
+      'when admin updates and deletes category then state updates',
+      () async {
+        final boss = await admin();
+        final cat = await endpoints.categoryAdmin.create(
+          boss.session,
+          'Gia vị',
+        );
 
-      final updated = await endpoints.categoryAdmin.update(
-        boss.session,
-        cat.id!,
-        'Gia vị khô',
-        description: 'Tiêu, ớt, tỏi',
-      );
-      expect(updated.name, 'Gia vị khô');
-      expect(updated.description, 'Tiêu, ớt, tỏi');
+        final updated = await endpoints.categoryAdmin.update(
+          boss.session,
+          cat.id!,
+          'Gia vị khô',
+          description: 'Tiêu, ớt, tỏi',
+        );
+        expect(updated.name, 'Gia vị khô');
+        expect(updated.description, 'Tiêu, ớt, tỏi');
 
-      await endpoints.categoryAdmin.delete(boss.session, cat.id!);
-      await expectLater(
-        endpoints.category.getById(boss.session, cat.id!),
-        throwsA(isA<NotFoundException>()),
-      );
-    });
+        await endpoints.categoryAdmin.delete(boss.session, cat.id!);
+        await expectLater(
+          endpoints.category.getById(boss.session, cat.id!),
+          throwsA(isA<NotFoundException>()),
+        );
+      },
+    );
 
     test('when assigning and removing food items then links update', () async {
       final boss = await admin();
@@ -124,6 +132,67 @@ void main() {
       expect(
         await endpoints.category.listFoodItems(user.session, cat.id!),
         isEmpty,
+      );
+    });
+
+    test(
+      'when admin deletes category then all its images are removed',
+      () async {
+        final boss = await admin();
+        final cat = await endpoints.categoryAdmin.create(
+          boss.session,
+          'Gia vị',
+        );
+        final session = sessionBuilder.build();
+        ensureDataCloudStorage(session);
+        for (var i = 0; i < 2; i++) {
+          await endpoints.image.createCategoryImage(
+            boss.session,
+            cat.id!,
+            fakePng(),
+          );
+        }
+
+        await endpoints.categoryAdmin.delete(boss.session, cat.id!);
+
+        expect(
+          await ImageService().latestPath(
+            session,
+            ImagePaths.category(cat.id!),
+          ),
+          isNull,
+        );
+      },
+    );
+
+    test('when delete is a conflict then images are kept', () async {
+      final boss = await admin();
+      final cat = await endpoints.categoryAdmin.create(boss.session, 'Hải sản');
+      final session = sessionBuilder.build();
+      ensureDataCloudStorage(session);
+      final shrimp = await FoodItem.db.insertRow(
+        session,
+        FoodItem(name: 'Tôm sú'),
+      );
+      await endpoints.categoryAdmin.assignFoodItem(
+        boss.session,
+        cat.id!,
+        shrimp.id!,
+      );
+      await endpoints.image.createCategoryImage(
+        boss.session,
+        cat.id!,
+        fakePng(),
+      );
+
+      await expectLater(
+        endpoints.categoryAdmin.delete(boss.session, cat.id!),
+        throwsA(isA<ConflictException>()),
+      );
+
+      expect(
+        await ImageService().latestPath(session, ImagePaths.category(cat.id!)),
+        isNotNull,
       );
     });
   });

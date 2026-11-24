@@ -1,4 +1,5 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
+import 'package:intelli_homemaker_server/src/services/image_service.dart';
 import 'package:intelli_homemaker_server/src/services/system/food_item_service.dart';
 import 'package:serverpod/serverpod.dart';
 
@@ -9,6 +10,7 @@ import 'package:serverpod/serverpod.dart';
 /// `AuthServices.instance.authUsers.update(session, authUserId: ..., scopes: {Scope.admin})`.
 class FoodItemAdminEndpoint extends Endpoint {
   final FoodItemService _foods = FoodItemService();
+  final ImageService _images = ImageService();
 
   @override
   Set<Scope> get requiredScopes => {Scope.admin};
@@ -36,7 +38,19 @@ class FoodItemAdminEndpoint extends Endpoint {
     );
   }
 
-  Future<void> delete(Session session, UuidValue id) {
-    return _foods.delete(session, id);
+  /// Xóa thực phẩm và mọi version ảnh của nó.
+  ///
+  /// Ảnh chỉ bị xóa khi thực phẩm đã xóa thành công; nếu bị chặn (đang được
+  /// dùng) thì ảnh được giữ nguyên.
+  Future<void> delete(Session session, UuidValue id) async {
+    await _foods.delete(session, id);
+    try {
+      await _images.deleteAll(session, ImagePaths.foodItem(id));
+    } catch (e) {
+      session.log(
+        'Đã xóa thực phẩm $id nhưng không xóa được ảnh: $e',
+        level: LogLevel.warning,
+      );
+    }
   }
 }

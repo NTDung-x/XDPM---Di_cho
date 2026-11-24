@@ -1,4 +1,5 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
+import 'package:intelli_homemaker_server/src/services/image_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:intelli_homemaker_server/src/services/system/category_service.dart';
 import 'package:serverpod/serverpod.dart';
@@ -7,6 +8,7 @@ import 'package:serverpod/serverpod.dart';
 /// Chỉ người dùng có scope [Scope.admin] mới gọi được.
 class CategoryAdminEndpoint extends Endpoint {
   final CategoryService _categories = CategoryService();
+  final ImageService _images = ImageService();
 
   @override
   Set<Scope> get requiredScopes => {Scope.admin};
@@ -37,8 +39,20 @@ class CategoryAdminEndpoint extends Endpoint {
     );
   }
 
-  Future<void> delete(Session session, UuidValue id) {
-    return _categories.delete(session, id);
+  /// Xóa danh mục và mọi version ảnh của nó.
+  ///
+  /// Ảnh chỉ bị xóa khi danh mục đã xóa thành công; nếu bị chặn (còn thực phẩm
+  /// liên kết) thì ảnh được giữ nguyên.
+  Future<void> delete(Session session, UuidValue id) async {
+    await _categories.delete(session, id);
+    try {
+      await _images.deleteAll(session, ImagePaths.category(id));
+    } catch (e) {
+      session.log(
+        'Đã xóa danh mục $id nhưng không xóa được ảnh: $e',
+        level: LogLevel.warning,
+      );
+    }
   }
 
   Future<CategoryFoodItem> assignFoodItem(
