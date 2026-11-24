@@ -22,6 +22,7 @@ class ServerpodFridgeRepository implements FridgeRepository {
 
   ReminderPreferences _preferences = const ReminderPreferences();
   List<protocol.MeasuringUnit>? _cachedUnits;
+  final Map<String, protocol.UuidValue> _itemUnitIdCache = {};
 
   @override
   Future<List<FoodCatalogItem>> getCatalogFoods() async {
@@ -63,7 +64,7 @@ class ServerpodFridgeRepository implements FridgeRepository {
     }
 
     final foodId = protocol.UuidValue.fromString(draft.foodId);
-    final unitId = await _resolveMeasuringUnitId();
+    final unitId = await _resolveMeasuringUnit(unitName: draft.unitName);
 
     final item = protocol.FridgeItem(
       familyId: familyId,
@@ -73,7 +74,10 @@ class ServerpodFridgeRepository implements FridgeRepository {
       expiry: draft.expiryDate,
     );
 
-    await _client.fridgeItem.create(item);
+    final created = await _client.fridgeItem.create(item);
+    if (created.id != null) {
+      _itemUnitIdCache[created.id!.uuid] = unitId;
+    }
     return true;
   }
 
@@ -84,7 +88,11 @@ class ServerpodFridgeRepository implements FridgeRepository {
       throw StateError('Chưa chọn nhóm gia đình.');
     }
 
-    final unitId = await _resolveMeasuringUnitId();
+    final cachedUnitId = _itemUnitIdCache[item.id];
+    final unitId = await _resolveMeasuringUnit(
+      unitName: item.unitName,
+      preferredUnitId: cachedUnitId,
+    );
 
     final updated = protocol.FridgeItem(
       id: protocol.UuidValue.fromString(item.id),
@@ -96,10 +104,12 @@ class ServerpodFridgeRepository implements FridgeRepository {
     );
 
     await _client.fridgeItem.update(updated);
+    _itemUnitIdCache[item.id] = unitId;
   }
 
   Future<void> deleteFridgeItem(String itemId) async {
     await _client.fridgeItem.delete(protocol.UuidValue.fromString(itemId));
+    _itemUnitIdCache.remove(itemId);
   }
 
   @override
@@ -114,8 +124,12 @@ class ServerpodFridgeRepository implements FridgeRepository {
 
   FridgeItem _mapFridgeItem(protocol.FridgeItem item) {
     final foodName = item.foodItem?.name ?? 'Thực phẩm';
+    final itemId = item.id!.uuid;
+    if (item.measuringUnitId != null) {
+      _itemUnitIdCache[itemId] = item.measuringUnitId!;
+    }
     return FridgeItem(
-      id: item.id!.uuid,
+      id: itemId,
       foodId: item.foodItemId.uuid,
       name: foodName,
       iconKey: _guessIconKey(foodName),
@@ -126,18 +140,35 @@ class ServerpodFridgeRepository implements FridgeRepository {
     );
   }
 
-  Future<protocol.UuidValue> _resolveMeasuringUnitId() async {
+  Future<protocol.UuidValue> _resolveMeasuringUnit({
+    String? unitName,
+    protocol.UuidValue? preferredUnitId,
+  }) async {
+    if (preferredUnitId != null) {
+      return preferredUnitId;
+    }
+
     if (_cachedUnits == null || _cachedUnits!.isEmpty) {
       try {
-        _cachedUnits = await _client.measuringUnit.list(limit: 10);
+        _cachedUnits = await _client.measuringUnit.list(limit: 50);
       } catch (_) {
         _cachedUnits = const [];
       }
     }
+
     if (_cachedUnits != null && _cachedUnits!.isNotEmpty) {
+      if (unitName != null && unitName.trim().isNotEmpty) {
+        final target = unitName.trim().toLowerCase();
+        for (final u in _cachedUnits!) {
+          if (u.name.toLowerCase() == target) {
+            return u.id!;
+          }
+        }
+      }
       return _cachedUnits!.first.id!;
     }
-    return protocol.UuidValue.fromString('018e0000-0000-7000-8000-000000000001');
+
+    throw StateError('Không tìm thấy đơn vị đo lường hợp lệ trong hệ thống.');
   }
 
   static String _guessIconKey(String name) {

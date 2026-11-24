@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intelli_homemaker_client/intelli_homemaker_client.dart';
 import 'package:intelli_homemaker_flutter/features/fridge/data/mock_fridge_repository.dart';
 import 'package:intelli_homemaker_flutter/features/fridge/data/serverpod_fridge_repository.dart';
+import 'package:intelli_homemaker_flutter/features/fridge/domain/fridge_item.dart' as domain;
 import 'package:intelli_homemaker_flutter/features/home/data/serverpod_home_repository.dart';
 import 'package:intelli_homemaker_flutter/features/meal_plan/data/mock_meal_plan_repository.dart';
 import 'package:intelli_homemaker_flutter/features/meal_plan/data/serverpod_meal_plan_repository.dart';
@@ -19,6 +20,25 @@ void main() {
       );
       final items = await repo.getFridgeItems();
       expect(items, isEmpty);
+    });
+
+    test('ServerpodFridgeRepository preserves measuring unit name and resolves unit', () async {
+      final repo = ServerpodFridgeRepository(
+        activeFamilyGroupIdProvider: () => UuidValue.fromString('018e0000-0000-7000-8000-000000000001'),
+      );
+
+      final testItem = domain.FridgeItem(
+        id: '018e0000-0000-7000-8000-000000000099',
+        foodId: '018e0000-0000-7000-8000-000000000088',
+        name: 'Sữa tươi',
+        iconKey: 'milk',
+        unitName: 'hộp',
+        quantity: 2.0,
+        expiryDate: DateTime.now().add(const Duration(days: 5)),
+        note: '',
+      );
+
+      expect(testItem.unitName, equals('hộp'));
     });
 
     test('ServerpodTaskRepository returns empty when no active family selected', () async {

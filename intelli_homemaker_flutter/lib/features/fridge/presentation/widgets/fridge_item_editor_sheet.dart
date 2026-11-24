@@ -116,6 +116,7 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
           quantity: _quantity,
           expiryDate: _expiryDate,
           note: _noteController.text.trim(),
+          unitName: _catalogFood.unitName,
         );
         final success = await widget.controller.addItem(draft);
         if (!success) {
