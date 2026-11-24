@@ -242,11 +242,11 @@ Nằm trong `intelli_homemaker_server/lib/src/endpoints/`:
   - `update(entry)`: Chỉnh sửa kế hoạch bữa ăn.
   - `delete(id)`: Xóa kế hoạch bữa ăn.
 - **`FridgeItemEndpoint`** (`fridge_item_endpoint.dart`):
-  - `create(item)`: Thêm thực phẩm vào tủ lạnh (mọi thành viên nhóm; nếu có hạn sử dụng, tự động lập lịch thông báo cho tất cả thành viên hiện tại trong nhóm).
+  - `create(item)`: Thêm thực phẩm vào tủ lạnh (mọi thành viên nhóm; nếu có hạn sử dụng, tự động lập lịch thông báo trước 3 ngày cho tất cả thành viên hiện tại trong nhóm).
   - `listByFamily(familyGroupId, ...)`: Xem danh sách thực phẩm trong tủ lạnh.
   - `getById(id)`: Xem chi tiết thực phẩm trong tủ lạnh.
-  - `update(item)`: Cập nhật số lượng, đơn vị, hạn dùng (không sửa thông báo cũ).
-  - `delete(id)`: Xóa thực phẩm khỏi tủ lạnh (không xóa thông báo cũ).
+  - `update(item)`: Cập nhật số lượng, đơn vị, hạn dùng (tự động xóa thông báo nhắc cũ và lập lại thông báo mới trước 3 ngày nếu có hạn sử dụng).
+  - `delete(id)`: Xóa thực phẩm khỏi tủ lạnh (tự động dọn sạch các thông báo nhắc hạn đã lập lịch của thực phẩm đó).
 - **`MealRecipeEndpoint`** (`meal_recipe_endpoint.dart`):
   - `create`: Tạo công thức mới.
   - `getById`: Đọc công thức.
