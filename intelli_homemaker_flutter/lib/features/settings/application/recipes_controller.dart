@@ -4,11 +4,10 @@ import '../data/settings_repository.dart';
 import '../domain/recipe.dart';
 import '../domain/recipe_draft.dart';
 
+enum RecipeScope { mine, family, saved }
+
 class RecipesController extends ChangeNotifier {
-  RecipesController({
-    required this.repository,
-    this.mealRecipeRepository,
-  });
+  RecipesController({required this.repository, this.mealRecipeRepository});
 
   final SettingsRepository repository;
   final MealRecipeRepository? mealRecipeRepository;
@@ -17,21 +16,47 @@ class RecipesController extends ChangeNotifier {
   String? _errorMessage;
   List<Recipe> _recipes = [];
   Recipe? _selectedRecipe;
+  RecipeScope _currentScope = RecipeScope.mine;
+  String? _familyId;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   List<Recipe> get recipes => List.unmodifiable(_recipes);
   Recipe? get selectedRecipe => _selectedRecipe;
   bool get isUsingServerpod => mealRecipeRepository != null;
+  RecipeScope get currentScope => _currentScope;
 
-  Future<void> load() async {
+  Future<void> setScope(RecipeScope scope, {String? familyId}) async {
+    _currentScope = scope;
+    if (familyId != null) _familyId = familyId;
+    await load();
+  }
+
+  Future<void> load({String? familyId}) async {
+    if (familyId != null) _familyId = familyId;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
       if (mealRecipeRepository != null) {
-        _recipes = await mealRecipeRepository!.listRecipes();
+        switch (_currentScope) {
+          case RecipeScope.mine:
+            _recipes = await mealRecipeRepository!.listMineRecipes();
+            break;
+          case RecipeScope.family:
+            if (_familyId != null && _familyId!.isNotEmpty) {
+              _recipes = await mealRecipeRepository!.listFamilyRecipes(
+                _familyId!,
+              );
+            } else {
+              _recipes = [];
+            }
+            break;
+          case RecipeScope.saved:
+            _recipes = await mealRecipeRepository!.listSavedRecipes();
+            break;
+        }
       } else {
         _recipes = await repository.getRecipes();
       }
@@ -129,6 +154,29 @@ class RecipesController extends ChangeNotifier {
     } catch (e) {
       notifyListeners();
       rethrow;
+    }
+  }
+
+  Future<void> toggleBookmark(
+    String recipeId, {
+    required bool isBookmarked,
+  }) async {
+    try {
+      if (mealRecipeRepository != null) {
+        if (isBookmarked) {
+          await mealRecipeRepository!.unbookmarkRecipe(recipeId);
+        } else {
+          await mealRecipeRepository!.bookmarkRecipe(recipeId);
+        }
+        if (_currentScope == RecipeScope.saved) {
+          await load();
+        } else {
+          notifyListeners();
+        }
+      }
+    } catch (e) {
+      _errorMessage = 'Không thể cập nhật đã lưu: $e';
+      notifyListeners();
     }
   }
 }

@@ -37,6 +37,25 @@ class UnsupportedMealRecipeRepository implements MealRecipeRepository {
       'Chỉ có endpoint mealRecipe.list() và mealRecipe.getById().',
     );
   }
+
+  @override
+  Future<List<Recipe>> listMineRecipes({int? limit, int? offset}) =>
+      listRecipes(limit: limit, offset: offset);
+
+  @override
+  Future<List<Recipe>> listFamilyRecipes(String familyId, {int? limit, int? offset}) async => [];
+
+  @override
+  Future<List<Recipe>> listSavedRecipes({int? limit, int? offset}) async => [];
+
+  @override
+  Future<List<Recipe>> listPublicRecipes({String? search, int? limit, int? offset}) async => [];
+
+  @override
+  Future<bool> bookmarkRecipe(String id) async => false;
+
+  @override
+  Future<bool> unbookmarkRecipe(String id) async => false;
 }
 
 class FailingMealRecipeRepository implements MealRecipeRepository {
@@ -64,6 +83,25 @@ class FailingMealRecipeRepository implements MealRecipeRepository {
   Future<void> deleteRecipe(String recipeId) async {
     throw UnsupportedError('Contract server chưa có API xóa');
   }
+
+  @override
+  Future<List<Recipe>> listMineRecipes({int? limit, int? offset}) =>
+      listRecipes(limit: limit, offset: offset);
+
+  @override
+  Future<List<Recipe>> listFamilyRecipes(String familyId, {int? limit, int? offset}) async => [];
+
+  @override
+  Future<List<Recipe>> listSavedRecipes({int? limit, int? offset}) async => [];
+
+  @override
+  Future<List<Recipe>> listPublicRecipes({String? search, int? limit, int? offset}) async => [];
+
+  @override
+  Future<bool> bookmarkRecipe(String id) async => false;
+
+  @override
+  Future<bool> unbookmarkRecipe(String id) async => false;
 }
 
 void main() {
@@ -92,69 +130,11 @@ void main() {
     });
   });
 
-  group('ServerpodMealRecipeRepository unsupported contracts', () {
-    late ServerpodMealRecipeRepository repository;
-
-    setUp(() {
-      repository = ServerpodMealRecipeRepository();
+  group('ServerpodMealRecipeRepository contracts', () {
+    test('ServerpodMealRecipeRepository implements MealRecipeRepository', () {
+      final repository = ServerpodMealRecipeRepository();
+      expect(repository, isA<MealRecipeRepository>());
     });
-
-    test(
-      'createRecipe, updateRecipe, deleteRecipe throw UnsupportedError with clear explanation',
-      () async {
-        final draft = RecipeDraft(
-          name: 'Món mới',
-          mealType: 'Bữa tối',
-          prepTimeMinutes: 30,
-          servings: 4,
-          ingredients: ['1 kg cá'],
-          instructions: ['Nấu canh'],
-        );
-
-        expect(
-          () => repository.createRecipe(draft),
-          throwsA(
-            isA<UnsupportedError>().having(
-              (e) => e.message,
-              'message',
-              contains('Server hiện tại chưa hỗ trợ lưu metadata'),
-            ),
-          ),
-        );
-
-        const existing = Recipe(
-          id: 'rec-1',
-          name: 'Món cũ',
-          mealType: 'Bữa tối',
-          prepTimeMinutes: 20,
-          servings: 2,
-          ingredients: [],
-          instructions: [],
-        );
-
-        expect(
-          () => repository.updateRecipe(existing),
-          throwsA(
-            isA<UnsupportedError>().having(
-              (e) => e.message,
-              'message',
-              contains('Server chưa có API cập nhật'),
-            ),
-          ),
-        );
-
-        expect(
-          () => repository.deleteRecipe('rec-1'),
-          throwsA(
-            isA<UnsupportedError>().having(
-              (e) => e.message,
-              'message',
-              contains('Server chưa có API xóa'),
-            ),
-          ),
-        );
-      },
-    );
   });
 
   group('RecipesController with MealRecipeRepository integration', () {

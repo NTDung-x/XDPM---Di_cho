@@ -76,4 +76,40 @@ class MockMealRecipeRepository implements MealRecipeRepository {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     _recipes.removeWhere((r) => r.id == id);
   }
+
+  @override
+  Future<List<Recipe>> listMineRecipes({int? limit, int? offset}) =>
+      listRecipes(limit: limit, offset: offset);
+
+  @override
+  Future<List<Recipe>> listFamilyRecipes(
+    String familyId, {
+    int? limit,
+    int? offset,
+  }) => listRecipes(limit: limit, offset: offset);
+
+  @override
+  Future<List<Recipe>> listSavedRecipes({int? limit, int? offset}) =>
+      listRecipes(limit: limit, offset: offset);
+
+  @override
+  Future<List<Recipe>> listPublicRecipes({
+    String? search,
+    int? limit,
+    int? offset,
+  }) async {
+    final all = await listRecipes(limit: limit, offset: offset);
+    if (search != null && search.isNotEmpty) {
+      return all
+          .where((r) => r.name.toLowerCase().contains(search.toLowerCase()))
+          .toList();
+    }
+    return all;
+  }
+
+  @override
+  Future<bool> bookmarkRecipe(String id) async => true;
+
+  @override
+  Future<bool> unbookmarkRecipe(String id) async => true;
 }

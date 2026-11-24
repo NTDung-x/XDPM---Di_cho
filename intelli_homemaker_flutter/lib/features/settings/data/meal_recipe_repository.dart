@@ -7,4 +7,19 @@ abstract interface class MealRecipeRepository {
   Future<Recipe> createRecipe(RecipeDraft draft);
   Future<Recipe> updateRecipe(Recipe recipe);
   Future<void> deleteRecipe(String id);
+
+  Future<List<Recipe>> listMineRecipes({int? limit, int? offset});
+  Future<List<Recipe>> listFamilyRecipes(
+    String familyId, {
+    int? limit,
+    int? offset,
+  });
+  Future<List<Recipe>> listSavedRecipes({int? limit, int? offset});
+  Future<List<Recipe>> listPublicRecipes({
+    String? search,
+    int? limit,
+    int? offset,
+  });
+  Future<bool> bookmarkRecipe(String id);
+  Future<bool> unbookmarkRecipe(String id);
 }
