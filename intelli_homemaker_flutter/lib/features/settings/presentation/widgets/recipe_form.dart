@@ -1,5 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:serverpod_client/serverpod_client.dart';
+
 import '../../../../shared/theme/app_colors.dart';
+import '../../../../shared/utils/app_image_cache.dart';
+import '../../../../shared/utils/app_image_picker.dart';
 import '../../domain/recipe.dart';
 import '../../domain/recipe_draft.dart';
 
@@ -27,6 +33,8 @@ class _RecipeFormState extends State<RecipeForm> {
   late String _mealType;
   bool _isSubmitting = false;
   String? _errorMessage;
+
+  Uint8List? _imageBytes;
 
   final List<String> _mealTypes = [
     'Breakfast',
@@ -56,6 +64,16 @@ class _RecipeFormState extends State<RecipeForm> {
     _mealType = recipe?.mealType ?? 'Dinner';
     if (!_mealTypes.contains(_mealType)) {
       _mealTypes.insert(0, _mealType);
+    }
+
+    if (recipe != null) {
+      AppImageCache.getMealRecipeImage(recipe.id).then((bytes) {
+        if (bytes != null && mounted) {
+          setState(() {
+            _imageBytes = bytes;
+          });
+        }
+      });
     }
   }
 
@@ -102,6 +120,7 @@ class _RecipeFormState extends State<RecipeForm> {
         ingredients: ingredients,
         instructions: instructions,
         imageAsset: widget.initialRecipe?.imageAsset,
+        imageBytes: _imageBytes,
         lastUsed: widget.initialRecipe?.lastUsed ?? 'Vừa lưu',
       );
       await widget.onSave(draft);
@@ -207,6 +226,94 @@ class _RecipeFormState extends State<RecipeForm> {
                 decoration: const InputDecoration(
                   hintText: 'Ví dụ: Lemon risotto',
                 ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Ảnh món ăn',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+              ),
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: () async {
+                  final bytes = await showImagePickerDialog(
+                    context,
+                    title: 'Chọn ảnh món ăn',
+                  );
+                  if (bytes != null && mounted) {
+                    setState(() {
+                      _imageBytes = bytes;
+                    });
+                  }
+                },
+                child: _imageBytes != null
+                    ? Stack(
+                        alignment: Alignment.topRight,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Image.memory(
+                              _imageBytes!,
+                              height: 140,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: CircleAvatar(
+                              radius: 16,
+                              backgroundColor: Colors.black54,
+                              child: IconButton(
+                                padding: EdgeInsets.zero,
+                                iconSize: 18,
+                                icon: const Icon(
+                                  Icons.close,
+                                  color: Colors.white,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _imageBytes = null;
+                                  });
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Container(
+                        height: 90,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryContainer.withValues(
+                            alpha: 0.3,
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: AppColors.primary.withValues(alpha: 0.5),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: const Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.add_photo_alternate_outlined,
+                              color: AppColors.primary,
+                              size: 28,
+                            ),
+                            SizedBox(height: 6),
+                            Text(
+                              'Tải ảnh món ăn lên',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
               ),
               const SizedBox(height: 16),
               Row(

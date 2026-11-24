@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 class RecipeDraft {
   const RecipeDraft({
     required this.name,
     required this.mealType,
     this.imageAsset,
+    this.imageBytes,
     this.prepTimeMinutes,
     this.servings,
     this.lastUsed,
@@ -13,6 +16,7 @@ class RecipeDraft {
   final String name;
   final String mealType;
   final String? imageAsset;
+  final Uint8List? imageBytes;
   final int? prepTimeMinutes;
   final int? servings;
   final String? lastUsed;
@@ -31,6 +35,7 @@ class RecipeDraft {
       name: name.trim(),
       mealType: mealType.trim().isEmpty ? 'Dinner' : mealType.trim(),
       imageAsset: imageAsset,
+      imageBytes: imageBytes,
       prepTimeMinutes: prepTimeMinutes,
       servings: servings,
       lastUsed: lastUsed,

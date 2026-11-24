@@ -1,6 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
-import '../../../../shared/theme/app_colors.dart';
+import 'package:serverpod_client/serverpod_client.dart';
+
 import '../../../../screens/component/share_delete_dialog.dart';
+import '../../../../shared/theme/app_colors.dart';
+import '../../../../shared/utils/app_image_cache.dart';
 import '../application/recipes_controller.dart';
 import '../domain/recipe.dart';
 import 'widgets/recipe_form.dart';
@@ -34,7 +39,10 @@ class RecipeDetailScreen extends StatelessWidget {
             lastUsed: draft.lastUsed,
           );
           try {
-            await recipesController.updateRecipe(updated);
+            await recipesController.updateRecipe(
+              updated,
+              imageBytes: draft.imageBytes,
+            );
             if (bottomSheetContext.mounted) {
               Navigator.pop(bottomSheetContext);
             }
@@ -120,16 +128,7 @@ class RecipeDetailScreen extends StatelessWidget {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: currentRecipe.imageAsset != null
-                        ? Image.asset(
-                            currentRecipe.imageAsset!,
-                            height: 200,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (ctx, err, stack) =>
-                                _buildPlaceholder(),
-                          )
-                        : _buildPlaceholder(),
+                    child: _buildRecipeImage(currentRecipe),
                   ),
                   const SizedBox(height: 16),
                   Wrap(
@@ -243,6 +242,33 @@ class RecipeDetailScreen extends StatelessWidget {
             ),
           ),
         );
+      },
+    );
+  }
+
+  Widget _buildRecipeImage(Recipe recipe) {
+    return FutureBuilder<Uint8List?>(
+      future: AppImageCache.getMealRecipeImage(recipe.id),
+      builder: (context, snapshot) {
+        if (snapshot.hasData && snapshot.data != null) {
+          return Image.memory(
+            snapshot.data!,
+            height: 200,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (ctx, err, stack) => _buildPlaceholder(),
+          );
+        }
+        if (recipe.imageAsset != null) {
+          return Image.asset(
+            recipe.imageAsset!,
+            height: 200,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (ctx, err, stack) => _buildPlaceholder(),
+          );
+        }
+        return _buildPlaceholder();
       },
     );
   }

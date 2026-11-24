@@ -1,4 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:serverpod_client/serverpod_client.dart';
+
+import '../../../client.dart';
+import '../../../shared/utils/app_image_cache.dart';
 import '../data/meal_recipe_repository.dart';
 import '../data/settings_repository.dart';
 import '../domain/recipe.dart';
@@ -105,6 +109,21 @@ class RecipesController extends ChangeNotifier {
       } else {
         created = await repository.addRecipe(draft);
       }
+
+      final imageBytes = draft.imageBytes;
+      if (imageBytes != null && isClientReady) {
+        try {
+          final uuid = UuidValue.fromString(created.id);
+          final data = ByteData.view(
+            imageBytes.buffer,
+            imageBytes.offsetInBytes,
+            imageBytes.lengthInBytes,
+          );
+          await client.image.createMealRecipeImage(uuid, data);
+          AppImageCache.setMealRecipeImage(created.id, imageBytes);
+        } catch (_) {}
+      }
+
       _recipes = [created, ..._recipes];
       notifyListeners();
       return created;
@@ -114,7 +133,11 @@ class RecipesController extends ChangeNotifier {
     }
   }
 
-  Future<Recipe> updateRecipe(Recipe recipe) async {
+  Future<Recipe> updateRecipe(
+    Recipe recipe, {
+    Uint8List? imageBytes,
+    bool removeImage = false,
+  }) async {
     try {
       final Recipe updated;
       if (mealRecipeRepository != null) {
@@ -122,6 +145,25 @@ class RecipesController extends ChangeNotifier {
       } else {
         updated = await repository.updateRecipe(recipe);
       }
+
+      if (isClientReady) {
+        try {
+          final uuid = UuidValue.fromString(updated.id);
+          if (imageBytes != null) {
+            final data = ByteData.view(
+              imageBytes.buffer,
+              imageBytes.offsetInBytes,
+              imageBytes.lengthInBytes,
+            );
+            await client.image.createMealRecipeImage(uuid, data);
+            AppImageCache.setMealRecipeImage(updated.id, imageBytes);
+          } else if (removeImage) {
+            await client.image.deleteMealRecipeImage(uuid);
+            AppImageCache.setMealRecipeImage(updated.id, null);
+          }
+        } catch (_) {}
+      }
+
       final index = _recipes.indexWhere((r) => r.id == updated.id);
       if (index != -1) {
         final list = List<Recipe>.from(_recipes);
@@ -146,6 +188,15 @@ class RecipesController extends ChangeNotifier {
       } else {
         await repository.removeRecipe(recipeId);
       }
+
+      if (isClientReady) {
+        try {
+          final uuid = UuidValue.fromString(recipeId);
+          await client.image.deleteMealRecipeImage(uuid);
+          AppImageCache.setMealRecipeImage(recipeId, null);
+        } catch (_) {}
+      }
+
       _recipes = _recipes.where((r) => r.id != recipeId).toList();
       if (_selectedRecipe?.id == recipeId) {
         _selectedRecipe = null;

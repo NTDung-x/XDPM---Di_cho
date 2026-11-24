@@ -6,6 +6,7 @@ import '../../client.dart';
 class AppImageCache {
   static final Map<String, Uint8List?> _foodCache = {};
   static final Map<int, Uint8List?> _userAvatarCache = {};
+  static final Map<String, Uint8List?> _mealRecipeCache = {};
   static final ValueNotifier<Uint8List?> myAvatarNotifier =
       ValueNotifier<Uint8List?>(null);
 
@@ -60,10 +61,11 @@ class AppImageCache {
     int? appUserId, {
     bool forceRefresh = false,
   }) async {
-    if (appUserId == null || !isClientReady) return null;
+    if (appUserId == null) return null;
     if (!forceRefresh && _userAvatarCache.containsKey(appUserId)) {
       return _userAvatarCache[appUserId];
     }
+    if (!isClientReady) return null;
     try {
       final data = await client.image.getUserAvatar(appUserId);
       if (data != null) {
@@ -79,9 +81,43 @@ class AppImageCache {
     return null;
   }
 
+  static Future<Uint8List?> getMealRecipeImage(
+    String? recipeId, {
+    bool forceRefresh = false,
+  }) async {
+    if (recipeId == null || recipeId.isEmpty) return null;
+    if (!forceRefresh && _mealRecipeCache.containsKey(recipeId)) {
+      return _mealRecipeCache[recipeId];
+    }
+    if (!isClientReady) return null;
+    try {
+      final uuid = UuidValue.fromString(recipeId);
+      final data = await client.image.getMealRecipeImage(uuid);
+      if (data != null) {
+        final bytes = data.buffer.asUint8List(
+          data.offsetInBytes,
+          data.lengthInBytes,
+        );
+        _mealRecipeCache[recipeId] = bytes;
+        return bytes;
+      }
+    } catch (_) {}
+    _mealRecipeCache[recipeId] = null;
+    return null;
+  }
+
+  static void setMealRecipeImage(String recipeId, Uint8List? bytes) {
+    if (bytes == null) {
+      _mealRecipeCache.remove(recipeId);
+    } else {
+      _mealRecipeCache[recipeId] = bytes;
+    }
+  }
+
   static void clear() {
     _foodCache.clear();
     _userAvatarCache.clear();
+    _mealRecipeCache.clear();
     myAvatarNotifier.value = null;
   }
 }
