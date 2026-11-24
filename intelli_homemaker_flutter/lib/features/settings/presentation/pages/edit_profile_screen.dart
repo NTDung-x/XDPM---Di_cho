@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../../../client.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_tokens.dart';
+import '../../../../shared/utils/app_image_picker.dart';
 import '../../../../shared/widgets/app_button.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -24,6 +27,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _isSaving = false;
   String? _errorMessage;
   String? _successMessage;
+
+  Uint8List? _avatarBytes;
+  bool _avatarChanged = false;
+  bool _avatarRemoved = false;
 
   Color _avatarBgColor = const Color(0xFF75B82A);
   static const List<Color> _avatarColorOptions = [
@@ -66,11 +73,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     try {
       final profile = await client.userProfile.get();
+      Uint8List? avatarBytes;
+      try {
+        final byteData = await client.image.getMyAvatar();
+        if (byteData != null) {
+          avatarBytes = byteData.buffer.asUint8List(
+            byteData.offsetInBytes,
+            byteData.lengthInBytes,
+          );
+        }
+      } catch (_) {}
+
       if (mounted) {
         setState(() {
           _fullNameController.text = profile.fullName ?? '';
           _userNameController.text = profile.userName ?? '';
           _emailController.text = profile.email ?? '';
+          _avatarBytes = avatarBytes;
           _isLoading = false;
         });
       }
@@ -120,11 +139,34 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         newUserName.isNotEmpty ? newUserName : null,
       );
 
+      if (_avatarRemoved) {
+        try {
+          await client.image.deleteUserAvatar();
+        } catch (_) {}
+      } else if (_avatarChanged && _avatarBytes != null) {
+        try {
+          final data = ByteData.view(
+            _avatarBytes!.buffer,
+            _avatarBytes!.offsetInBytes,
+            _avatarBytes!.lengthInBytes,
+          );
+          await client.image.createUserAvatar(data);
+        } catch (e) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Lưu ảnh đại diện thất bại: $e')),
+            );
+          }
+        }
+      }
+
       widget.onProfileUpdated?.call();
 
       if (mounted) {
         setState(() {
           _isSaving = false;
+          _avatarChanged = false;
+          _avatarRemoved = false;
           _successMessage = 'Thông tin cá nhân đã được lưu thành công!';
         });
         ScaffoldMessenger.of(context).showSnackBar(
@@ -165,14 +207,55 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           CircleAvatar(
                             radius: 48,
                             backgroundColor: _avatarBgColor,
-                            child: Text(
-                              _getAvatarLetters(),
-                              style: const TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                            backgroundImage: _avatarBytes != null
+                                ? MemoryImage(_avatarBytes!)
+                                : null,
+                            child: _avatarBytes == null
+                                ? Text(
+                                    _getAvatarLetters(),
+                                    style: const TextStyle(
+                                      fontSize: 32,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: AppSpacing.sm,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: () async {
+                                  final bytes = await showImagePickerDialog(
+                                    context,
+                                    title: 'Chọn ảnh đại diện',
+                                  );
+                                  if (bytes != null && mounted) {
+                                    setState(() {
+                                      _avatarBytes = bytes;
+                                      _avatarChanged = true;
+                                      _avatarRemoved = false;
+                                    });
+                                  }
+                                },
+                                icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                                label: Text(_avatarBytes != null ? 'Đổi ảnh' : 'Tải ảnh đại diện'),
                               ),
-                            ),
+                              if (_avatarBytes != null)
+                                TextButton.icon(
+                                  onPressed: () {
+                                    setState(() {
+                                      _avatarBytes = null;
+                                      _avatarChanged = true;
+                                      _avatarRemoved = true;
+                                    });
+                                  },
+                                  icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.danger),
+                                  label: const Text('Gỡ ảnh', style: TextStyle(color: AppColors.danger)),
+                                ),
+                            ],
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           Text(
@@ -216,15 +299,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               );
                             }).toList(),
                           ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            'Tải ảnh đại diện sẽ hỗ trợ trong bản cập nhật tới',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary,
-                              fontStyle: FontStyle.italic,
-                              fontSize: 11,
+                          if (_avatarBytes != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: AppSpacing.xs),
+                              child: Text(
+                                'Ảnh đại diện tùy chỉnh đã được chọn',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: AppColors.success,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
