@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:intelli_homemaker_server/src/endpoints/image_endpoint.dart';
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
 import 'package:intelli_homemaker_server/src/services/app_user_service.dart';
 import 'package:intelli_homemaker_server/src/services/image_service.dart';
@@ -36,6 +37,14 @@ void main() {
     Future<Category> seedCategory([String name = 'Protein']) {
       return Category.db.insertRow(rawSession(), Category(name: name));
     }
+
+    test(
+      'ImageEndpoint has logSessions disabled to prevent terminal base64 log lag',
+      () {
+        final endpoint = ImageEndpoint();
+        expect(endpoint.logSessions, isFalse);
+      },
+    );
 
     group('permissions', () {
       test('when unauthenticated then calls are rejected', () async {

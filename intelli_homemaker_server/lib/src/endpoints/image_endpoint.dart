@@ -32,6 +32,9 @@ class ImageEndpoint extends Endpoint {
   @override
   bool get requireLogin => true;
 
+  @override
+  bool get logSessions => false;
+
   // --- FoodItem (admin) -----------------------------------------------------
 
   /// Thêm ảnh (version mới) cho thực phẩm; trả về path đã lưu.
