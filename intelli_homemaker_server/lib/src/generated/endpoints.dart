@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:typed_data' as _idt;
 import 'package:intelli_homemaker_server/src/generated/family_task.dart'
     as _in30pp4x;
 import 'package:intelli_homemaker_server/src/generated/fridge_Item.dart'
@@ -37,6 +38,7 @@ import '../endpoints/system/food_item_admin_endpoint.dart' as _it89sx7r;
 import '../endpoints/system/food_item_endpoint.dart' as _ikz5giy9;
 import '../endpoints/system/measuring_unit_admin_endpoint.dart' as _ii16ul12;
 import '../endpoints/system/measuring_unit_endpoint.dart' as _ir9e9ju4;
+import '../endpoints/user_profile_endpoint.dart' as _i5r4pchv;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -124,6 +126,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'measuringUnit',
+          null,
+        ),
+      'userProfile': _i5r4pchv.UserProfileEndpoint()
+        ..initialize(
+          server,
+          'userProfile',
           null,
         ),
     };
@@ -1617,6 +1625,105 @@ class Endpoints extends _is.EndpointDispatch {
                         limit: params['limit'],
                         offset: params['offset'],
                       ),
+        ),
+      },
+    );
+    connectors['userProfile'] = _is.EndpointConnector(
+      name: 'userProfile',
+      endpoint: endpoints['userProfile']!,
+      methodConnectors: {
+        'deleteMe': _is.MethodConnector(
+          name: 'deleteMe',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .deleteMe(session),
+        ),
+        'removeUserImage': _is.MethodConnector(
+          name: 'removeUserImage',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .removeUserImage(session),
+        ),
+        'setUserImage': _is.MethodConnector(
+          name: 'setUserImage',
+          params: {
+            'image': _is.ParameterDescription(
+              name: 'image',
+              type: _is.getType<_idt.ByteData>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .setUserImage(
+                        session,
+                        params['image'],
+                      ),
+        ),
+        'changeUserName': _is.MethodConnector(
+          name: 'changeUserName',
+          params: {
+            'userName': _is.ParameterDescription(
+              name: 'userName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .changeUserName(
+                        session,
+                        params['userName'],
+                      ),
+        ),
+        'changeFullName': _is.MethodConnector(
+          name: 'changeFullName',
+          params: {
+            'fullName': _is.ParameterDescription(
+              name: 'fullName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .changeFullName(
+                        session,
+                        params['fullName'],
+                      ),
+        ),
+        'get': _is.MethodConnector(
+          name: 'get',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .get(session),
         ),
       },
     );

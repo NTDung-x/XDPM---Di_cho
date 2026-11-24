@@ -72,3 +72,10 @@ measuringUnitAdmin:
 measuringUnit:
   - getById:
   - list:
+userProfile:
+  - deleteMe:
+  - removeUserImage:
+  - setUserImage:
+  - changeUserName:
+  - changeFullName:
+  - get:

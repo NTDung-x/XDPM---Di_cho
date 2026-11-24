@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+import 'dart:typed_data' as _idt;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:intelli_homemaker_client/src/protocol/app_user.dart'
     as _ik066mrt;
@@ -941,6 +942,76 @@ class EndpointMeasuringUnit extends _isc.EndpointRef {
   );
 }
 
+/// Endpoint quản lý thông tin cá nhân của người dùng đã đăng nhập.
+///
+/// Thừa kế các hàm chuẩn từ [UserProfileEditBaseEndpoint]:
+/// - `get(session)`: Lấy thông tin [UserProfileModel] (email, userName, fullName).
+/// - `changeUserName(session, userName)`: Đổi tên hiển thị ngắn/nickname.
+/// - `changeFullName(session, fullName)`: Đổi họ và tên đầy đủ.
+/// - `removeUserImage(session)`: Xóa ảnh đại diện.
+/// - `setUserImage(session, image)`: Cập nhật ảnh đại diện dạng bytes.
+/// {@category Endpoint}
+class EndpointUserProfile extends _iacc.EndpointUserProfileEditBase {
+  EndpointUserProfile(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'userProfile';
+
+  /// Tự xóa tài khoản của chính mình.
+  _ida.Future<void> deleteMe() => caller.callServerEndpoint<void>(
+    'userProfile',
+    'deleteMe',
+    {},
+  );
+
+  /// Removes the user's uploaded image, setting it to null.
+  ///
+  /// The client should handle displaying a placeholder for users without images.
+  @override
+  _ida.Future<_iacc.UserProfileModel> removeUserImage() =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfile',
+        'removeUserImage',
+        {},
+      );
+
+  /// Sets a new user image for the signed in user.
+  @override
+  _ida.Future<_iacc.UserProfileModel> setUserImage(_idt.ByteData image) =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfile',
+        'setUserImage',
+        {'image': image},
+      );
+
+  /// Changes the name of a user.
+  @override
+  _ida.Future<_iacc.UserProfileModel> changeUserName(String? userName) =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfile',
+        'changeUserName',
+        {'userName': userName},
+      );
+
+  /// Changes the full name of a user.
+  @override
+  _ida.Future<_iacc.UserProfileModel> changeFullName(String? fullName) =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfile',
+        'changeFullName',
+        {'fullName': fullName},
+      );
+
+  /// Returns the user profile of the current user.
+  @override
+  _ida.Future<_iacc.UserProfileModel> get() =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfile',
+        'get',
+        {},
+      );
+}
+
 class Modules {
   Modules(Client client) {
     serverpod_auth_idp = _iaic.Caller(client);
@@ -993,6 +1064,7 @@ class Client extends _isc.ServerpodClientShared {
     foodItem = EndpointFoodItem(this);
     measuringUnitAdmin = EndpointMeasuringUnitAdmin(this);
     measuringUnit = EndpointMeasuringUnit(this);
+    userProfile = EndpointUserProfile(this);
     modules = Modules(this);
   }
 
@@ -1024,6 +1096,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointMeasuringUnit measuringUnit;
 
+  late final EndpointUserProfile userProfile;
+
   late final Modules modules;
 
   @override
@@ -1042,6 +1116,7 @@ class Client extends _isc.ServerpodClientShared {
     'foodItem': foodItem,
     'measuringUnitAdmin': measuringUnitAdmin,
     'measuringUnit': measuringUnit,
+    'userProfile': userProfile,
   };
 
   @override
