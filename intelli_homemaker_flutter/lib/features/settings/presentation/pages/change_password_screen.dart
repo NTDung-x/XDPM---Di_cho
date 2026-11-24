@@ -42,6 +42,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   }
 
   Future<void> _fetchUserEmail() async {
+    if (!isClientReady) return;
     try {
       final profile = await client.userProfile.get();
       if (mounted && profile.email != null) {

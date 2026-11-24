@@ -92,12 +92,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       children: [
         // Profile Header Card
         FutureBuilder(
-          future: client.userProfile.get(),
+          future: isClientReady ? client.userProfile.get() : null,
           builder: (context, snapshot) {
-            final profile = snapshot.data;
-            final fullName = profile?.fullName?.trim();
-            final userName = profile?.userName?.trim();
-            final email = profile?.email?.trim();
+            final dynamic profile = snapshot.data;
+            final ctrlProfile = widget.settingsController?.profile;
+            final fullName = (profile?.fullName as String?)?.trim() ?? ctrlProfile?.name;
+            final userName = (profile?.userName as String?)?.trim();
+            final email = (profile?.email as String?)?.trim();
 
             final displayName = (fullName != null && fullName.isNotEmpty)
                 ? fullName
@@ -109,9 +110,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 .split(' ')
                 .where((p) => p.isNotEmpty)
                 .toList();
-            final avatarText = parts.length >= 2
-                ? '${parts.first[0]}${parts.last[0]}'.toUpperCase()
-                : (displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U');
+            final avatarText = ctrlProfile?.avatarText ??
+                (parts.length >= 2
+                    ? '${parts.first[0]}${parts.last[0]}'.toUpperCase()
+                    : (displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U'));
 
             return Card(
               margin: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -120,7 +122,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onTap: () => _navigateTo(
                   EditProfileScreen(
                     onProfileUpdated: () {
-                      widget.controller.load();
+                      widget.settingsController?.load();
                       setState(() {});
                     },
                   ),
@@ -196,7 +198,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: () => _navigateTo(
                 EditProfileScreen(
                   onProfileUpdated: () {
-                    widget.controller.load();
+                    widget.settingsController?.load();
                     setState(() {});
                   },
                 ),

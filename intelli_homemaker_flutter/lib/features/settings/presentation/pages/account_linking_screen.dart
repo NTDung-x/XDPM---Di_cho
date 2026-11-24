@@ -22,6 +22,15 @@ class _AccountLinkingScreenState extends State<AccountLinkingScreen> {
   }
 
   Future<void> _fetchAccountInfo() async {
+    if (!isClientReady) {
+      if (mounted) {
+        setState(() {
+          _userEmail = 'Tài khoản chính';
+          _isLoading = false;
+        });
+      }
+      return;
+    }
     try {
       final profile = await client.userProfile.get();
       if (mounted) {

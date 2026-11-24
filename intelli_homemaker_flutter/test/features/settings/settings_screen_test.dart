@@ -1,75 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intelli_homemaker_flutter/app/app_theme.dart';
-import 'package:intelli_homemaker_flutter/features/settings/application/recipes_controller.dart';
 import 'package:intelli_homemaker_flutter/features/settings/application/settings_controller.dart';
 import 'package:intelli_homemaker_flutter/features/settings/data/mock_settings_repository.dart';
-import 'package:intelli_homemaker_flutter/features/settings/data/settings_repository.dart';
-import 'package:intelli_homemaker_flutter/features/settings/domain/family_member.dart';
-import 'package:intelli_homemaker_flutter/features/settings/domain/family_member_draft.dart';
-import 'package:intelli_homemaker_flutter/features/settings/domain/profile.dart';
-import 'package:intelli_homemaker_flutter/features/settings/domain/recipe.dart';
-import 'package:intelli_homemaker_flutter/features/settings/domain/recipe_draft.dart';
 import 'package:intelli_homemaker_flutter/features/settings/presentation/settings_screen.dart';
-import 'package:intelli_homemaker_flutter/features/settings/presentation/widgets/family_member_form.dart';
-
-class FailingSettingsRepo implements SettingsRepository {
-  bool shouldFail = false;
-  final MockSettingsRepository delegate = MockSettingsRepository();
-
-  @override
-  Future<Profile> getProfile() async {
-    if (shouldFail) throw Exception('Profile error');
-    return delegate.getProfile();
-  }
-
-  @override
-  Future<List<FamilyMember>> getFamilyMembers() async {
-    if (shouldFail) throw Exception('Family error');
-    return delegate.getFamilyMembers();
-  }
-
-  @override
-  Future<FamilyMember> addFamilyMember(FamilyMemberDraft draft) =>
-      delegate.addFamilyMember(draft);
-
-  @override
-  Future<FamilyMember> updateFamilyMember(FamilyMember member) =>
-      delegate.updateFamilyMember(member);
-
-  @override
-  Future<void> removeFamilyMember(String memberId) =>
-      delegate.removeFamilyMember(memberId);
-
-  @override
-  Future<List<Recipe>> getRecipes() async {
-    if (shouldFail) throw Exception('Recipe error');
-    return delegate.getRecipes();
-  }
-
-  @override
-  Future<Recipe> getRecipe(String recipeId) => delegate.getRecipe(recipeId);
-
-  @override
-  Future<Recipe> addRecipe(RecipeDraft draft) => delegate.addRecipe(draft);
-
-  @override
-  Future<Recipe> updateRecipe(Recipe recipe) => delegate.updateRecipe(recipe);
-
-  @override
-  Future<void> removeRecipe(String recipeId) => delegate.removeRecipe(recipeId);
-}
 
 Widget createSettingsScreen({
   required SettingsController settingsController,
-  required RecipesController recipesController,
 }) {
   return MaterialApp(
     theme: AppTheme.lightTheme,
     home: Scaffold(
       body: SettingsScreen(
         settingsController: settingsController,
-        recipesController: recipesController,
       ),
     ),
   );
@@ -79,193 +22,191 @@ void main() {
   group('SettingsScreen Widget Tests', () {
     late MockSettingsRepository repository;
     late SettingsController settingsController;
-    late RecipesController recipesController;
 
     setUp(() {
       repository = MockSettingsRepository();
       settingsController = SettingsController(repository: repository);
-      recipesController = RecipesController(repository: repository);
     });
 
     tearDown(() {
       settingsController.dispose();
-      recipesController.dispose();
     });
 
-    testWidgets('renders profile card and family members overview', (
-      tester,
-    ) async {
+    testWidgets('renders profile card and settings groups', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
       await settingsController.load();
-      await recipesController.load();
 
       await tester.pumpWidget(
-        createSettingsScreen(
-          settingsController: settingsController,
-          recipesController: recipesController,
-        ),
+        createSettingsScreen(settingsController: settingsController),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Minh Châu'), findsWidgets);
-      expect(find.text('(you)'), findsOneWidget);
-      expect(find.text('Lan Chi'), findsOneWidget);
-      expect(find.text('Hoàng Nam'), findsOneWidget);
+      // Profile header card with controller data
+      expect(find.text('Minh Châu'), findsOneWidget);
+      expect(find.text('Đổi thông tin tên & avatar ›'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('Lemon Risotto'), 200);
-      expect(find.text('Lemon Risotto'), findsOneWidget);
+      // Section groups
+      expect(find.text('Tài khoản'), findsOneWidget);
+      expect(find.text('Hồ sơ cá nhân'), findsOneWidget);
+      expect(find.text('Đổi mật khẩu'), findsOneWidget);
+      expect(find.text('Liên kết tài khoản'), findsOneWidget);
+      expect(find.text('Xóa tài khoản'), findsOneWidget);
+      expect(find.text('Đăng xuất'), findsOneWidget);
+
+      // Preferences group
+      expect(find.text('Chung'), findsOneWidget);
+      expect(find.text('Giao diện'), findsOneWidget);
+      expect(find.text('Ngôn ngữ'), findsOneWidget);
+      expect(find.text('Âm thanh'), findsOneWidget);
     });
 
-    testWidgets('adds family member via modal sheet', (tester) async {
+    testWidgets('tapping Hồ sơ cá nhân navigates to EditProfileScreen', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
       await settingsController.load();
-      await recipesController.load();
 
       await tester.pumpWidget(
-        createSettingsScreen(
-          settingsController: settingsController,
-          recipesController: recipesController,
-        ),
+        createSettingsScreen(settingsController: settingsController),
       );
       await tester.pumpAndSettle();
 
-      final addMemberBtn = find.byTooltip('Thêm thành viên');
-      expect(addMemberBtn, findsOneWidget);
-      await tester.tap(addMemberBtn);
+      await tester.tap(find.text('Hồ sơ cá nhân'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Add Family Member'), findsOneWidget);
+      expect(find.text('Thông tin cá nhân'), findsOneWidget);
+      expect(find.text('Họ và tên'), findsOneWidget);
+      expect(find.text('Tên hiển thị / Biệt danh'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextFormField).first, 'bố_hải');
+      // Pop back
+      await tester.pageBack();
       await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Add member'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Add Family Member'), findsNothing);
-      expect(find.text('bố_hải'), findsOneWidget);
+      expect(find.text('Cài đặt'), findsOneWidget);
     });
 
-    testWidgets('updates family member roles', (tester) async {
+    testWidgets('tapping Đổi mật khẩu navigates to ChangePasswordScreen', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
       await settingsController.load();
-      await recipesController.load();
 
       await tester.pumpWidget(
-        createSettingsScreen(
-          settingsController: settingsController,
-          recipesController: recipesController,
-        ),
+        createSettingsScreen(settingsController: settingsController),
       );
       await tester.pumpAndSettle();
 
-      // Tap settings on Lan Chi (second member)
-      final memberSettingsBtns = find.byTooltip('Cài đặt thành viên');
-      await tester.tap(memberSettingsBtns.at(1));
+      await tester.tap(find.text('Đổi mật khẩu'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Update Member'), findsOneWidget);
-      // Change system role to Admin in the member form
-      await tester.tap(
-        find.descendant(
-          of: find.byType(FamilyMemberForm),
-          matching: find.text('Admin'),
-        ),
+      expect(find.text('Đổi mật khẩu'), findsWidgets);
+      expect(find.text('Bước 1: Nhận mã OTP'), findsOneWidget);
+
+      // Pop back
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Cài đặt'), findsOneWidget);
+    });
+
+    testWidgets('tapping Liên kết tài khoản navigates to AccountLinkingScreen', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await settingsController.load();
+
+      await tester.pumpWidget(
+        createSettingsScreen(settingsController: settingsController),
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Save changes'));
+      await tester.tap(find.text('Liên kết tài khoản'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Update Member'), findsNothing);
+      expect(find.text('Google Account'), findsOneWidget);
+      expect(find.text('Apple ID'), findsOneWidget);
+
+      // Pop back
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Cài đặt'), findsOneWidget);
+    });
+
+    testWidgets('tapping Giao diện navigates to ThemeScreen', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await settingsController.load();
+
+      await tester.pumpWidget(
+        createSettingsScreen(settingsController: settingsController),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Giao diện'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Giao diện ứng dụng'), findsOneWidget);
+      expect(find.text('Theo hệ thống'), findsOneWidget);
+      expect(find.text('Chế độ sáng (Light)'), findsOneWidget);
+
+      // Pop back
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Cài đặt'), findsOneWidget);
+    });
+
+    testWidgets('tapping Đăng xuất shows confirmation dialog', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await settingsController.load();
+
+      await tester.pumpWidget(
+        createSettingsScreen(settingsController: settingsController),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Đăng xuất'));
+      await tester.pumpAndSettle();
+
       expect(
-        settingsController.familyMembers
-            .firstWhere((m) => m.name == 'Lan Chi')
-            .systemRole,
-        'Admin',
+        find.text('Bạn có chắc chắn muốn đăng xuất khỏi thiết bị này không?'),
+        findsOneWidget,
       );
-    });
+      expect(find.text('Hủy'), findsOneWidget);
 
-    testWidgets('current user cannot be deleted from member form', (
-      tester,
-    ) async {
-      await settingsController.load();
-      await recipesController.load();
-
-      await tester.pumpWidget(
-        createSettingsScreen(
-          settingsController: settingsController,
-          recipesController: recipesController,
-        ),
+      // Dismiss dialog
+      await tester.tap(find.text('Hủy'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Bạn có chắc chắn muốn đăng xuất khỏi thiết bị này không?'),
+        findsNothing,
       );
-      await tester.pumpAndSettle();
-
-      // Tap settings on Minh Chau (current user, index 0)
-      final memberSettingsBtns = find.byTooltip('Cài đặt thành viên');
-      await tester.tap(memberSettingsBtns.first);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Update Member'), findsOneWidget);
-      // Remove member button should NOT be present for current user
-      expect(find.text('Remove member'), findsNothing);
-    });
-
-    testWidgets(
-      'deleting another family member shows confirmation dialog and removes on confirm',
-      (tester) async {
-        await settingsController.load();
-        await recipesController.load();
-
-        await tester.pumpWidget(
-          createSettingsScreen(
-            settingsController: settingsController,
-            recipesController: recipesController,
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        // Tap settings on Lan Chi
-        final memberSettingsBtns = find.byTooltip('Cài đặt thành viên');
-        await tester.tap(memberSettingsBtns.at(1));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Remove member'), findsOneWidget);
-        await tester.tap(find.text('Remove member'));
-        await tester.pumpAndSettle();
-
-        // Confirmation dialog
-        expect(find.text('Delete this item?'), findsOneWidget);
-        await tester.tap(find.widgetWithText(ElevatedButton, 'Delete'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Lan Chi'), findsNothing);
-      },
-    );
-
-    testWidgets('shows error state with retry on settings load failure', (
-      tester,
-    ) async {
-      final failingRepo = FailingSettingsRepo()..shouldFail = true;
-      final errSettingsCtrl = SettingsController(repository: failingRepo);
-      final errRecipesCtrl = RecipesController(repository: failingRepo);
-      await errSettingsCtrl.load();
-      await errRecipesCtrl.load();
-
-      await tester.pumpWidget(
-        createSettingsScreen(
-          settingsController: errSettingsCtrl,
-          recipesController: errRecipesCtrl,
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Thử lại'), findsWidgets);
-
-      failingRepo.shouldFail = false;
-      await tester.tap(find.text('Thử lại').first);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Minh Châu'), findsWidgets);
-
-      errSettingsCtrl.dispose();
-      errRecipesCtrl.dispose();
     });
   });
 }

@@ -55,6 +55,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _errorMessage = null;
     });
 
+    if (!isClientReady) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+      return;
+    }
+
     try {
       final profile = await client.userProfile.get();
       if (mounted) {
