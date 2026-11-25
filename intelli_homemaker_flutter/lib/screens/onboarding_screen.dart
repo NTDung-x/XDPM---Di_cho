@@ -95,7 +95,7 @@ class _HeroIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Minh họa không gian gia đình',
+    label: 'Bữa ăn gia đình',
     image: true,
     child: AspectRatio(
       aspectRatio: 1.24,
