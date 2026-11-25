@@ -128,7 +128,7 @@ class MealPlanAddForm extends StatelessWidget {
                                 Text(
                                   dish.name,
                                   style: const TextStyle(
-                                    fontSize: 15,
+                                    fontSize: 17,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.textPrimary,
                                   ),
@@ -139,7 +139,7 @@ class MealPlanAddForm extends StatelessWidget {
                                 Text(
                                   '${dish.suggestedMealType.title} · ${dish.preparationMinutes} phút',
                                   style: const TextStyle(
-                                    fontSize: 12,
+                                    fontSize: 14,
                                     color: AppColors.textSecondary,
                                   ),
                                 ),

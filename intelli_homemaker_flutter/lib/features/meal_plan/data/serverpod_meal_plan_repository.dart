@@ -22,34 +22,58 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
   final Set<String> _validRecipeIds = {};
   final Map<String, String> _dishNameById = {};
 
-  DateTime _normalize(DateTime d) => DateTime(d.year, d.month, d.day);
+  DateTime _normalize(DateTime d) {
+    final local = d.isUtc ? d.toLocal() : d;
+    return DateTime(local.year, local.month, local.day);
+  }
 
   @override
   Future<List<MealDish>> getAvailableDishes() async {
     try {
       final dishes = <MealDish>[];
+      final seenIds = <String>{};
+      final familyId = activeFamilyGroupIdProvider?.call();
 
-      final recipes = await _client.mealRecipe.list(limit: 50);
-      for (final r in recipes) {
-        if (r.id == null) continue;
-        final id = r.id!.uuid;
-        _validRecipeIds.add(id);
-        final name = 'Công thức món #${id.substring(0, 6)}';
-        _dishNameById[id] = name;
-        dishes.add(
-          MealDish(
-            id: id,
-            name: name,
-            suggestedMealType: MealType.lunch,
-            preparationMinutes: 25,
-          ),
-        );
+      final recipeCollections = <List<protocol.MealRecipe>>[
+        await _client.mealRecipe.list(limit: 100),
+      ];
+      try {
+        recipeCollections.add(await _client.mealRecipe.listMine(limit: 100));
+      } catch (_) {}
+      if (familyId != null) {
+        try {
+          recipeCollections.add(
+            await _client.mealRecipe.listFamily(familyId, limit: 100),
+          );
+        } catch (_) {}
+      }
+
+      for (final collection in recipeCollections) {
+        for (final r in collection) {
+          if (r.id == null) continue;
+          final id = r.id!.uuid;
+          if (!seenIds.add(id)) continue;
+          _validRecipeIds.add(id);
+          final name = r.name.trim().isNotEmpty
+              ? r.name.trim()
+              : 'Công thức món #${id.substring(0, 6)}';
+          _dishNameById[id] = name;
+          dishes.add(
+            MealDish(
+              id: id,
+              name: name,
+              suggestedMealType: _parseSuggestedMealType(r.mealType),
+              preparationMinutes: r.prepTimeMinutes ?? 25,
+            ),
+          );
+        }
       }
 
       final foods = await _client.foodItem.search(limit: 50);
       for (final f in foods) {
         if (f.id == null) continue;
         final id = f.id!.uuid;
+        if (!seenIds.add(id)) continue;
         _dishNameById[id] = f.name;
         dishes.add(
           MealDish(
@@ -67,6 +91,25 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
     }
   }
 
+  Future<List<protocol.MealPlanEntry>> _listAllEntries(
+    protocol.UuidValue familyId,
+  ) async {
+    const pageSize = 100;
+    final entries = <protocol.MealPlanEntry>[];
+    var offset = 0;
+    while (true) {
+      final batch = await _client.mealPlanEntry.listByFamily(
+        familyId,
+        limit: pageSize,
+        offset: offset,
+      );
+      entries.addAll(batch);
+      if (batch.length < pageSize) break;
+      offset += batch.length;
+    }
+    return entries;
+  }
+
   @override
   Future<List<PlannedMeal>> getPlanForDate(DateTime date) async {
     final familyId = activeFamilyGroupIdProvider?.call();
@@ -75,7 +118,7 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
     final target = _normalize(date);
 
     try {
-      final entries = await _client.mealPlanEntry.listByFamily(familyId);
+      final entries = await _listAllEntries(familyId);
       final result = <PlannedMeal>[];
 
       for (final entry in entries) {
@@ -102,6 +145,9 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
                         m.ingredients.first.foodItem?.id != null
                     ? m.ingredients.first.foodItem!.id!.uuid
                     : entry.id!.uuid);
+            if (m.name.trim().isNotEmpty) {
+              _dishNameById[dId] = m.name.trim();
+            }
             result.add(
               PlannedMeal(
                 date: target,
@@ -142,12 +188,14 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
     if (_validRecipeIds.contains(dishId)) {
       newRecipe = protocol.MealRecipe(
         id: protocol.UuidValue.fromString(dishId),
+        name: _dishNameById[dishId] ?? '',
         ingredients: const [],
         step: const [],
       );
     } else {
       newRecipe = protocol.MealRecipe(
         id: null,
+        name: _dishNameById[dishId] ?? '',
         ingredients: [
           protocol.FoodItemInstance(
             quantity: 1,
@@ -161,7 +209,7 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
       );
     }
 
-    final entries = await _client.mealPlanEntry.listByFamily(familyId);
+    final entries = await _listAllEntries(familyId);
     protocol.MealPlanEntry? matchingEntry;
 
     for (final e in entries) {
@@ -184,7 +232,7 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
       final entry = protocol.MealPlanEntry(
         familyGroupId: familyId,
         description: mealType.name,
-        scheduledAt: target,
+        scheduledAt: DateTime(target.year, target.month, target.day, 12),
         meals: [newRecipe],
       );
       await _client.mealPlanEntry.create(entry);
@@ -203,7 +251,7 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
     if (familyId == null) return;
 
     final target = _normalize(date);
-    final entries = await _client.mealPlanEntry.listByFamily(familyId);
+    final entries = await _listAllEntries(familyId);
 
     for (final entry in entries) {
       if (entry.scheduledAt == null) continue;
@@ -241,6 +289,18 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
   MealType _parseMealType(String? description) {
     if (description == null) return MealType.lunch;
     final lower = description.toLowerCase();
+    if (lower.contains('breakfast') || lower.contains('sáng')) {
+      return MealType.breakfast;
+    }
+    if (lower.contains('dinner') || lower.contains('tối')) {
+      return MealType.dinner;
+    }
+    return MealType.lunch;
+  }
+
+  MealType _parseSuggestedMealType(String? mealType) {
+    if (mealType == null) return MealType.lunch;
+    final lower = mealType.trim().toLowerCase();
     if (lower.contains('breakfast') || lower.contains('sáng')) {
       return MealType.breakfast;
     }

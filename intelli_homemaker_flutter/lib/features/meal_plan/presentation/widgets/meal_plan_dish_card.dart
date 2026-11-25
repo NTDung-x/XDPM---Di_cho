@@ -75,7 +75,7 @@ class MealPlanDishCard extends StatelessWidget {
                     Text(
                       dish.name,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 17.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       ),
@@ -86,7 +86,7 @@ class MealPlanDishCard extends StatelessWidget {
                     Text(
                       _formatLastUsed(dish.lastUsed),
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 14.5,
                         color: AppColors.textSecondary,
                       ),
                     ),
