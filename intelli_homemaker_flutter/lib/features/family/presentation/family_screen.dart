@@ -127,6 +127,8 @@ class FamilyScreen extends StatelessWidget {
             // Highlighted Family Selector Card
             Card(
               margin: const EdgeInsets.only(bottom: AppSpacing.md),
+              elevation: AppElevation.prominent,
+              shadowColor: AppColors.primary.withValues(alpha: 0.28),
               color: AppColors.primaryContainer.withValues(alpha: 0.35),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -165,28 +167,20 @@ class FamilyScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             const Text(
-                              'Không gian sinh hoạt dùng chung',
+                              'Đổi gia đình',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: AppColors.textSecondary,
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      OutlinedButton.icon(
-                        onPressed: () => _openFamilyPicker(context),
-                        icon: const Icon(Icons.swap_horiz, size: 18),
-                        label: const Text('Đổi'),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(60, 36),
-                          maximumSize: const Size(120, 36),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          visualDensity: VisualDensity.compact,
-                        ),
+                      const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: AppColors.primary,
+                        size: 28,
                       ),
                     ],
                   ),
@@ -279,7 +273,8 @@ class _FamilyFeatureGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-    elevation: 0,
+    elevation: AppElevation.prominent,
+    shadowColor: AppColors.textPrimary.withValues(alpha: 0.22),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadii.lg),
       side: const BorderSide(color: AppColors.outline),
@@ -294,10 +289,10 @@ class _FamilyFeatureGridCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             CircleAvatar(
-              radius: 22,
+              radius: 26,
               backgroundColor: AppColors.primaryContainer,
               foregroundColor: AppColors.primary,
-              child: Icon(icon, size: 24),
+              child: Icon(icon, size: 30),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,

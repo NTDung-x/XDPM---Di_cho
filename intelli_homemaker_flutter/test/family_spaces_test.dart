@@ -6,6 +6,13 @@ import 'package:intelli_homemaker_flutter/features/family/data/mock_family_repos
 import 'package:intelli_homemaker_flutter/features/family/domain/family_group_member.dart';
 import 'package:intelli_homemaker_flutter/features/family/domain/family_space.dart';
 import 'package:intelli_homemaker_flutter/features/family/presentation/family_members_screen.dart';
+import 'package:intelli_homemaker_flutter/features/family/presentation/family_screen.dart';
+import 'package:intelli_homemaker_flutter/features/fridge/application/fridge_controller.dart';
+import 'package:intelli_homemaker_flutter/features/fridge/data/mock_fridge_repository.dart';
+import 'package:intelli_homemaker_flutter/features/meal_plan/application/meal_plan_controller.dart';
+import 'package:intelli_homemaker_flutter/features/meal_plan/data/mock_meal_plan_repository.dart';
+import 'package:intelli_homemaker_flutter/features/tasks/application/tasks_controller.dart';
+import 'package:intelli_homemaker_flutter/features/tasks/data/mock_task_repository.dart';
 import 'package:intelli_homemaker_flutter/features/family/presentation/widgets/family_space_form_sheet.dart';
 import 'package:intelli_homemaker_flutter/features/family/presentation/widgets/family_space_picker_sheet.dart';
 import 'package:intelli_homemaker_flutter/features/settings/application/settings_controller.dart';
@@ -45,6 +52,34 @@ class FailingFamilyRepository extends MockFamilyRepository {
 }
 
 void main() {
+  testWidgets('family selector clearly offers changing the selected family', (
+    tester,
+  ) async {
+    final family = FamilySpacesController(repository: MockFamilyRepository());
+    final fridge = FridgeController(repository: MockFridgeRepository());
+    final meals = MealPlanController(repository: MockMealPlanRepository());
+    final tasks = TasksController(repository: MockTaskRepository());
+    final settings = SettingsController(repository: MockSettingsRepository());
+    addTearDown(family.dispose);
+    addTearDown(fridge.dispose);
+    addTearDown(meals.dispose);
+    addTearDown(tasks.dispose);
+    addTearDown(settings.dispose);
+    await tester.runAsync(family.load);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: FamilyScreen(
+          familySpacesController: family,
+          fridgeController: fridge,
+          mealPlanController: meals,
+          tasksController: tasks,
+          settingsController: settings,
+        ),
+      ),
+    );
+    expect(find.text('Đổi gia đình'), findsOneWidget);
+  });
   group('MockFamilyRepository', () {
     late MockFamilyRepository repository;
 
