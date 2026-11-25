@@ -66,6 +66,10 @@ void main() {
     addTearDown(tasks.dispose);
     addTearDown(settings.dispose);
     await tester.runAsync(family.load);
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,

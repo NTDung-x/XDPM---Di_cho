@@ -203,6 +203,9 @@ class FamilyScreen extends StatelessWidget {
             // 2x2 Feature Grid
             GridView.count(
               crossAxisCount: 2,
+              mainAxisExtent:
+                  174 *
+                  MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
               shrinkWrap: true,
