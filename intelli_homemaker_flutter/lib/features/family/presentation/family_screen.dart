@@ -113,148 +113,152 @@ class FamilyScreen extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.sm,
-          AppSpacing.md,
-          AppSpacing.xl,
-        ),
-        children: [
-          // Highlighted Family Selector Card
-          Card(
-            margin: const EdgeInsets.only(bottom: AppSpacing.md),
-            color: AppColors.primaryContainer.withValues(alpha: 0.35),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadii.lg),
-              side: BorderSide(
-                color: AppColors.primary.withValues(alpha: 0.25),
+      body: RefreshIndicator(
+        onRefresh: () => familySpacesController.load(),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.xl,
+          ),
+          children: [
+            // Highlighted Family Selector Card
+            Card(
+              margin: const EdgeInsets.only(bottom: AppSpacing.md),
+              color: AppColors.primaryContainer.withValues(alpha: 0.35),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                side: BorderSide(
+                  color: AppColors.primary.withValues(alpha: 0.25),
+                ),
               ),
-            ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(AppRadii.lg),
-              onTap: () => _openFamilyPicker(context),
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      radius: 24,
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      child: Icon(Icons.groups_rounded, size: 28),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            familySpacesController.selectedSpace?.name ??
-                                'Chưa chọn gia đình',
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 2),
-                          const Text(
-                            'Không gian sinh hoạt dùng chung',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                onTap: () => _openFamilyPicker(context),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        radius: 24,
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        child: Icon(Icons.groups_rounded, size: 28),
                       ),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () => _openFamilyPicker(context),
-                      icon: const Icon(Icons.swap_horiz, size: 18),
-                      label: const Text('Đổi'),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(60, 36),
-                        maximumSize: const Size(120, 36),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              familySpacesController.selectedSpace?.name ??
+                                  'Chưa chọn gia đình',
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            const Text(
+                              'Không gian sinh hoạt dùng chung',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
                         ),
-                        visualDensity: VisualDensity.compact,
                       ),
+                      OutlinedButton.icon(
+                        onPressed: () => _openFamilyPicker(context),
+                        icon: const Icon(Icons.swap_horiz, size: 18),
+                        label: const Text('Đổi'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(60, 36),
+                          maximumSize: const Size(120, 36),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Không gian gia đình',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Các công cụ quản lý và sinh hoạt dùng chung trong gia đình.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            // 2x2 Feature Grid
+            GridView.count(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                _FamilyFeatureGridCard(
+                  icon: Icons.people_outline,
+                  title: 'Thành viên',
+                  subtitle: familySpacesController.selectedSpace != null
+                      ? '${familySpacesController.members.length} thành viên'
+                      : '${settingsController.familyMembers.length} thành viên',
+                  onTap: () => _openPage(
+                    context,
+                    FamilyMembersScreen(
+                      settingsController: settingsController,
+                      familySpacesController: familySpacesController,
                     ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Không gian gia đình',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Các công cụ quản lý và sinh hoạt dùng chung trong gia đình.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          // 2x2 Feature Grid
-          GridView.count(
-            crossAxisCount: 2,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              _FamilyFeatureGridCard(
-                icon: Icons.people_outline,
-                title: 'Thành viên',
-                subtitle: familySpacesController.selectedSpace != null
-                    ? '${familySpacesController.members.length} thành viên'
-                    : '${settingsController.familyMembers.length} thành viên',
-                onTap: () => _openPage(
-                  context,
-                  FamilyMembersScreen(
-                    settingsController: settingsController,
-                    familySpacesController: familySpacesController,
                   ),
                 ),
-              ),
-              _FamilyFeatureGridCard(
-                icon: Icons.kitchen_outlined,
-                title: 'Tủ lạnh chung',
-                subtitle: 'Thực phẩm & hạn dùng',
-                onTap: () => _openPage(
-                  context,
-                  FridgeScreen(
-                    controller: fridgeController,
-                    onOpenReminders: () => _openReminders(context),
+                _FamilyFeatureGridCard(
+                  icon: Icons.kitchen_outlined,
+                  title: 'Tủ lạnh chung',
+                  subtitle: 'Thực phẩm & hạn dùng',
+                  onTap: () => _openPage(
+                    context,
+                    FridgeScreen(
+                      controller: fridgeController,
+                      onOpenReminders: () => _openReminders(context),
+                    ),
                   ),
                 ),
-              ),
-              _FamilyFeatureGridCard(
-                icon: Icons.checklist_outlined,
-                title: 'Công việc',
-                subtitle: 'Việc cần làm chung',
-                onTap: () => _openFamilyTasks(context),
-              ),
-              _FamilyFeatureGridCard(
-                icon: Icons.restaurant_menu_outlined,
-                title: 'Bữa ăn',
-                subtitle: 'Lịch ăn uống gia đình',
-                onTap: () => _openPage(
-                  context,
-                  MealPlanScreen(controller: mealPlanController),
+                _FamilyFeatureGridCard(
+                  icon: Icons.checklist_outlined,
+                  title: 'Công việc',
+                  subtitle: 'Việc cần làm chung',
+                  onTap: () => _openFamilyTasks(context),
                 ),
-              ),
-            ],
-          ),
-        ],
+                _FamilyFeatureGridCard(
+                  icon: Icons.restaurant_menu_outlined,
+                  title: 'Bữa ăn',
+                  subtitle: 'Lịch ăn uống gia đình',
+                  onTap: () => _openPage(
+                    context,
+                    MealPlanScreen(controller: mealPlanController),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     ),
   );
