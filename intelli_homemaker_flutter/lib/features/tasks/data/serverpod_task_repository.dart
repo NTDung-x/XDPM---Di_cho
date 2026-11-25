@@ -27,7 +27,19 @@ class ServerpodTaskRepository implements TaskRepository {
     final familyId = activeFamilyGroupIdProvider?.call();
     if (familyId == null) return const [];
 
-    final tasks = await _client.familyTask.listByFamily(familyId);
+    const pageSize = 100;
+    final tasks = <protocol.FamilyTask>[];
+    var offset = 0;
+    while (true) {
+      final batch = await _client.familyTask.listByFamily(
+        familyId,
+        limit: pageSize,
+        offset: offset,
+      );
+      tasks.addAll(batch);
+      if (batch.length < pageSize) break;
+      offset += batch.length;
+    }
     final mapped = tasks.map(_mapTask).toList();
 
     if (scope == TaskScope.personal) {
@@ -44,10 +56,15 @@ class ServerpodTaskRepository implements TaskRepository {
     final members = await _client.familyGroup.listMembers(familyId);
     return members.map((m) {
       final id = m.appUserId.toString();
+      final name = _resolveMemberName(
+        displayName: m.displayName,
+        userName: m.userName,
+        appUserId: m.appUserId,
+      );
       return TaskAssignee(
         id: id,
-        name: 'Thành viên #$id',
-        avatarText: 'TV',
+        name: name,
+        avatarText: _initials(name),
       );
     }).toList();
   }
@@ -182,10 +199,14 @@ class ServerpodTaskRepository implements TaskRepository {
 
     TaskAssignee? assignee;
     if (task.assignedToId > 0) {
+      final name = _resolveMemberName(
+        displayName: task.assignedToName,
+        appUserId: task.assignedToId,
+      );
       assignee = TaskAssignee(
         id: task.assignedToId.toString(),
-        name: 'Thành viên #${task.assignedToId}',
-        avatarText: 'TV',
+        name: name,
+        avatarText: _initials(name),
       );
     }
 
@@ -197,5 +218,32 @@ class ServerpodTaskRepository implements TaskRepository {
       dueDate: task.dueDate,
       assignee: assignee,
     );
+  }
+
+  String _resolveMemberName({
+    String? displayName,
+    String? userName,
+    required int appUserId,
+  }) {
+    final trimmed = displayName?.trim();
+    if (trimmed != null && trimmed.isNotEmpty) return trimmed;
+    final trimmedUser = userName?.trim();
+    if (trimmedUser != null && trimmedUser.isNotEmpty) return trimmedUser;
+    return 'Thành viên #$appUserId';
+  }
+
+  String _initials(String name) {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return 'TV';
+    if (parts.length == 1) {
+      final single = parts.first;
+      return (single.length >= 2 ? single.substring(0, 2) : single)
+          .toUpperCase();
+    }
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 }

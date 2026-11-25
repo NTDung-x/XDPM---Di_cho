@@ -141,6 +141,9 @@ class _AppShellState extends State<AppShell> {
       setState(() {
         _currentIndex = index;
       });
+      if (index == 0) {
+        _homeController.load();
+      }
     }
   }
 
@@ -185,7 +188,7 @@ class _AppShellState extends State<AppShell> {
           NavigationDestination(
             icon: Icon(Icons.share_outlined),
             selectedIcon: Icon(Icons.share),
-            label: 'Share',
+            label: 'Chia sẻ',
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),

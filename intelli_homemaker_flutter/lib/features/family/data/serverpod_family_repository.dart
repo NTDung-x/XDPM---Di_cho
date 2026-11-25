@@ -93,6 +93,8 @@ class ServerpodFamilyRepository implements FamilyRepository {
       id: member.id?.uuid ?? member.appUserId.toString(),
       groupId: member.familyGroupId.uuid,
       appUserId: member.appUserId,
+      name: member.displayName ?? member.userName,
+      email: member.email,
       isLeader: isLeader,
       joinedAt: member.createdAt,
     );

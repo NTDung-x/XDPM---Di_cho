@@ -64,11 +64,15 @@ class ServerpodSettingsRepository implements SettingsRepository {
       final members = await _client.familyGroup.listMembers(groupId);
       return members.map((m) {
         final id = m.appUserId.toString();
-        final name = 'Thành viên #$id';
+        final resolvedName = (m.displayName?.trim().isNotEmpty ?? false)
+            ? m.displayName!.trim()
+            : ((m.userName?.trim().isNotEmpty ?? false)
+                  ? m.userName!.trim()
+                  : 'Thành viên #$id');
         return FamilyMember(
           id: id,
-          name: name,
-          avatarText: 'TV',
+          name: resolvedName,
+          avatarText: _initials(resolvedName),
           familyRole: 'Thành viên',
           systemRole: 'Thành viên',
           isCurrentUser: false,
@@ -174,5 +178,20 @@ class ServerpodSettingsRepository implements SettingsRepository {
   @override
   Future<void> removeRecipe(String recipeId) async {
     throw UnsupportedError('Xóa công thức chưa được hỗ trợ.');
+  }
+
+  String _initials(String name) {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return 'TV';
+    if (parts.length == 1) {
+      final single = parts.first;
+      return (single.length >= 2 ? single.substring(0, 2) : single)
+          .toUpperCase();
+    }
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 }

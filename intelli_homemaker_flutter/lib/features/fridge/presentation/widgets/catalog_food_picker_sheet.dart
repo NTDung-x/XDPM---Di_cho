@@ -92,7 +92,7 @@ class _CatalogFoodPickerSheetState extends State<CatalogFoodPickerSheet> {
             TextField(
               decoration: InputDecoration(
                 hintText: widget.controller.isUsingServerCatalog
-                    ? 'Tìm trong danh mục Serverpod'
+                    ? 'Tìm trong danh mục thực phẩm'
                     : 'Tìm trong danh mục thực phẩm',
                 prefixIcon: const Icon(
                   Icons.search_rounded,

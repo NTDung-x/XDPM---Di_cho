@@ -169,15 +169,40 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
         .toList();
     final stepsList = r.step.map((s) => s.description ?? '').toList();
 
+    final resolvedCreator = (r.creatorName?.trim().isNotEmpty ?? false)
+        ? r.creatorName!.trim()
+        : ((r.creatorId ?? 0) > 0 ? 'Thành viên #${r.creatorId}' : null);
+
     return Recipe(
       id: id,
       name: r.name.isNotEmpty ? r.name : 'Công thức #$shortId',
-      mealType: r.mealType ?? 'Món ăn',
+      mealType: _localizeMealType(r.mealType),
       prepTimeMinutes: r.prepTimeMinutes,
       servings: r.servings,
+      authorName: resolvedCreator,
       ingredients: ingredientsList,
       instructions: stepsList,
       lastUsed: r.createdAt?.toIso8601String().substring(0, 10),
     );
+  }
+
+  String _localizeMealType(String? raw) {
+    switch (raw?.trim().toLowerCase()) {
+      case 'breakfast':
+      case 'bữa sáng':
+        return 'Bữa sáng';
+      case 'lunch':
+      case 'bữa trưa':
+        return 'Bữa trưa';
+      case 'dinner':
+      case 'bữa tối':
+        return 'Bữa tối';
+      case 'snack':
+      case 'ăn vặt':
+        return 'Ăn vặt';
+      default:
+        final trimmed = raw?.trim();
+        return (trimmed == null || trimmed.isEmpty) ? 'Món ăn' : trimmed;
+    }
   }
 }

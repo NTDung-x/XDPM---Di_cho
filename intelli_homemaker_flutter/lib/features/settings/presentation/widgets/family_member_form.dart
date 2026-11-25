@@ -277,7 +277,7 @@ class _FamilyMemberFormState extends State<FamilyMemberForm> {
                             color: AppColors.onPrimary,
                           ),
                         )
-                      : Text(isNew ? 'Add member' : 'Save changes'),
+                      : Text(isNew ? 'Thêm thành viên' : 'Lưu thay đổi'),
                 ),
               ),
               if (canDelete) ...[

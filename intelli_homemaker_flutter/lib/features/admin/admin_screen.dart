@@ -528,7 +528,7 @@ class _AdminScreenState extends State<AdminScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Xóa mục này?'),
-        content: Text('“${item.name}” sẽ bị xóa khỏi dữ liệu demo.'),
+        content: Text('“${item.name}” sẽ bị xóa khỏi danh sách.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -755,10 +755,10 @@ class _Sidebar extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'DỮ LIỆU DEMO\nThay đổi được lưu trong phiên.',
+              'QUẢN TRỊ HỆ THỐNG',
               style: TextStyle(
-                fontSize: 12,
-                height: 1.6,
+                fontSize: 13,
+                height: 1.5,
                 color: AppColors.textSecondary,
               ),
             ),

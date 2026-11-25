@@ -36,13 +36,31 @@ class _RecipeFormState extends State<RecipeForm> {
   Uint8List? _imageBytes;
 
   final List<String> _mealTypes = [
-    'Breakfast',
-    'Lunch',
-    'Dinner',
     'Bữa sáng',
     'Bữa trưa',
     'Bữa tối',
+    'Ăn vặt',
   ];
+
+  static String _normalizeMealTypeLabel(String? raw) {
+    switch (raw?.trim().toLowerCase()) {
+      case 'breakfast':
+      case 'bữa sáng':
+        return 'Bữa sáng';
+      case 'lunch':
+      case 'bữa trưa':
+        return 'Bữa trưa';
+      case 'dinner':
+      case 'bữa tối':
+        return 'Bữa tối';
+      case 'snack':
+      case 'ăn vặt':
+        return 'Ăn vặt';
+      default:
+        final trimmed = raw?.trim();
+        return (trimmed == null || trimmed.isEmpty) ? 'Bữa tối' : trimmed;
+    }
+  }
 
   @override
   void initState() {
@@ -60,7 +78,7 @@ class _RecipeFormState extends State<RecipeForm> {
           ? recipe!.prepTimeMinutes.toString()
           : '20',
     );
-    _mealType = recipe?.mealType ?? 'Dinner';
+    _mealType = _normalizeMealTypeLabel(recipe?.mealType);
     if (!_mealTypes.contains(_mealType)) {
       _mealTypes.insert(0, _mealType);
     }
@@ -168,9 +186,9 @@ class _RecipeFormState extends State<RecipeForm> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    isUpdate ? 'Edit Recipe' : 'Add Recipe',
+                    isUpdate ? 'Sửa công thức' : 'Thêm công thức',
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 24,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
@@ -409,7 +427,7 @@ class _RecipeFormState extends State<RecipeForm> {
                             color: AppColors.onPrimary,
                           ),
                         )
-                      : Text(isUpdate ? 'Save changes' : 'Save recipe'),
+                      : Text(isUpdate ? 'Lưu thay đổi' : 'Lưu công thức'),
                 ),
               ),
             ],

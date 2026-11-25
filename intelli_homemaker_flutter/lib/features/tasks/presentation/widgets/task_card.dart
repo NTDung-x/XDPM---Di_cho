@@ -115,7 +115,7 @@ class TaskCard extends StatelessWidget {
                 Text(
                   task.title,
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 17.5,
                     fontWeight: FontWeight.w600,
                     color: task.isDone
                         ? AppColors.textSecondary
@@ -145,7 +145,7 @@ class TaskCard extends StatelessWidget {
                                       .trim()
                                 : '${task.quantity} ${task.unit ?? ''}'.trim(),
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: AppColors.primary,
                             ),
@@ -156,7 +156,7 @@ class TaskCard extends StatelessWidget {
                       if (task.dueDate != null) ...[
                         Icon(
                           Icons.calendar_today_outlined,
-                          size: 12,
+                          size: 15,
                           color: isLate
                               ? AppColors.danger
                               : AppColors.textSecondary,
@@ -165,7 +165,7 @@ class TaskCard extends StatelessWidget {
                         Text(
                           _formatDueDate(task.dueDate!),
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 14,
                             fontWeight: isLate
                                 ? FontWeight.w600
                                 : FontWeight.normal,
@@ -224,7 +224,7 @@ class TaskCard extends StatelessWidget {
                     ),
                     SizedBox(width: 8),
                     Text(
-                      'Update',
+                      'Chỉnh sửa',
                       style: TextStyle(fontWeight: FontWeight.w500),
                     ),
                   ],
@@ -241,7 +241,7 @@ class TaskCard extends StatelessWidget {
                     ),
                     SizedBox(width: 8),
                     Text(
-                      'Delete',
+                      'Xóa',
                       style: TextStyle(
                         color: AppColors.danger,
                         fontWeight: FontWeight.w500,

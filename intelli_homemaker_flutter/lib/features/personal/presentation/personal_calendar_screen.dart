@@ -41,7 +41,7 @@ class _PersonalCalendarScreenState extends State<PersonalCalendarScreen> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                const Text('Chưa có lịch cá nhân trong bản demo.'),
+                const Text('Chưa có sự kiện nào trong ngày này.'),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Lịch bữa ăn chung có trong tab Gia đình.',

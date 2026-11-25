@@ -155,7 +155,7 @@ class _ExploreRecipesScreenState extends State<ExploreRecipesScreen> {
                                 crossAxisCount: columns,
                                 mainAxisSpacing: 12,
                                 crossAxisSpacing: 12,
-                                childAspectRatio: 0.82,
+                                childAspectRatio: width < 380 ? 0.66 : 0.72,
                               ),
                           itemCount: _publicRecipes.length,
                           itemBuilder: (context, index) {

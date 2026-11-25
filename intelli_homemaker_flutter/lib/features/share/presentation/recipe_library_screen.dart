@@ -7,6 +7,7 @@ import '../../settings/presentation/widgets/recipe_card.dart';
 import '../../settings/presentation/widgets/recipe_form.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/widgets/user_avatar.dart';
 import 'explore_recipes_screen.dart';
 
 class RecipeLibraryScreen extends StatefulWidget {
@@ -90,12 +91,16 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Share & công thức'),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.explore_outlined),
-                tooltip: 'Khám phá công thức',
-                onPressed: _openExplore,
+            title: const Text('Chia sẻ & công thức'),
+            actions: const [
+              Padding(
+                padding: EdgeInsets.only(right: AppSpacing.md),
+                child: UserAvatar(
+                  isCurrentUser: true,
+                  radius: 18,
+                  backgroundColor: AppColors.primaryContainer,
+                  foregroundColor: AppColors.primary,
+                ),
               ),
             ],
           ),
@@ -255,7 +260,7 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
             crossAxisCount: columns,
             crossAxisSpacing: AppSpacing.sm,
             mainAxisSpacing: AppSpacing.sm,
-            childAspectRatio: width < 380 ? 0.7 : 0.78,
+            childAspectRatio: width < 380 ? 0.66 : 0.72,
           ),
           itemCount: recipes.length,
           itemBuilder: (context, index) => RecipeCard(

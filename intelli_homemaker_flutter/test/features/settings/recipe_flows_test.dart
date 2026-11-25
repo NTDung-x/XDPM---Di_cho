@@ -61,8 +61,9 @@ void main() {
       await tester.tap(find.widgetWithText(RecipeCard, 'Lemon Risotto'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Ingredients'), findsOneWidget);
-      expect(find.text('Instructions'), findsOneWidget);
+      expect(find.text('Nguyên liệu'), findsOneWidget);
+      expect(find.text('Cách làm'), findsOneWidget);
+      expect(find.text('Của Minh Châu'), findsOneWidget);
       expect(find.text('Gạo arborio'), findsOneWidget);
     });
 
@@ -83,7 +84,7 @@ void main() {
       await tester.tap(addRecipeBtn);
       await tester.pumpAndSettle();
 
-      expect(find.text('Add Recipe'), findsOneWidget);
+      expect(find.text('Thêm công thức'), findsOneWidget);
 
       await tester.enterText(
         find.byType(TextFormField).first,
@@ -92,14 +93,14 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Save recipe'),
+        find.text('Lưu công thức'),
         100,
         scrollable: find.byType(Scrollable).last,
       );
-      await tester.tap(find.text('Save recipe'));
+      await tester.tap(find.text('Lưu công thức'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Add Recipe'), findsNothing);
+      expect(find.text('Thêm công thức'), findsNothing);
       expect(find.text('Súp gà ngô non'), findsOneWidget);
     });
 
@@ -122,7 +123,7 @@ void main() {
       await tester.tap(editBtn);
       await tester.pumpAndSettle();
 
-      expect(find.text('Edit Recipe'), findsOneWidget);
+      expect(find.text('Sửa công thức'), findsOneWidget);
       await tester.enterText(
         find.byType(TextFormField).first,
         'Lemon Risotto Đặc Biệt',
@@ -130,11 +131,11 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Save changes'),
+        find.text('Lưu thay đổi'),
         100,
         scrollable: find.byType(Scrollable).last,
       );
-      await tester.tap(find.text('Save changes'));
+      await tester.tap(find.text('Lưu thay đổi'));
       await tester.pumpAndSettle();
 
       expect(find.text('Lemon Risotto Đặc Biệt'), findsWidgets);
@@ -160,12 +161,12 @@ void main() {
       await tester.tap(deleteBtn);
       await tester.pumpAndSettle();
 
-      expect(find.text('Delete this item?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Delete'));
+      expect(find.text('Xác nhận xóa?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Xóa'));
       await tester.pumpAndSettle();
 
       // Back on RecipeLibrary overview, recipe is gone
-      expect(find.text('Share & công thức'), findsOneWidget);
+      expect(find.text('Chia sẻ & công thức'), findsOneWidget);
       expect(find.text('Lemon Risotto'), findsNothing);
     });
 
@@ -192,7 +193,7 @@ void main() {
       expect(recipesController.currentScope, RecipeScope.family);
     });
 
-    testWidgets('tapping explore icon opens explore recipes screen', (
+    testWidgets('tapping explore button opens explore recipes screen', (
       tester,
     ) async {
       await recipesController.load();
@@ -204,7 +205,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final exploreBtn = find.byTooltip('Khám phá công thức');
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.explore_outlined),
+        ),
+        findsNothing,
+      );
+      final exploreBtn = find.text('Khám phá công thức');
       expect(exploreBtn, findsOneWidget);
       await tester.tap(exploreBtn);
       await tester.pumpAndSettle();

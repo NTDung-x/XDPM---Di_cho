@@ -52,7 +52,7 @@ void main() {
         // 4 destinations in navigation bar
         expect(find.text('Cá nhân'), findsWidgets);
         expect(find.text('Gia đình'), findsWidgets);
-        expect(find.text('Share'), findsOneWidget);
+        expect(find.text('Chia sẻ'), findsOneWidget);
         expect(find.text('Cài đặt'), findsOneWidget);
 
         // Initial tab is Cá nhân (PersonalScreen)
@@ -65,10 +65,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Không gian gia đình'), findsWidgets);
 
-        // Switch to Share (index 2)
-        await tester.tap(find.text('Share'));
+        // Switch to Chia sẻ (index 2)
+        await tester.tap(find.text('Chia sẻ'));
         await tester.pumpAndSettle();
-        expect(find.text('Share & công thức'), findsOneWidget);
+        expect(find.text('Chia sẻ & công thức'), findsOneWidget);
 
         // Switch to Cài đặt (index 3)
         await tester.tap(find.text('Cài đặt'));

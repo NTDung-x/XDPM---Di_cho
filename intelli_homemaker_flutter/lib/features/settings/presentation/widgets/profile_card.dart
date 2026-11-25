@@ -52,7 +52,7 @@ class ProfileCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Family role · ${profile.familyRole}',
+                      'Vai trò gia đình · ${profile.familyRole}',
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.white.withValues(alpha: 0.9),

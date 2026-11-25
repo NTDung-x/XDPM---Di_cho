@@ -371,7 +371,7 @@ void main() {
     );
 
     testWidgets(
-      'FamilyMembersScreen displays members, Serverpod contract banner, and add member dialog',
+      'FamilyMembersScreen displays members without contract banner and opens add member dialog',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -387,8 +387,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Thành viên: Gia đình Minh Châu'), findsOneWidget);
-        // Contract banner
-        expect(find.textContaining('Serverpod API'), findsOneWidget);
+        expect(find.textContaining('Serverpod API'), findsNothing);
 
         // Tap add member button
         await tester.tap(find.byIcon(Icons.person_add_alt_1_outlined));
@@ -396,7 +395,7 @@ void main() {
 
         expect(find.text('Thêm thành viên vào nhóm'), findsOneWidget);
         expect(
-          find.textContaining('Nhập email của người dùng Serverpod'),
+          find.textContaining('Nhập email của người dùng để thêm'),
           findsOneWidget,
         );
 

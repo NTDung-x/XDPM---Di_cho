@@ -132,8 +132,11 @@ class RecipeDetailScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   Wrap(
                     spacing: 8,
+                    runSpacing: 8,
                     children: [
                       _buildTag(currentRecipe.mealType, isPrimary: true),
+                      if (currentRecipe.authorName?.trim().isNotEmpty ?? false)
+                        _buildTag('Của ${currentRecipe.authorName!.trim()}'),
                       if (currentRecipe.prepTimeMinutes != null)
                         _buildTag('${currentRecipe.prepTimeMinutes} phút'),
                       if (currentRecipe.lastUsed != null)
@@ -142,9 +145,9 @@ class RecipeDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   const Text(
-                    'Ingredients',
+                    'Nguyên liệu',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 21,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
@@ -183,7 +186,7 @@ class RecipeDetailScreen extends StatelessWidget {
                     ),
                   const SizedBox(height: 24),
                   const Text(
-                    'Instructions',
+                    'Cách làm',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -225,7 +228,7 @@ class RecipeDetailScreen extends StatelessWidget {
                                 child: Text(
                                   text,
                                   style: const TextStyle(
-                                    fontSize: 14,
+                                    fontSize: 16.5,
                                     color: AppColors.textSecondary,
                                     height: 1.5,
                                   ),
@@ -295,7 +298,7 @@ class RecipeDetailScreen extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 12,
+          fontSize: 14.5,
           fontWeight: FontWeight.w600,
           color: isPrimary ? AppColors.primary : AppColors.textSecondary,
         ),

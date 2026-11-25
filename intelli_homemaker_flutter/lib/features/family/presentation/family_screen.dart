@@ -15,6 +15,7 @@ import 'widgets/family_space_picker_sheet.dart';
 import 'family_members_screen.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/widgets/user_avatar.dart';
 
 class FamilyScreen extends StatelessWidget {
   const FamilyScreen({
@@ -111,6 +112,13 @@ class FamilyScreen extends StatelessWidget {
             icon: const Icon(Icons.notifications_outlined),
           ),
           const SizedBox(width: AppSpacing.xs),
+          const UserAvatar(
+            isCurrentUser: true,
+            radius: 18,
+            backgroundColor: AppColors.primaryContainer,
+            foregroundColor: AppColors.primary,
+          ),
+          const SizedBox(width: AppSpacing.md),
         ],
       ),
       body: RefreshIndicator(
@@ -204,7 +212,7 @@ class FamilyScreen extends StatelessWidget {
             GridView.count(
               crossAxisCount: 2,
               mainAxisExtent:
-                  174 *
+                  196 *
                   MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
@@ -303,7 +311,7 @@ class _FamilyFeatureGridCard extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 19,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
@@ -312,7 +320,7 @@ class _FamilyFeatureGridCard extends StatelessWidget {
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 14.5,
                     color: AppColors.textSecondary,
                   ),
                   maxLines: 1,

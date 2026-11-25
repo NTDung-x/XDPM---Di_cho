@@ -4,6 +4,7 @@ class FamilyGroupMember {
     required this.groupId,
     required this.appUserId,
     this.name,
+    this.email,
     this.isLeader = false,
     this.joinedAt,
   });
@@ -12,18 +13,28 @@ class FamilyGroupMember {
   final String groupId;
   final int appUserId;
   final String? name;
+  final String? email;
   final bool isLeader;
   final DateTime? joinedAt;
 
-  String get displayName =>
-      name ??
-      (isLeader ? 'Trưởng nhóm (#$appUserId)' : 'Thành viên (#$appUserId)');
+  String get displayName {
+    final trimmed = name?.trim();
+    if (trimmed != null && trimmed.isNotEmpty) {
+      return trimmed;
+    }
+    final trimmedEmail = email?.trim();
+    if (trimmedEmail != null && trimmedEmail.isNotEmpty) {
+      return trimmedEmail;
+    }
+    return isLeader ? 'Trưởng nhóm (#$appUserId)' : 'Thành viên (#$appUserId)';
+  }
 
   FamilyGroupMember copyWith({
     String? id,
     String? groupId,
     int? appUserId,
     String? name,
+    String? email,
     bool? isLeader,
     DateTime? joinedAt,
   }) {
@@ -32,6 +43,7 @@ class FamilyGroupMember {
       groupId: groupId ?? this.groupId,
       appUserId: appUserId ?? this.appUserId,
       name: name ?? this.name,
+      email: email ?? this.email,
       isLeader: isLeader ?? this.isLeader,
       joinedAt: joinedAt ?? this.joinedAt,
     );

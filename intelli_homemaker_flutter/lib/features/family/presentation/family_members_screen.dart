@@ -60,7 +60,7 @@ class FamilyMembersScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'Nhập email của người dùng Serverpod để thêm vào không gian gia đình hiện tại.',
+                'Nhập email của người dùng để thêm vào không gian gia đình hiện tại.',
                 style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
@@ -259,32 +259,6 @@ class FamilyMembersScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
-              Card(
-                color: AppColors.surface,
-                margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: const Padding(
-                  padding: EdgeInsets.all(AppSpacing.md),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        size: 20,
-                        color: AppColors.primary,
-                      ),
-                      SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          'Dữ liệu thành viên kết nối Serverpod API.\n(Lưu ý: payload server hiện tại chỉ trả ID/vai trò, tên hiển thị sẽ được cập nhật khi contract người dùng hoàn thiện)',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
               Text(
                 '${members.length} thành viên',
                 style: Theme.of(context).textTheme.titleMedium,
