@@ -462,6 +462,12 @@ class _AuthFlowState extends State<_AuthFlow> {
     ][_step],
   };
 
+  String get _heroAsset => switch (_page) {
+    _AuthPage.signIn => 'assets/images/meal_plan/pasta.jpg',
+    _AuthPage.register => 'assets/images/meal_plan/pancakes.jpg',
+    _AuthPage.reset => 'assets/images/meal_plan/power_bowl.jpg',
+  };
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -503,16 +509,53 @@ class _AuthFlowState extends State<_AuthFlow> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Icon(
-                          Icons.home_rounded,
-                          color: AppColors.primary,
-                          size: 48,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          'Intelli Homemaker',
-                          textAlign: TextAlign.center,
-                          style: textTheme.titleLarge,
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadii.sheet),
+                          child: SizedBox(
+                            height: 116,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.asset(_heroAsset, fit: BoxFit.cover),
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        AppColors.primary.withValues(
+                                          alpha: 0.08,
+                                        ),
+                                        AppColors.textPrimary.withValues(
+                                          alpha: 0.58,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
+                                  left: AppSpacing.md,
+                                  bottom: AppSpacing.sm,
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.home_rounded,
+                                        color: Colors.white,
+                                        size: 21,
+                                      ),
+                                      const SizedBox(width: AppSpacing.xs),
+                                      Text(
+                                        'Intelli Homemaker',
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         Text(
@@ -528,6 +571,28 @@ class _AuthFlowState extends State<_AuthFlow> {
                             color: AppColors.textSecondary,
                           ),
                         ),
+                        if (_page != _AuthPage.signIn) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            'Bước ${_step + 1} / ${_page == _AuthPage.register ? 4 : 3}',
+                            textAlign: TextAlign.center,
+                            style: textTheme.labelLarge?.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(AppRadii.sm),
+                            child: LinearProgressIndicator(
+                              value:
+                                  (_step + 1) /
+                                  (_page == _AuthPage.register ? 4 : 3),
+                              minHeight: 5,
+                              backgroundColor: AppColors.primaryContainer,
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: AppSpacing.lg),
                         Card(
                           child: Padding(
