@@ -163,6 +163,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           HomeSectionWrapper(
                             title: 'Công việc',
+                            icon: Icons.checklist_rounded,
                             actionLabel: 'Xem tất cả',
                             onActionTap: widget.onOpenTasks,
                             child: summary.openTasks.isEmpty
@@ -192,6 +193,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           HomeSectionWrapper(
                             title: 'Cần dùng sớm',
+                            icon: Icons.kitchen_rounded,
+                            accentColor: AppColors.warning,
                             actionLabel: 'Xem tủ lạnh',
                             onActionTap: widget.onOpenFridge,
                             child: summary.useSoonItems.isEmpty
@@ -220,6 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           HomeSectionWrapper(
                             title: 'Bữa ăn hôm nay',
+                            icon: Icons.restaurant_rounded,
                             actionLabel: 'Xem kế hoạch',
                             onActionTap: widget.onOpenPlan,
                             child: summary.upNextMeals.isEmpty

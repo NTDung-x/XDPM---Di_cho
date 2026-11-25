@@ -44,6 +44,16 @@ Widget createHomeScreen({
 }
 
 void main() {
+  testWidgets('home sections have recognizable category icons', (tester) async {
+    final controller = HomeController(repository: MockHomeRepository());
+    addTearDown(controller.dispose);
+    await controller.load();
+    await tester.pumpWidget(createHomeScreen(controller: controller));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.checklist_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.kitchen_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.restaurant_rounded), findsOneWidget);
+  });
   group('HomeScreen Widget Tests', () {
     late MockHomeRepository repository;
     late HomeController controller;
