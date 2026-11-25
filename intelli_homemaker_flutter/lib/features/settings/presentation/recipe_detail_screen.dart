@@ -147,7 +147,7 @@ class RecipeDetailScreen extends StatelessWidget {
                   const Text(
                     'Nguyên liệu',
                     style: TextStyle(
-                      fontSize: 21,
+                      fontSize: 19,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
@@ -228,7 +228,7 @@ class RecipeDetailScreen extends StatelessWidget {
                                 child: Text(
                                   text,
                                   style: const TextStyle(
-                                    fontSize: 16.5,
+                                    fontSize: 15,
                                     color: AppColors.textSecondary,
                                     height: 1.5,
                                   ),
@@ -298,7 +298,7 @@ class RecipeDetailScreen extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 14.5,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
           color: isPrimary ? AppColors.primary : AppColors.textSecondary,
         ),

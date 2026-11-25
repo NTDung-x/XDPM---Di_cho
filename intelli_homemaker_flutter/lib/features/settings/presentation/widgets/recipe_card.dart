@@ -68,7 +68,7 @@ class RecipeCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 11.5,
                             fontWeight: FontWeight.bold,
                             color: AppColors.primary,
                             letterSpacing: 0.4,
@@ -78,7 +78,7 @@ class RecipeCard extends StatelessWidget {
                         Text(
                           recipe.name,
                           style: const TextStyle(
-                            fontSize: 17,
+                            fontSize: 15.5,
                             fontWeight: FontWeight.bold,
                             color: AppColors.textPrimary,
                           ),
@@ -90,7 +90,7 @@ class RecipeCard extends StatelessWidget {
                           children: [
                             const Icon(
                               Icons.person_outline_rounded,
-                              size: 15,
+                              size: 14,
                               color: AppColors.primary,
                             ),
                             const SizedBox(width: 4),
@@ -102,7 +102,7 @@ class RecipeCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: 13.5,
+                                  fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.textPrimary,
                                 ),
@@ -118,7 +118,7 @@ class RecipeCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 13.5,
+                            fontSize: 12.5,
                             color: AppColors.textSecondary,
                           ),
                         ),

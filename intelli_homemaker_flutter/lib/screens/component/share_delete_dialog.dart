@@ -37,7 +37,7 @@ class DeleteConfirmDialog extends StatelessWidget {
             const Text(
               'Xác nhận xóa?',
               style: TextStyle(
-                fontSize: 22,
+                fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
@@ -48,7 +48,7 @@ class DeleteConfirmDialog extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: 14.5,
                 color: AppColors.textSecondary,
                 height: 1.5,
               ),

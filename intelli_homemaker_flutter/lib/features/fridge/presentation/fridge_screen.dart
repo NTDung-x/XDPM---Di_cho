@@ -181,7 +181,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
                     Text(
                       '$totalCount loại thực phẩm · $attentionCount sắp hết hạn',
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 14.5,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textSecondary,
                       ),
@@ -213,7 +213,7 @@ class _FridgeScreenState extends State<FridgeScreen> {
                   child: Text(
                     'Nhấn giữ thẻ để xem tùy chọn',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
                   ),

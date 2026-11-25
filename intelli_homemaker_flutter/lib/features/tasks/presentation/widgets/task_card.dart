@@ -115,7 +115,7 @@ class TaskCard extends StatelessWidget {
                 Text(
                   task.title,
                   style: TextStyle(
-                    fontSize: 17.5,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w600,
                     color: task.isDone
                         ? AppColors.textSecondary
@@ -145,7 +145,7 @@ class TaskCard extends StatelessWidget {
                                       .trim()
                                 : '${task.quantity} ${task.unit ?? ''}'.trim(),
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w600,
                               color: AppColors.primary,
                             ),
@@ -156,7 +156,7 @@ class TaskCard extends StatelessWidget {
                       if (task.dueDate != null) ...[
                         Icon(
                           Icons.calendar_today_outlined,
-                          size: 15,
+                          size: 13.5,
                           color: isLate
                               ? AppColors.danger
                               : AppColors.textSecondary,
@@ -165,7 +165,7 @@ class TaskCard extends StatelessWidget {
                         Text(
                           _formatDueDate(task.dueDate!),
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 12.5,
                             fontWeight: isLate
                                 ? FontWeight.w600
                                 : FontWeight.normal,

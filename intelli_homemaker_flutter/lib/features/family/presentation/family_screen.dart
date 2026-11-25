@@ -311,7 +311,7 @@ class _FamilyFeatureGridCard extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 19,
+                    fontSize: 17,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
@@ -320,7 +320,7 @@ class _FamilyFeatureGridCard extends StatelessWidget {
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    fontSize: 14.5,
+                    fontSize: 13,
                     color: AppColors.textSecondary,
                   ),
                   maxLines: 1,

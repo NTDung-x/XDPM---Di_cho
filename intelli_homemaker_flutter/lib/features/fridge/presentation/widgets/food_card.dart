@@ -130,11 +130,12 @@ class FoodCard extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.black.withValues(alpha: 0.02),
-                      Colors.black.withValues(alpha: 0.22),
-                      Colors.black.withValues(alpha: 0.80),
+                      Colors.transparent,
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.14),
+                      Colors.black.withValues(alpha: 0.42),
                     ],
-                    stops: const [0.0, 0.45, 1.0],
+                    stops: const [0.0, 0.56, 0.78, 1.0],
                   ),
                 ),
               ),
@@ -176,7 +177,7 @@ class FoodCard extends StatelessWidget {
                           child: Text(
                             tagText,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: tagColor,
                             ),
@@ -200,13 +201,13 @@ class FoodCard extends StatelessWidget {
                     Text(
                       item.name,
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                         height: 1.2,
                         shadows: [
                           Shadow(
-                            color: Colors.black54,
+                            color: Colors.black45,
                             blurRadius: 4,
                             offset: Offset(0, 1),
                           ),
@@ -215,16 +216,16 @@ class FoodCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     Text(
                       quantityText,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w500,
-                        color: Colors.white.withValues(alpha: 0.92),
+                        color: Colors.white.withValues(alpha: 0.94),
                         shadows: const [
                           Shadow(
-                            color: Colors.black45,
+                            color: Colors.black38,
                             blurRadius: 3,
                             offset: Offset(0, 1),
                           ),

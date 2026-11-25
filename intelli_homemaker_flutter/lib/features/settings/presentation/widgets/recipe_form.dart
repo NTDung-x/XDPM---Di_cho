@@ -188,7 +188,7 @@ class _RecipeFormState extends State<RecipeForm> {
                   Text(
                     isUpdate ? 'Sửa công thức' : 'Thêm công thức',
                     style: const TextStyle(
-                      fontSize: 24,
+                      fontSize: 21.5,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),

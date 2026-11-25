@@ -181,7 +181,7 @@ class _TaskFormState extends State<TaskForm> {
                   Text(
                     isUpdate ? 'Sửa công việc' : 'Thêm công việc',
                     style: const TextStyle(
-                      fontSize: 24,
+                      fontSize: 21.5,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
