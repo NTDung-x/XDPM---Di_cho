@@ -11,7 +11,6 @@ import 'pages/account_linking_screen.dart';
 import 'pages/change_password_screen.dart';
 import 'pages/delete_account_screen.dart';
 import 'pages/edit_profile_screen.dart';
-import 'pages/support_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -236,16 +235,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         const SizedBox(height: AppSpacing.lg),
 
-        // Group: Hỗ trợ
+        // Group: Thông tin
         _SettingsGroup(
-          title: 'Hỗ trợ',
+          title: 'Thông tin',
           children: [
-            _SettingsTile(
-              icon: Icons.support_agent_outlined,
-              title: 'Chăm sóc khách hàng',
-              subtitle: 'Hotline, email hỗ trợ và câu hỏi thường gặp',
-              onTap: () => _navigateTo(const SupportScreen()),
-            ),
             _SettingsTile(
               icon: Icons.info_outline,
               title: 'Về Intelli Homemaker',
