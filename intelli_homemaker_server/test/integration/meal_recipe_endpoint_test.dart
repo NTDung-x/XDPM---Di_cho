@@ -305,5 +305,34 @@ void main() {
         expect(await endpoints.mealRecipe.listSaved(reader.session), isEmpty);
       },
     );
+
+    test('list and getById resolve creatorName from user profile', () async {
+      final egg = await seedFood('Egg');
+      final chef = await signedInAs(sessionBuilder);
+      await endpoints.userProfile.changeFullName(chef.session, 'Cô Lan');
+
+      final created = await endpoints.mealRecipe.create(
+        chef.session,
+        MealRecipe(
+          name: 'Trứng chiên hành',
+          isPublic: true,
+          ingredients: [FoodItemInstance(foodItem: egg, quantity: 2)],
+          step: [MealRecipeStep(description: 'Đánh trứng và chiên vàng')],
+        ),
+      );
+      expect(created.creatorName, 'Cô Lan');
+
+      final fetched = await endpoints.mealRecipe.getById(
+        chef.session,
+        created.id!,
+      );
+      expect(fetched.creatorName, 'Cô Lan');
+
+      final publicRecipes = await endpoints.mealRecipe.listPublic(chef.session);
+      expect(
+        publicRecipes.firstWhere((r) => r.id == created.id).creatorName,
+        'Cô Lan',
+      );
+    });
   });
 }

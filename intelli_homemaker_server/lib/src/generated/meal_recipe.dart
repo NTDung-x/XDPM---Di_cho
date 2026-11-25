@@ -36,6 +36,7 @@ abstract class MealRecipe
     required this.ingredients,
     required this.step,
     this.createdAt,
+    this.creatorName,
   }) : name = name ?? '',
        isPublic = isPublic ?? false;
 
@@ -54,6 +55,7 @@ abstract class MealRecipe
     required List<_intjia2q.FoodItemInstance> ingredients,
     required List<_i19tcbi3.MealRecipeStep> step,
     DateTime? createdAt,
+    String? creatorName,
   }) = _MealRecipeImpl;
 
   factory MealRecipe.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -95,6 +97,7 @@ abstract class MealRecipe
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      creatorName: jsonSerialization['creatorName'] as String?,
     );
   }
 
@@ -131,6 +134,8 @@ abstract class MealRecipe
 
   DateTime? createdAt;
 
+  String? creatorName;
+
   @override
   _is.Table<_is.UuidValue?> get table => t;
 
@@ -152,6 +157,7 @@ abstract class MealRecipe
     List<_intjia2q.FoodItemInstance>? ingredients,
     List<_i19tcbi3.MealRecipeStep>? step,
     DateTime? createdAt,
+    String? creatorName,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -171,6 +177,7 @@ abstract class MealRecipe
       'ingredients': ingredients.toJson(valueToJson: (v) => v.toJson()),
       'step': step.toJson(valueToJson: (v) => v.toJson()),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
+      if (creatorName != null) 'creatorName': creatorName,
     };
   }
 
@@ -194,6 +201,7 @@ abstract class MealRecipe
       ),
       'step': step.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
+      if (creatorName != null) 'creatorName': creatorName,
     };
   }
 
@@ -249,6 +257,7 @@ class _MealRecipeImpl extends MealRecipe {
     required List<_intjia2q.FoodItemInstance> ingredients,
     required List<_i19tcbi3.MealRecipeStep> step,
     DateTime? createdAt,
+    String? creatorName,
   }) : super._(
          id: id,
          name: name,
@@ -264,6 +273,7 @@ class _MealRecipeImpl extends MealRecipe {
          ingredients: ingredients,
          step: step,
          createdAt: createdAt,
+         creatorName: creatorName,
        );
 
   /// Returns a shallow copy of this [MealRecipe]
@@ -285,6 +295,7 @@ class _MealRecipeImpl extends MealRecipe {
     List<_intjia2q.FoodItemInstance>? ingredients,
     List<_i19tcbi3.MealRecipeStep>? step,
     Object? createdAt = _Undefined,
+    Object? creatorName = _Undefined,
   }) {
     return MealRecipe(
       id: id is _is.UuidValue? ? id : this.id,
@@ -310,6 +321,7 @@ class _MealRecipeImpl extends MealRecipe {
           ingredients ?? this.ingredients.map((e0) => e0.copyWith()).toList(),
       step: step ?? this.step.map((e0) => e0.copyWith()).toList(),
       createdAt: createdAt is DateTime? ? createdAt : this.createdAt,
+      creatorName: creatorName is String? ? creatorName : this.creatorName,
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
 import 'package:intelli_homemaker_server/src/helpers/pagination_helper.dart';
+import 'package:intelli_homemaker_server/src/helpers/user_profile_lookup.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
@@ -19,8 +20,8 @@ class FamilyTaskService {
     UuidValue familyGroupId, {
     int? limit,
     int? offset,
-  }) {
-    return FamilyTask.db.find(
+  }) async {
+    final rows = await FamilyTask.db.find(
       session,
       where: (t) => t.familyGroupId.equals(familyGroupId),
       include: FamilyTask.include(
@@ -31,11 +32,12 @@ class FamilyTaskService {
       limit: PaginationHelper.limit(limit),
       offset: PaginationHelper.offset(offset),
     );
+    return _attachAssigneeNames(session, rows);
   }
 
   /// Lấy chi tiết một công việc theo [taskId].
-  Future<FamilyTask?> getById(Session session, UuidValue taskId) {
-    return FamilyTask.db.findById(
+  Future<FamilyTask?> getById(Session session, UuidValue taskId) async {
+    final row = await FamilyTask.db.findById(
       session,
       taskId,
       include: FamilyTask.include(
@@ -44,6 +46,9 @@ class FamilyTaskService {
         familyGroup: FamilyGroup.include(),
       ),
     );
+    if (row == null) return null;
+    final enriched = await _attachAssigneeNames(session, [row]);
+    return enriched.first;
   }
 
   /// Tạo một công việc mới.
@@ -64,7 +69,9 @@ class FamilyTaskService {
       createById: creatorAppUserId,
     );
 
-    return FamilyTask.db.insertRow(session, newTask);
+    final created = await FamilyTask.db.insertRow(session, newTask);
+    final enriched = await _attachAssigneeNames(session, [created]);
+    return enriched.first;
   }
 
   /// Cập nhật thông tin công việc.
@@ -92,7 +99,7 @@ class FamilyTaskService {
       assignedToId: task.assignedToId,
     );
 
-    return FamilyTask.db.updateRow(
+    final saved = await FamilyTask.db.updateRow(
       session,
       updated,
       columns: (t) => [
@@ -103,6 +110,29 @@ class FamilyTaskService {
         t.assignedToId,
       ],
     );
+    final enriched = await _attachAssigneeNames(session, [saved]);
+    return enriched.first;
+  }
+
+  Future<List<FamilyTask>> _attachAssigneeNames(
+    Session session,
+    List<FamilyTask> tasks,
+  ) async {
+    final assigneeIds = tasks
+        .map((t) => t.assignedToId)
+        .where((id) => id > 0)
+        .toSet();
+    if (assigneeIds.isEmpty) return tasks;
+    final infoByUser = await UserProfileLookupHelper.resolveByAppUserIds(
+      session,
+      assigneeIds,
+    );
+    return [
+      for (final task in tasks)
+        task.copyWith(
+          assignedToName: infoByUser[task.assignedToId]?.displayName,
+        ),
+    ];
   }
 
   /// Xóa công việc theo [taskId].

@@ -1,5 +1,6 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
 import 'package:intelli_homemaker_server/src/helpers/pagination_helper.dart';
+import 'package:intelli_homemaker_server/src/helpers/user_profile_lookup.dart';
 import 'package:intelli_homemaker_server/src/services/image_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
@@ -23,7 +24,7 @@ class MealRecipeService {
     final ingredients = await _resolveIngredients(session, recipe.ingredients);
     final steps = _cleanSteps(recipe.step);
 
-    return MealRecipe.db.insertRow(
+    final created = await MealRecipe.db.insertRow(
       session,
       MealRecipe(
         name: recipe.name.trim().isEmpty ? 'Công thức mới' : recipe.name.trim(),
@@ -38,6 +39,8 @@ class MealRecipeService {
         step: steps,
       ),
     );
+    final enriched = await _attachCreatorNames(session, [created]);
+    return enriched.first;
   }
 
   Future<MealRecipe> update(
@@ -58,7 +61,7 @@ class MealRecipeService {
     final ingredients = await _resolveIngredients(session, recipe.ingredients);
     final steps = _cleanSteps(recipe.step);
 
-    return MealRecipe.db.updateRow(
+    final updated = await MealRecipe.db.updateRow(
       session,
       existing.copyWith(
         name: recipe.name.trim().isEmpty ? existing.name : recipe.name.trim(),
@@ -72,6 +75,8 @@ class MealRecipeService {
         step: steps,
       ),
     );
+    final enriched = await _attachCreatorNames(session, [updated]);
+    return enriched.first;
   }
 
   Future<void> delete(
@@ -102,8 +107,11 @@ class MealRecipeService {
     await MealRecipe.db.deleteRow(session, existing);
   }
 
-  Future<MealRecipe?> getById(Session session, UuidValue id) {
-    return MealRecipe.db.findById(session, id);
+  Future<MealRecipe?> getById(Session session, UuidValue id) async {
+    final row = await MealRecipe.db.findById(session, id);
+    if (row == null) return null;
+    final enriched = await _attachCreatorNames(session, [row]);
+    return enriched.first;
   }
 
   /// Công thức mới nhất trước.
@@ -111,13 +119,14 @@ class MealRecipeService {
     Session session, {
     int? limit,
     int? offset,
-  }) {
-    return MealRecipe.db.find(
+  }) async {
+    final rows = await MealRecipe.db.find(
       session,
       orderByList: (t) => [t.createdAt.desc(), t.id.desc()],
       limit: PaginationHelper.limit(limit),
       offset: PaginationHelper.offset(offset),
     );
+    return _attachCreatorNames(session, rows);
   }
 
   Future<List<MealRecipe>> listMine(
@@ -125,14 +134,15 @@ class MealRecipeService {
     int creatorId, {
     int? limit,
     int? offset,
-  }) {
-    return MealRecipe.db.find(
+  }) async {
+    final rows = await MealRecipe.db.find(
       session,
       where: (t) => t.creatorId.equals(creatorId),
       orderByList: (t) => [t.createdAt.desc(), t.id.desc()],
       limit: PaginationHelper.limit(limit),
       offset: PaginationHelper.offset(offset),
     );
+    return _attachCreatorNames(session, rows);
   }
 
   Future<List<MealRecipe>> listFamily(
@@ -140,14 +150,15 @@ class MealRecipeService {
     UuidValue familyGroupId, {
     int? limit,
     int? offset,
-  }) {
-    return MealRecipe.db.find(
+  }) async {
+    final rows = await MealRecipe.db.find(
       session,
       where: (t) => t.familyGroupId.equals(familyGroupId),
       orderByList: (t) => [t.createdAt.desc(), t.id.desc()],
       limit: PaginationHelper.limit(limit),
       offset: PaginationHelper.offset(offset),
     );
+    return _attachCreatorNames(session, rows);
   }
 
   Future<List<MealRecipe>> listPublic(
@@ -155,8 +166,8 @@ class MealRecipeService {
     String? search,
     int? limit,
     int? offset,
-  }) {
-    return MealRecipe.db.find(
+  }) async {
+    final rows = await MealRecipe.db.find(
       session,
       where: (t) {
         var expr = t.isPublic.equals(true);
@@ -169,6 +180,7 @@ class MealRecipeService {
       limit: PaginationHelper.limit(limit),
       offset: PaginationHelper.offset(offset),
     );
+    return _attachCreatorNames(session, rows);
   }
 
   Future<List<MealRecipe>> listSaved(
@@ -199,7 +211,27 @@ class MealRecipeService {
       final r = idMap[id];
       if (r != null) ordered.add(r);
     }
-    return ordered;
+    return _attachCreatorNames(session, ordered);
+  }
+
+  Future<List<MealRecipe>> _attachCreatorNames(
+    Session session,
+    List<MealRecipe> recipes,
+  ) async {
+    final creatorIds = recipes.map((r) => r.creatorId).whereType<int>().toSet();
+    if (creatorIds.isEmpty) return recipes;
+    final infoByUser = await UserProfileLookupHelper.resolveByAppUserIds(
+      session,
+      creatorIds,
+    );
+    return [
+      for (final r in recipes)
+        if (r.creatorId != null &&
+            infoByUser[r.creatorId!]?.displayName != null)
+          r.copyWith(creatorName: infoByUser[r.creatorId!]!.displayName)
+        else
+          r,
+    ];
   }
 
   Future<MealRecipeBookmark> saveBookmark(

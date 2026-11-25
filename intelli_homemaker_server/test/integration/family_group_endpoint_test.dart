@@ -203,5 +203,24 @@ void main() {
 
       expect(await endpoints.familyGroup.listMine(alice.session), isEmpty);
     });
+
+    test('listMembers resolves displayName from user profile', () async {
+      final alice = await signedInAs(sessionBuilder);
+      await endpoints.userProfile.changeFullName(
+        alice.session,
+        'Nguyễn Minh Anh',
+      );
+      final group = await endpoints.familyGroup.create(
+        alice.session,
+        'Nhà Minh Anh',
+      );
+
+      final members = await endpoints.familyGroup.listMembers(
+        alice.session,
+        group.id!,
+      );
+      expect(members, hasLength(1));
+      expect(members.single.displayName, 'Nguyễn Minh Anh');
+    });
   });
 }
