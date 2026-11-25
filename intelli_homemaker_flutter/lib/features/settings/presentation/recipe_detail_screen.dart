@@ -113,7 +113,7 @@ class RecipeDetailScreen extends StatelessWidget {
                 onPressed: () => _openEditRecipe(context, currentRecipe),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+                icon: const Icon(Icons.delete_outline),
                 tooltip: 'Xóa công thức',
                 onPressed: () => _confirmDelete(context, currentRecipe),
               ),
