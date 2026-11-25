@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 import '../../../../shared/theme/app_colors.dart';
+import '../../../../shared/widgets/user_avatar.dart';
 import '../../domain/profile.dart';
 
 class ProfileCard extends StatelessWidget {
-  const ProfileCard({super.key, required this.profile, this.onTap});
+  const ProfileCard({
+    super.key,
+    required this.profile,
+    this.onTap,
+    this.isCurrentUser = true,
+  });
 
   final Profile profile;
   final VoidCallback? onTap;
+  final bool isCurrentUser;
 
   @override
   Widget build(BuildContext context) {
@@ -23,17 +30,12 @@ class ProfileCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              CircleAvatar(
+              UserAvatar(
+                isCurrentUser: isCurrentUser,
                 radius: 32,
+                fallbackText: profile.avatarText,
                 backgroundColor: const Color(0xFF75B82A),
-                child: Text(
-                  profile.avatarText,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
+                foregroundColor: Colors.white,
               ),
               const SizedBox(width: 16),
               Expanded(
