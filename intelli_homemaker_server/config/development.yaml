@@ -29,11 +29,10 @@ webServer:
 
 # This is the database setup for your server.
 database:
-  host: localhost
-  port: 8090
-  name: intelli_homemaker
+  host: 47.128.253.160
+  port: 5432
+  name: postgres
   user: postgres
-  dataPath: .serverpod/development/pgdata
   #requireSsl: true # defaults to false
   #isUnixSocket: true # defaults to false
   #maxConnectionCount: 10 # Defaults to 10, a negative or null value removes the limit
