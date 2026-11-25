@@ -8,8 +8,8 @@ class SectionHeader extends StatelessWidget {
     required this.title,
     this.color = AppColors.primary,
     this.indicatorWidth = 4,
-    this.indicatorHeight = 18,
-    this.fontSize = 13,
+    this.indicatorHeight = 20,
+    this.fontSize = 16,
   });
 
   final String title;

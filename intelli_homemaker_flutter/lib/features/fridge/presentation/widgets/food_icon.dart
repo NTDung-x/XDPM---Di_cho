@@ -10,9 +10,11 @@ class FoodIcon extends StatelessWidget {
     required this.iconKey,
     this.foodId,
     this.imageBytes,
-    this.size = 28,
-    this.containerSize = 48,
+    this.size = 34,
+    this.containerSize = 56,
     this.backgroundColor,
+    this.fillParent = false,
+    this.borderRadius = 14,
   });
 
   final String iconKey;
@@ -21,6 +23,8 @@ class FoodIcon extends StatelessWidget {
   final double size;
   final double containerSize;
   final Color? backgroundColor;
+  final bool fillParent;
+  final double borderRadius;
 
   IconData _getIconData() {
     switch (iconKey.toLowerCase()) {
@@ -77,35 +81,31 @@ class FoodIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = backgroundColor ?? AppColors.primaryContainer.withAlpha(128);
+    final imgWidth = fillParent ? double.infinity : containerSize;
+    final imgHeight = fillParent ? double.infinity : containerSize;
 
-    Widget content;
-    if (imageBytes != null) {
-      content = ClipRRect(
-        borderRadius: BorderRadius.circular(14),
+    Widget buildImg(Uint8List bytes) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
         child: Image.memory(
-          imageBytes!,
-          width: containerSize,
-          height: containerSize,
+          bytes,
+          width: imgWidth,
+          height: imgHeight,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) => _buildFallbackIcon(),
         ),
       );
+    }
+
+    Widget content;
+    if (imageBytes != null) {
+      content = buildImg(imageBytes!);
     } else if (foodId != null && foodId!.isNotEmpty) {
       content = FutureBuilder<Uint8List?>(
         future: AppImageCache.getFoodItemImage(foodId),
         builder: (context, snapshot) {
           if (snapshot.hasData && snapshot.data != null) {
-            return ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.memory(
-                snapshot.data!,
-                width: containerSize,
-                height: containerSize,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    _buildFallbackIcon(),
-              ),
-            );
+            return buildImg(snapshot.data!);
           }
           return _buildFallbackIcon();
         },
@@ -115,11 +115,11 @@ class FoodIcon extends StatelessWidget {
     }
 
     return Container(
-      width: containerSize,
-      height: containerSize,
+      width: fillParent ? double.infinity : containerSize,
+      height: fillParent ? double.infinity : containerSize,
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: content,
     );

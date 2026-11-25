@@ -29,7 +29,7 @@ class TaskSummaryCard extends StatelessWidget {
             children: [
               const Icon(
                 Icons.check_circle_outline_rounded,
-                size: 20,
+                size: 24,
                 color: AppColors.primary,
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -80,7 +80,7 @@ class ExpiringFoodSummaryCard extends StatelessWidget {
           children: [
             const Icon(
               Icons.restaurant_outlined,
-              size: 20,
+              size: 24,
               color: AppColors.primary,
             ),
             const SizedBox(width: AppSpacing.sm),

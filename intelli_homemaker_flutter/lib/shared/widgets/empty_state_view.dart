@@ -11,7 +11,7 @@ class EmptyStateView extends StatelessWidget {
     this.actionLabel,
     this.actionIcon,
     this.onActionPressed,
-    this.iconSize = 56,
+    this.iconSize = 68,
   });
 
   final IconData icon;
