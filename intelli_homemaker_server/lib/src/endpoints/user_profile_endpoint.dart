@@ -1,6 +1,5 @@
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
-import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
 /// Endpoint quản lý thông tin cá nhân của người dùng đã đăng nhập.

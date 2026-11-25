@@ -72,6 +72,13 @@ class ImageService {
     return path;
   }
 
+  /// Nội dung ảnh ở version lớn nhất của [prefix]; `null` nếu chưa có ảnh nào.
+  Future<ByteData?> loadLatest(Session session, String prefix) async {
+    final path = await latestPath(session, prefix);
+    if (path == null) return null;
+    return session.storage.retrieveFile(storageId: storageId, path: path);
+  }
+
   /// Path có version lớn nhất của [prefix]; `null` nếu chưa có ảnh nào.
   Future<String?> latestPath(Session session, String prefix) async {
     final versions = await _listVersions(session, prefix);

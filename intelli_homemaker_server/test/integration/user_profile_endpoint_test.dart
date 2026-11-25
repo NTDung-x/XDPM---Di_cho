@@ -1,5 +1,4 @@
-import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
-import 'package:serverpod/serverpod.dart';
+// ignore: depend_on_referenced_packages
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';

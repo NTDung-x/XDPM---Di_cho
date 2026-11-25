@@ -30,6 +30,16 @@ fridgeItem:
   - create:
   - update:
   - delete:
+image:
+  - createFoodItemImage:
+  - deleteFoodItemImage:
+  - getFoodItemImage:
+  - createCategoryImage:
+  - deleteCategoryImage:
+  - getCategoryImage:
+  - createUserAvatar:
+  - deleteUserAvatar:
+  - getUserAvatar:
 mealPlanEntry:
   - listByFamily:
   - getById:
@@ -73,9 +83,9 @@ measuringUnit:
   - getById:
   - list:
 userProfile:
+  - get:
+  - changeUserName:
+  - changeFullName:
   - deleteMe:
   - removeUserImage:
   - setUserImage:
-  - changeUserName:
-  - changeFullName:
-  - get:

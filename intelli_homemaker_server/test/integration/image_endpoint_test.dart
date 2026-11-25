@@ -413,6 +413,121 @@ void main() {
       );
     });
 
+    group('read images', () {
+      test(
+        'when food has no image then getFoodItemImage returns null',
+        () async {
+          final boss = await admin();
+          final food = await seedFood();
+
+          final result = await endpoints.image.getFoodItemImage(
+            boss.session,
+            food.id!,
+          );
+
+          expect(result, isNull);
+        },
+      );
+
+      test(
+        'when non-admin reads food image then it is allowed',
+        () async {
+          final boss = await admin();
+          final food = await seedFood();
+          await endpoints.image.createFoodItemImage(
+            boss.session,
+            food.id!,
+            fakePng(40),
+          );
+          final user = await signedInAs(sessionBuilder);
+
+          final result = await endpoints.image.getFoodItemImage(
+            user.session,
+            food.id!,
+          );
+
+          expect(result, isNotNull);
+          expect(result!.lengthInBytes, 40);
+        },
+      );
+
+      test(
+        'when food is edited then getFoodItemImage returns latest version',
+        () async {
+          final boss = await admin();
+          final food = await seedFood();
+          await endpoints.image.createFoodItemImage(
+            boss.session,
+            food.id!,
+            fakePng(10),
+          );
+          await endpoints.image.createFoodItemImage(
+            boss.session,
+            food.id!,
+            fakePng(20),
+          );
+
+          final result = await endpoints.image.getFoodItemImage(
+            boss.session,
+            food.id!,
+          );
+
+          expect(result!.lengthInBytes, 20);
+        },
+      );
+
+      test('when category has an image then getCategoryImage returns it', () async {
+        final boss = await admin();
+        final category = await seedCategory();
+        await endpoints.image.createCategoryImage(
+          boss.session,
+          category.id!,
+          fakePng(15),
+        );
+        final user = await signedInAs(sessionBuilder);
+
+        final result = await endpoints.image.getCategoryImage(
+          user.session,
+          category.id!,
+        );
+
+        expect(result!.lengthInBytes, 15);
+      });
+
+      test(
+        'when user has no avatar then getUserAvatar returns null',
+        () async {
+          final user = await signedInAs(sessionBuilder);
+
+          final result = await endpoints.image.getUserAvatar(user.session);
+
+          expect(result, isNull);
+        },
+      );
+
+      test(
+        'when user sets an avatar then getUserAvatar returns it for self and others',
+        () async {
+          final user = await signedInAs(sessionBuilder);
+          await endpoints.image.createUserAvatar(user.session, fakePng(12));
+          final appUser = await AppUserService().getOrCreateByAuthUserId(
+            rawSession(),
+            user.authUserId,
+          );
+          final other = await signedInAs(sessionBuilder);
+
+          final own = await endpoints.image.getUserAvatar(user.session);
+          final seenByOther = await endpoints.image.getUserAvatar(
+            other.session,
+            appUserId: appUser.id,
+          );
+
+          expect(own!.lengthInBytes, 12);
+          expect(seenByOther!.lengthInBytes, 12);
+        },
+      );
+    });
+
     group('versions', () {
       test(
         'when versions reach 10 then numeric max wins over string order',

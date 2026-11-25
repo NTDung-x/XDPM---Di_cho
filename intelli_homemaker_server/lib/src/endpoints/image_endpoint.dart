@@ -20,6 +20,9 @@ import 'package:serverpod_auth_idp_server/core.dart';
 /// do client thực hiện bằng cách tạo ảnh mới (hoặc xóa rồi tạo). Xóa sẽ xóa mọi
 /// version. Xóa thực phẩm hoặc danh mục cũng xóa mọi version ảnh của nó. Ảnh tối đa 2MB
 /// (xem `maxRequestSize` trong config để request đủ lớn).
+///
+/// `getFoodItemImage` / `getCategoryImage` / `getUserAvatar` đọc ảnh version mới
+/// nhất, trả về `null` nếu chưa có; ai đăng nhập cũng đọc được, không cần admin.
 class ImageEndpoint extends Endpoint {
   final ImageService _images = ImageService();
   final FoodItemService _foods = FoodItemService();
@@ -56,6 +59,12 @@ class ImageEndpoint extends Endpoint {
     return _images.deleteAll(session, ImagePaths.foodItem(foodItemId));
   }
 
+  /// Ảnh version mới nhất của thực phẩm; `null` nếu chưa có ảnh. Ai đăng nhập
+  /// cũng đọc được (khớp quyền đọc của `FoodItemEndpoint`).
+  Future<ByteData?> getFoodItemImage(Session session, UuidValue foodItemId) {
+    return _images.loadLatest(session, ImagePaths.foodItem(foodItemId));
+  }
+
   // --- Category (admin) -----------------------------------------------------
 
   /// Thêm ảnh (version mới) cho danh mục; trả về path đã lưu.
@@ -81,6 +90,12 @@ class ImageEndpoint extends Endpoint {
     return _images.deleteAll(session, ImagePaths.category(categoryId));
   }
 
+  /// Ảnh version mới nhất của danh mục; `null` nếu chưa có ảnh. Ai đăng nhập
+  /// cũng đọc được (khớp quyền đọc của `CategoryEndpoint`).
+  Future<ByteData?> getCategoryImage(Session session, UuidValue categoryId) {
+    return _images.loadLatest(session, ImagePaths.category(categoryId));
+  }
+
   // --- Avatar (chính chủ) ---------------------------------------------------
 
   /// Thêm avatar (version mới) cho người gọi; trả về path đã lưu.
@@ -97,6 +112,16 @@ class ImageEndpoint extends Endpoint {
   Future<int> deleteUserAvatar(Session session) async {
     final me = await _currentAppUser(session);
     return _images.deleteAll(session, ImagePaths.userAvatar(me.id!));
+  }
+
+  /// Avatar version mới nhất; `null` nếu chưa có ảnh.
+  ///
+  /// [appUserId] bỏ trống để lấy avatar của chính người gọi; truyền vào để
+  /// xem avatar của người dùng khác (ví dụ thành viên khác trong gia đình).
+  /// Avatar không phải dữ liệu nhạy cảm nên ai đăng nhập cũng xem được.
+  Future<ByteData?> getUserAvatar(Session session, {int? appUserId}) async {
+    final id = appUserId ?? (await _currentAppUser(session)).id!;
+    return _images.loadLatest(session, ImagePaths.userAvatar(id));
   }
 
   // --- Helpers --------------------------------------------------------------

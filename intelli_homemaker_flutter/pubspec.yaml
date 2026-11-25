@@ -30,6 +30,7 @@ dependencies:
   flutter:
     sdk: flutter
   google_fonts: ^8.1.0
+  image_picker: ^1.1.2
   intelli_homemaker_client:
     path: ../intelli_homemaker_client
   serverpod_auth_idp_client: 4.0.2

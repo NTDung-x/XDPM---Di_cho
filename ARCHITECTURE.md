@@ -264,7 +264,8 @@ Nằm trong `intelli_homemaker_server/lib/src/endpoints/`:
   - `createFoodItemImage` / `deleteFoodItemImage`: ảnh thực phẩm (chỉ `Scope.admin`; tạo thì thực phẩm phải tồn tại, xóa không cần để dọn ảnh mồ côi).
   - `createCategoryImage` / `deleteCategoryImage`: ảnh danh mục (chỉ `Scope.admin`).
   - `createUserAvatar` / `deleteUserAvatar`: avatar của chính người gọi (`User/Avatar/<appUserId>`).
-  - Sửa ảnh = client tạo ảnh mới (version mới, chỉ giữ 5 version mới nhất) hoặc xóa rồi tạo; chưa có endpoint đọc ảnh.
+  - Sửa ảnh = client tạo ảnh mới (version mới, chỉ giữ 5 version mới nhất) hoặc xóa rồi tạo.
+  - `getFoodItemImage` / `getCategoryImage` / `getUserAvatar(session, {appUserId})`: đọc ảnh version mới nhất, trả về `null` nếu chưa có; ai đăng nhập cũng đọc được (khớp quyền đọc của `FoodItemEndpoint`/`CategoryEndpoint`; avatar không nhạy cảm nên xem được avatar người khác qua `appUserId`).
 
 ### 4.2. Endpoints cho Quản trị viên (`requiredScopes => {Scope.admin}`)
 Tất cả nằm trong `intelli_homemaker_server/lib/src/endpoints/system/`:
@@ -286,6 +287,7 @@ Nằm trong `intelli_homemaker_flutter/lib/features/`:
 - **`ServerpodMealRecipeRepository`** (`settings/data/`): Danh sách và chi tiết công thức nấu ăn qua `client.mealRecipe`.
 - **`ServerpodSettingsRepository`** (`settings/data/`): Quản lý hồ sơ cá nhân và thành viên gia đình qua `client.userProfile` và `client.familyGroup`.
 - **`ServerpodHomeRepository`** (`home/data/`): Tổng hợp số liệu thống kê thời gian thực (đồ sắp hết hạn, công việc mở, món ăn hôm nay) từ các repository cơ sở.
+- **`AdminStore`** (`admin/admin_store.dart`, app admin): Quản trị thực phẩm, danh mục, người dùng. Ảnh thực phẩm và danh mục đi theo 3 bước: tạo bản ghi qua `foodItemAdmin.create` / `categoryAdmin.create`, lấy `id` từ response, rồi đẩy ảnh bằng `client.image.createFoodItemImage(id, bytes)` / `createCategoryImage(id, bytes)`. Sửa mà chọn ảnh mới thì thêm version mới; xóa bản ghi thì server tự xóa ảnh. Nếu bản ghi đã lưu mà ảnh lỗi thì báo `ImageUploadFailure` và không hoàn tác bản ghi. Ảnh chọn bằng `image_picker` (`_ImagePickField` trong `admin_screen.dart`), kiểm tra ≤ 2MB ở client trước khi gửi.
 
 ---
 
