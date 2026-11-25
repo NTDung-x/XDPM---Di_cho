@@ -18,6 +18,21 @@ Widget createRecipeLibraryApp({
 }
 
 void main() {
+  testWidgets(
+    'recipe discovery is visible without relying on an icon tooltip',
+    (tester) async {
+      final controller = RecipesController(
+        repository: MockSettingsRepository(),
+      );
+      addTearDown(controller.dispose);
+      await controller.load();
+      await tester.pumpWidget(
+        createRecipeLibraryApp(recipesController: controller),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Khám phá công thức'), findsOneWidget);
+    },
+  );
   group('Recipe flows in RecipeLibrary', () {
     late MockSettingsRepository repository;
     late RecipesController recipesController;

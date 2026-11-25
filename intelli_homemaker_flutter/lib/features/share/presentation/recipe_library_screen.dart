@@ -66,6 +66,16 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
     );
   }
 
+  void _openExplore() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ExploreRecipesScreen(
+          recipesController: widget.recipesController,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -85,15 +95,7 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
               IconButton(
                 icon: const Icon(Icons.explore_outlined),
                 tooltip: 'Khám phá công thức',
-                onPressed: () {
-                  Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ExploreRecipesScreen(
-                        recipesController: widget.recipesController,
-                      ),
-                    ),
-                  );
-                },
+                onPressed: _openExplore,
               ),
             ],
           ),
@@ -105,6 +107,25 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
           body: SafeArea(
             child: Column(
               children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                    AppSpacing.md,
+                    0,
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.tonalIcon(
+                      onPressed: _openExplore,
+                      icon: const Icon(Icons.explore_outlined),
+                      label: const Text('Khám phá công thức'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                    ),
+                  ),
+                ),
                 Padding(
                   padding: AppSpacing.page.copyWith(
                     top: AppSpacing.sm,
