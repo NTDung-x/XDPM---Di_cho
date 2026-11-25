@@ -85,7 +85,9 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
-        elevation: 1,
+        elevation: AppElevation.card,
+        shadowColor: AppColors.textPrimary.withValues(alpha: 0.28),
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.lg),
           side: const BorderSide(color: AppColors.outline, width: 0.8),
