@@ -103,30 +103,7 @@ class FamilyScreen extends StatelessWidget {
     listenable: Listenable.merge([familySpacesController, settingsController]),
     builder: (context, _) => Scaffold(
       appBar: AppBar(
-        titleSpacing: AppSpacing.md,
-        title: Semantics(
-          button: true,
-          label: familySpacesController.selectedSpace != null
-              ? 'Đang chọn ${familySpacesController.selectedSpace!.name}. Chạm để đổi gia đình.'
-              : 'Chưa chọn gia đình. Chạm để chọn hoặc tạo gia đình.',
-          child: OutlinedButton.icon(
-            onPressed: () => _openFamilyPicker(context),
-            icon: const Icon(Icons.groups_outlined),
-            label: Text(
-              familySpacesController.selectedSpace?.name ??
-                  'Chưa chọn gia đình',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            iconAlignment: IconAlignment.start,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              side: const BorderSide(color: AppColors.outline),
-              foregroundColor: AppColors.textPrimary,
-            ),
-          ),
-        ),
+        title: const Text('Gia đình'),
         actions: [
           IconButton(
             tooltip: 'Nhắc nhở thực phẩm',

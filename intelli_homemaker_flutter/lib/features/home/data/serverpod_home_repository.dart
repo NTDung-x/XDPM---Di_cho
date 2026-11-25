@@ -29,9 +29,19 @@ class ServerpodHomeRepository implements HomeRepository {
     final personalTasks = await _taskRepo.getTasks(TaskScope.personal);
     final familyTasks = await _taskRepo.getTasks(TaskScope.family);
 
-    final openTaskCount =
-        personalTasks.where((t) => !t.isDone).length +
-        familyTasks.where((t) => !t.isDone).length;
+    final allTasks = [...personalTasks, ...familyTasks];
+    final openTasksList = allTasks.where((t) => !t.isDone).toList();
+    final openTaskCount = openTasksList.length;
+
+    final openTasksSummaries = openTasksList.take(3).map((t) {
+      return TaskSummaryItem(
+        id: t.id,
+        title: t.title,
+        dueDate: t.dueDate,
+        assigneeName: t.assignee?.name,
+        isDone: t.isDone,
+      );
+    }).toList();
 
     final fridgeItems = await _fridgeRepo.getFridgeItems();
     final targetDay = DateTime(date.year, date.month, date.day);
@@ -78,6 +88,7 @@ class ServerpodHomeRepository implements HomeRepository {
       openTaskCount: openTaskCount,
       expiringFoodCount: expiringItems.length,
       mealsTodayCount: plannedMeals.length,
+      openTasks: openTasksSummaries,
       useSoonItems: useSoonSummaries,
       upNextMeals: upNextMeals,
     );

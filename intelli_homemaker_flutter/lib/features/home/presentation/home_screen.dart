@@ -3,7 +3,6 @@ import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../application/home_controller.dart';
 import 'widgets/home_section_wrapper.dart';
-import 'widgets/home_stats_row.dart';
 import 'widgets/home_summary_cards.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -162,15 +161,35 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ],
                               ),
                             ),
-                          HomeStatsRow(
-                            tasksCount: summary.openTaskCount,
-                            expiringCount: summary.expiringFoodCount,
-                            mealsCount: summary.mealsTodayCount,
-                            onOpenTasks: widget.onOpenTasks,
-                            onOpenFridge: widget.onOpenFridge,
-                            onOpenPlan: widget.onOpenPlan,
+                          HomeSectionWrapper(
+                            title: 'Công việc',
+                            actionLabel: 'Xem tất cả',
+                            onActionTap: widget.onOpenTasks,
+                            child: summary.openTasks.isEmpty
+                                ? const Card(
+                                    child: Padding(
+                                      padding: EdgeInsets.all(16),
+                                      child: SizedBox(
+                                        width: double.infinity,
+                                        child: Text(
+                                          'Không có công việc nào cần làm.',
+                                          style: TextStyle(
+                                            color: AppColors.textSecondary,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : Column(
+                                    children: summary.openTasks.map((task) {
+                                      return TaskSummaryCard(
+                                        task: task,
+                                        onTap: widget.onOpenTasks,
+                                      );
+                                    }).toList(),
+                                  ),
                           ),
-                          const SizedBox(height: 24),
                           HomeSectionWrapper(
                             title: 'Cần dùng sớm',
                             actionLabel: 'Xem tủ lạnh',

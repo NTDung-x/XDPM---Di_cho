@@ -105,7 +105,7 @@ class TasksScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Tasks'),
+            title: const Text('Công việc'),
           ),
           floatingActionButton: FloatingActionButton(
             heroTag: 'tasks_add_fab',

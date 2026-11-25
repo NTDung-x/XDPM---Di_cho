@@ -62,7 +62,7 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('renders greeting, 3 stat cards and dashboard sections', (
+    testWidgets('renders greeting and 3 dashboard sections', (
       tester,
     ) async {
       await controller.load();
@@ -70,16 +70,14 @@ void main() {
       await tester.pumpWidget(createHomeScreen(controller: controller));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Minh Châu'), findsOneWidget);
-      expect(find.text('Tasks open'), findsOneWidget);
-      expect(find.text('Expiring soon'), findsOneWidget);
-      expect(find.text('Meals today'), findsOneWidget);
+      expect(find.text('Xin chào, Minh Châu'), findsOneWidget);
+      expect(find.text('Công việc'), findsOneWidget);
       expect(find.text('Cần dùng sớm'), findsOneWidget);
       expect(find.text('Bữa ăn hôm nay'), findsOneWidget);
     });
 
     testWidgets(
-      'tapping stat cards triggers corresponding navigation callbacks',
+      'tapping section actions triggers navigation callbacks',
       (tester) async {
         await controller.load();
 
@@ -97,36 +95,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Tasks open'));
+        // Tap 'Xem tất cả' on tasks section
+        await tester.tap(find.text('Xem tất cả'));
         await tester.pumpAndSettle();
         expect(openedTasks, isTrue);
-
-        await tester.tap(find.text('Expiring soon'));
-        await tester.pumpAndSettle();
-        expect(openedFridge, isTrue);
-
-        await tester.tap(find.text('Meals today'));
-        await tester.pumpAndSettle();
-        expect(openedPlan, isTrue);
-      },
-    );
-
-    testWidgets(
-      'tapping section actions triggers fridge and meal plan callbacks',
-      (tester) async {
-        await controller.load();
-
-        var openedFridge = false;
-        var openedPlan = false;
-
-        await tester.pumpWidget(
-          createHomeScreen(
-            controller: controller,
-            onOpenFridge: () => openedFridge = true,
-            onOpenPlan: () => openedPlan = true,
-          ),
-        );
-        await tester.pumpAndSettle();
 
         // Tap 'Xem tủ lạnh' on expiring section
         await tester.tap(find.text('Xem tủ lạnh'));
@@ -158,7 +130,7 @@ void main() {
       await tester.tap(find.text('Thử lại'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Minh Châu'), findsOneWidget);
+      expect(find.text('Xin chào, Minh Châu'), findsOneWidget);
 
       errorController.dispose();
     });

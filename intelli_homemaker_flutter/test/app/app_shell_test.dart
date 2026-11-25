@@ -51,7 +51,7 @@ void main() {
 
         // 4 destinations in navigation bar
         expect(find.text('Cá nhân'), findsWidgets);
-        expect(find.text('Gia đình'), findsOneWidget);
+        expect(find.text('Gia đình'), findsWidgets);
         expect(find.text('Share'), findsOneWidget);
         expect(find.text('Cài đặt'), findsOneWidget);
 
@@ -61,7 +61,7 @@ void main() {
         expect(find.text('Bữa ăn hôm nay'), findsOneWidget);
 
         // Switch to Gia đình (index 1)
-        await tester.tap(find.text('Gia đình'));
+        await tester.tap(find.text('Gia đình').first);
         await tester.pumpAndSettle();
         expect(find.text('Không gian gia đình'), findsWidgets);
 
@@ -91,7 +91,7 @@ void main() {
         // Tap Công việc -> navigates to TasksScreen
         await tester.tap(find.text('Công việc').first);
         await tester.pumpAndSettle();
-        expect(find.text('Tasks'), findsWidgets);
+        expect(find.text('Công việc'), findsWidgets);
 
         // Return to PersonalScreen
         await tester.pageBack();

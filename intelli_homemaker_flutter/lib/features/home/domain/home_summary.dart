@@ -16,6 +16,22 @@ class ExpiringItemSummary {
   final String? category;
 }
 
+class TaskSummaryItem {
+  const TaskSummaryItem({
+    required this.id,
+    required this.title,
+    this.dueDate,
+    this.assigneeName,
+    this.isDone = false,
+  });
+
+  final String id;
+  final String title;
+  final DateTime? dueDate;
+  final String? assigneeName;
+  final bool isDone;
+}
+
 class PlannedMealSummary {
   const PlannedMealSummary({
     required this.dishName,
@@ -34,6 +50,7 @@ class HomeSummary {
     required this.openTaskCount,
     required this.expiringFoodCount,
     required this.mealsTodayCount,
+    this.openTasks = const [],
     this.useSoonItems = const [],
     this.upNextMeals = const [],
   });
@@ -42,6 +59,7 @@ class HomeSummary {
   final int openTaskCount;
   final int expiringFoodCount;
   final int mealsTodayCount;
+  final List<TaskSummaryItem> openTasks;
   final List<ExpiringItemSummary> useSoonItems;
   final List<PlannedMealSummary> upNextMeals;
 }
