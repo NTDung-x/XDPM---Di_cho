@@ -1,5 +1,6 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
 import 'package:intelli_homemaker_server/src/services/app_user_service.dart';
+import 'package:intelli_homemaker_server/src/services/family_group_service.dart';
 import 'package:intelli_homemaker_server/src/services/meal_recipe_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
@@ -11,6 +12,7 @@ class MealRecipeEndpoint extends Endpoint {
   static const int _maxSteps = 100;
 
   final MealRecipeService _recipes = MealRecipeService();
+  final FamilyGroupService _familyGroups = FamilyGroupService();
   final AppUserService _appUsers = AppUserService();
 
   @override
@@ -20,6 +22,9 @@ class MealRecipeEndpoint extends Endpoint {
   Future<MealRecipe> create(Session session, MealRecipe recipe) async {
     _validateRecipe(recipe);
     final me = await _currentAppUser(session);
+    if (recipe.familyGroupId != null) {
+      await _requireMembership(session, recipe.familyGroupId!, me.id!);
+    }
     return _recipes.create(session, recipe, creatorId: me.id);
   }
 
@@ -32,6 +37,9 @@ class MealRecipeEndpoint extends Endpoint {
     }
     _validateRecipe(recipe);
     final me = await _currentAppUser(session);
+    if (recipe.familyGroupId != null && !_isAdmin(session)) {
+      await _requireMembership(session, recipe.familyGroupId!, me.id!);
+    }
     return _recipes.update(
       session,
       recipe,
@@ -52,9 +60,20 @@ class MealRecipeEndpoint extends Endpoint {
   }
 
   Future<MealRecipe> getById(Session session, UuidValue id) async {
+    final me = await _currentAppUser(session);
     final recipe = await _recipes.getById(session, id);
     if (recipe == null) {
       throw const NotFoundException('Công thức không tồn tại.');
+    }
+    final allowed = await _recipes.canRead(
+      session,
+      recipe,
+      appUserId: me.id!,
+      isAdmin: _isAdmin(session),
+      familyGroups: _familyGroups,
+    );
+    if (!allowed) {
+      throw const ForbiddenException('Bạn không có quyền xem công thức này.');
     }
     return recipe;
   }
@@ -76,6 +95,8 @@ class MealRecipeEndpoint extends Endpoint {
     int? limit,
     int? offset,
   }) async {
+    final me = await _currentAppUser(session);
+    await _requireMembership(session, familyGroupId, me.id!);
     return _recipes.listFamily(
       session,
       familyGroupId,
@@ -112,6 +133,20 @@ class MealRecipeEndpoint extends Endpoint {
   /// Lưu công thức (bookmark).
   Future<bool> saveBookmark(Session session, UuidValue recipeId) async {
     final me = await _currentAppUser(session);
+    final recipe = await _recipes.getById(session, recipeId);
+    if (recipe == null) {
+      throw const NotFoundException('Công thức không tồn tại.');
+    }
+    final allowed = await _recipes.canRead(
+      session,
+      recipe,
+      appUserId: me.id!,
+      isAdmin: _isAdmin(session),
+      familyGroups: _familyGroups,
+    );
+    if (!allowed) {
+      throw const ForbiddenException('Bạn không có quyền lưu công thức này.');
+    }
     await _recipes.saveBookmark(session, me.id!, recipeId);
     return true;
   }
@@ -122,13 +157,25 @@ class MealRecipeEndpoint extends Endpoint {
     return _recipes.removeBookmark(session, me.id!, recipeId);
   }
 
-  /// Giữ tương thích: list tất cả công thức.
+  /// Danh sách công thức mà người gọi có quyền xem.
   Future<List<MealRecipe>> list(
     Session session, {
     int? limit,
     int? offset,
-  }) {
-    return _recipes.list(session, limit: limit, offset: offset);
+  }) async {
+    final me = await _currentAppUser(session);
+    if (_isAdmin(session)) {
+      return _recipes.list(session, limit: limit, offset: offset);
+    }
+    final families = await _familyGroups.listForUser(session, me.id!);
+    final familyIds = families.map((g) => g.id).whereType<UuidValue>().toSet();
+    return _recipes.listVisibleForUser(
+      session,
+      appUserId: me.id!,
+      familyGroupIds: familyIds,
+      limit: limit,
+      offset: offset,
+    );
   }
 
   void _validateRecipe(MealRecipe recipe) {
@@ -153,5 +200,22 @@ class MealRecipeEndpoint extends Endpoint {
   bool _isAdmin(Session session) {
     final scopes = session.authenticated?.scopes ?? const <Scope>{};
     return scopes.contains(Scope.admin);
+  }
+
+  Future<void> _requireMembership(
+    Session session,
+    UuidValue familyGroupId,
+    int appUserId,
+  ) async {
+    final isMember = await _familyGroups.isMember(
+      session,
+      familyGroupId,
+      appUserId,
+    );
+    if (!isMember) {
+      throw const ForbiddenException(
+        'Bạn không phải là thành viên của nhóm gia đình này.',
+      );
+    }
   }
 }

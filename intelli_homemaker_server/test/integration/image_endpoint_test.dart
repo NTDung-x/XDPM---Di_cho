@@ -577,9 +577,15 @@ void main() {
       test('lifecycle: create, get, and delete recipe image', () async {
         final session = rawSession();
         final egg = await seedFood('Egg');
+        final user = await signedInAs(sessionBuilder);
+        final appUser = await AppUserService().getOrCreateByAuthUserId(
+          session,
+          user.authUserId,
+        );
         final recipe = await MealRecipe.db.insertRow(
           session,
           MealRecipe(
+            creatorId: appUser.id,
             ingredients: [
               FoodItemInstance(
                 foodItem: FoodItem(id: egg.id, name: 'Egg'),
@@ -589,7 +595,6 @@ void main() {
             step: [MealRecipeStep(description: 'Cook')],
           ),
         );
-        final user = await signedInAs(sessionBuilder);
 
         // Upload
         final path = await endpoints.image.createMealRecipeImage(
@@ -618,6 +623,103 @@ void main() {
         expect(
           await endpoints.image.getMealRecipeImage(user.session, recipe.id!),
           isNull,
+        );
+      });
+
+      test(
+        'when non-owner modifies or reads private recipe image then forbidden',
+        () async {
+          final session = rawSession();
+          final egg = await seedFood('Egg');
+          final owner = await signedInAs(sessionBuilder);
+          final stranger = await signedInAs(sessionBuilder);
+          final ownerAppUser = await AppUserService().getOrCreateByAuthUserId(
+            session,
+            owner.authUserId,
+          );
+          final recipe = await MealRecipe.db.insertRow(
+            session,
+            MealRecipe(
+              creatorId: ownerAppUser.id,
+              isPublic: false,
+              ingredients: [
+                FoodItemInstance(
+                  foodItem: FoodItem(id: egg.id, name: 'Egg'),
+                  quantity: 1,
+                ),
+              ],
+              step: [MealRecipeStep(description: 'Cook')],
+            ),
+          );
+          await endpoints.image.createMealRecipeImage(
+            owner.session,
+            recipe.id!,
+            fakePng(64),
+          );
+
+          await expectLater(
+            endpoints.image.createMealRecipeImage(
+              stranger.session,
+              recipe.id!,
+              fakePng(64),
+            ),
+            throwsA(isA<ForbiddenException>()),
+          );
+          await expectLater(
+            endpoints.image.deleteMealRecipeImage(stranger.session, recipe.id!),
+            throwsA(isA<ForbiddenException>()),
+          );
+          await expectLater(
+            endpoints.image.getMealRecipeImage(stranger.session, recipe.id!),
+            throwsA(isA<ForbiddenException>()),
+          );
+        },
+      );
+
+      test('when non-owner modifies or reads private recipe image then forbidden', () async {
+        final session = rawSession();
+        final egg = await seedFood('Egg');
+        final owner = await signedInAs(sessionBuilder);
+        final stranger = await signedInAs(sessionBuilder);
+        final ownerAppUser = await AppUserService().getOrCreateByAuthUserId(
+          session,
+          owner.authUserId,
+        );
+        final recipe = await MealRecipe.db.insertRow(
+          session,
+          MealRecipe(
+            creatorId: ownerAppUser.id,
+            isPublic: false,
+            ingredients: [
+              FoodItemInstance(
+                foodItem: FoodItem(id: egg.id, name: 'Egg'),
+                quantity: 1,
+              ),
+            ],
+            step: [MealRecipeStep(description: 'Cook')],
+          ),
+        );
+        await endpoints.image.createMealRecipeImage(
+          owner.session,
+          recipe.id!,
+          fakePng(64),
+        );
+
+        await expectLater(
+          endpoints.image.createMealRecipeImage(
+            stranger.session,
+            recipe.id!,
+            fakePng(64),
+          ),
+          throwsA(isA<ForbiddenException>()),
+        );
+        await expectLater(
+          endpoints.image.deleteMealRecipeImage(stranger.session, recipe.id!),
+          throwsA(isA<ForbiddenException>()),
+        );
+        await expectLater(
+          endpoints.image.getMealRecipeImage(stranger.session, recipe.id!),
+          throwsA(isA<ForbiddenException>()),
         );
       });
 

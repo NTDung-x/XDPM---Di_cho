@@ -111,7 +111,14 @@ class FridgeItemEndpoint extends Endpoint {
     if (existing.expiry != updated.expiry) {
       final food = await FoodItem.db.findById(session, existing.foodItemId);
       final foodName = food?.name ?? 'Thực phẩm';
-      await _deleteNotificationsForItem(session, existing.familyId, foodName);
+      if (existing.expiry != null) {
+        await _deleteNotificationsForItem(
+          session,
+          existing.familyId,
+          foodName,
+          existingExpiry: existing.expiry,
+        );
+      }
 
       if (updated.expiry != null) {
         final members = await _familyGroups.listMembers(
@@ -150,9 +157,16 @@ class FridgeItemEndpoint extends Endpoint {
     }
 
     await _requireMembership(session, existing.familyId, currentUser.id!);
-    final food = await FoodItem.db.findById(session, existing.foodItemId);
-    final foodName = food?.name ?? 'Thực phẩm';
-    await _deleteNotificationsForItem(session, existing.familyId, foodName);
+    if (existing.expiry != null) {
+      final food = await FoodItem.db.findById(session, existing.foodItemId);
+      final foodName = food?.name ?? 'Thực phẩm';
+      await _deleteNotificationsForItem(
+        session,
+        existing.familyId,
+        foodName,
+        existingExpiry: existing.expiry,
+      );
+    }
 
     return _fridgeItems.delete(session, id);
   }
@@ -160,19 +174,52 @@ class FridgeItemEndpoint extends Endpoint {
   Future<void> _deleteNotificationsForItem(
     Session session,
     UuidValue familyId,
-    String foodName,
-  ) async {
+    String foodName, {
+    DateTime? existingExpiry,
+  }) async {
+    if (existingExpiry == null) return;
     final members = await _familyGroups.listMembers(session, familyId);
     final memberIds = members.map((m) => m.appUserId).toSet();
     if (memberIds.isEmpty) return;
 
+    final expectedRemindAt = existingExpiry.subtract(const Duration(days: 3));
+    final expectedDesc = 'Thực phẩm sắp hết hạn: $foodName';
     final notis = await ScheduledNotifyInstance.db.find(
       session,
-      where: (t) => t.targetId.inSet(memberIds),
+      where: (t) =>
+          t.targetId.inSet(memberIds) & t.description.equals(expectedDesc),
     );
+
+    final byMember = <int, List<ScheduledNotifyInstance>>{};
     for (final n in notis) {
-      if (n.description == 'Thực phẩm sắp hết hạn: $foodName' && n.id != null) {
-        await ScheduledNotifyInstance.db.deleteRow(session, n);
+      if (n.id == null) continue;
+      byMember.putIfAbsent(n.targetId, () => []).add(n);
+    }
+
+    for (final entry in byMember.entries) {
+      final candidates = entry.value;
+      final exact = candidates.where((n) {
+        final s = n.scheduledAt;
+        if (s == null) return false;
+        return (s.difference(expectedRemindAt).inMilliseconds).abs() <= 5000;
+      }).toList();
+
+      ScheduledNotifyInstance? toDelete;
+      if (exact.isNotEmpty) {
+        toDelete = exact.first;
+      } else {
+        final clamped = candidates.where((n) {
+          final s = n.scheduledAt;
+          if (s == null) return false;
+          return expectedRemindAt.isBefore(s) && !s.isAfter(existingExpiry);
+        }).toList();
+        if (clamped.isNotEmpty) {
+          toDelete = clamped.first;
+        }
+      }
+
+      if (toDelete != null) {
+        await ScheduledNotifyInstance.db.deleteRow(session, toDelete);
       }
     }
   }

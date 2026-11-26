@@ -10,20 +10,35 @@ import 'package:serverpod_auth_idp_server/core.dart';
 /// Service chỉ bảo vệ các invariant của dữ liệu và truy vấn DB;
 /// việc kiểm tra quyền truy cập thuộc về tầng Endpoint.
 class FamilyTaskService {
+  static const String personalTag = '[PERSONAL]';
   static const int maxNameLength = 150;
   static const int maxDescriptionLength = 1000;
   static const int maxItemsCount = 100;
 
+  static bool isPersonalDescription(String? description) =>
+      (description ?? '').contains(personalTag);
+
   /// Lấy danh sách công việc của nhóm gia đình có ID [familyGroupId].
+  /// Khi truyền [viewerAppUserId], công việc cá nhân (`[PERSONAL]`) của thành viên khác bị ẩn.
   Future<List<FamilyTask>> listForFamily(
     Session session,
     UuidValue familyGroupId, {
+    int? viewerAppUserId,
     int? limit,
     int? offset,
   }) async {
     final rows = await FamilyTask.db.find(
       session,
-      where: (t) => t.familyGroupId.equals(familyGroupId),
+      where: (t) {
+        var expr = t.familyGroupId.equals(familyGroupId);
+        if (viewerAppUserId != null) {
+          final isNotPersonal =
+              t.description.equals(null) |
+              (~t.description.like('%[PERSONAL]%'));
+          expr = expr & (isNotPersonal | t.createById.equals(viewerAppUserId));
+        }
+        return expr;
+      },
       include: FamilyTask.include(
         assignedTo: AppUser.include(authUser: AuthUser.include()),
         createBy: AppUser.include(authUser: AuthUser.include()),

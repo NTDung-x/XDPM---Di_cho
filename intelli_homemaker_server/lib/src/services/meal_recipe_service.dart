@@ -1,6 +1,7 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
 import 'package:intelli_homemaker_server/src/helpers/pagination_helper.dart';
 import 'package:intelli_homemaker_server/src/helpers/user_profile_lookup.dart';
+import 'package:intelli_homemaker_server/src/services/family_group_service.dart';
 import 'package:intelli_homemaker_server/src/services/image_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
@@ -114,6 +115,23 @@ class MealRecipeService {
     return enriched.first;
   }
 
+  Future<bool> canRead(
+    Session session,
+    MealRecipe recipe, {
+    required int appUserId,
+    required bool isAdmin,
+    FamilyGroupService? familyGroups,
+  }) async {
+    if (isAdmin || recipe.isPublic || recipe.creatorId == appUserId) {
+      return true;
+    }
+    if (recipe.familyGroupId != null) {
+      final groups = familyGroups ?? FamilyGroupService();
+      return groups.isMember(session, recipe.familyGroupId!, appUserId);
+    }
+    return false;
+  }
+
   /// Công thức mới nhất trước.
   Future<List<MealRecipe>> list(
     Session session, {
@@ -122,6 +140,30 @@ class MealRecipeService {
   }) async {
     final rows = await MealRecipe.db.find(
       session,
+      orderByList: (t) => [t.createdAt.desc(), t.id.desc()],
+      limit: PaginationHelper.limit(limit),
+      offset: PaginationHelper.offset(offset),
+    );
+    return _attachCreatorNames(session, rows);
+  }
+
+  /// Các công thức người dùng được phép xem (công khai, tự tạo, hoặc thuộc nhóm gia đình).
+  Future<List<MealRecipe>> listVisibleForUser(
+    Session session, {
+    required int appUserId,
+    required Set<UuidValue> familyGroupIds,
+    int? limit,
+    int? offset,
+  }) async {
+    final rows = await MealRecipe.db.find(
+      session,
+      where: (t) {
+        var expr = t.isPublic.equals(true) | t.creatorId.equals(appUserId);
+        if (familyGroupIds.isNotEmpty) {
+          expr = expr | t.familyGroupId.inSet(familyGroupIds);
+        }
+        return expr;
+      },
       orderByList: (t) => [t.createdAt.desc(), t.id.desc()],
       limit: PaginationHelper.limit(limit),
       offset: PaginationHelper.offset(offset),

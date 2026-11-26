@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
 import 'package:intelli_homemaker_server/src/services/app_user_service.dart';
+import 'package:intelli_homemaker_server/src/services/family_group_service.dart';
 import 'package:intelli_homemaker_server/src/services/image_service.dart';
 import 'package:intelli_homemaker_server/src/services/meal_recipe_service.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
@@ -29,6 +30,7 @@ class ImageEndpoint extends Endpoint {
   final FoodItemService _foods = FoodItemService();
   final CategoryService _categories = CategoryService();
   final AppUserService _appUsers = AppUserService();
+  final FamilyGroupService _familyGroups = FamilyGroupService();
   final MealRecipeService _recipes = MealRecipeService();
 
   @override
@@ -135,15 +137,21 @@ class ImageEndpoint extends Endpoint {
 
   // --- MealRecipe -----------------------------------------------------------
 
-  /// Thêm ảnh (version mới) cho công thức nấu ăn; trả về path đã lưu.
+  /// Thêm ảnh (version mới) cho công thức nấu ăn; chỉ chủ sở hữu hoặc Admin.
   Future<String> createMealRecipeImage(
     Session session,
     UuidValue recipeId,
     ByteData data,
   ) async {
+    final me = await _currentAppUser(session);
     final recipe = await _recipes.getById(session, recipeId);
     if (recipe == null) {
       throw const NotFoundException('Công thức không tồn tại.');
+    }
+    if (!_isAdmin(session) && recipe.creatorId != me.id) {
+      throw const ForbiddenException(
+        'Bạn không có quyền chỉnh sửa ảnh công thức này.',
+      );
     }
     return _images.saveNewVersion(
       session,
@@ -152,8 +160,18 @@ class ImageEndpoint extends Endpoint {
     );
   }
 
-  /// Xóa mọi version ảnh của công thức; trả về số ảnh đã xóa.
+  /// Xóa mọi version ảnh của công thức; chỉ chủ sở hữu hoặc Admin.
   Future<int> deleteMealRecipeImage(Session session, UuidValue recipeId) async {
+    final me = await _currentAppUser(session);
+    final recipe = await _recipes.getById(session, recipeId);
+    if (recipe == null) {
+      throw const NotFoundException('Công thức không tồn tại.');
+    }
+    if (!_isAdmin(session) && recipe.creatorId != me.id) {
+      throw const ForbiddenException(
+        'Bạn không có quyền xóa ảnh công thức này.',
+      );
+    }
     return _images.deleteAll(session, ImagePaths.mealRecipe(recipeId));
   }
 
@@ -162,9 +180,22 @@ class ImageEndpoint extends Endpoint {
     Session session,
     UuidValue recipeId,
   ) async {
+    final me = await _currentAppUser(session);
     final recipe = await _recipes.getById(session, recipeId);
     if (recipe == null) {
       throw const NotFoundException('Công thức không tồn tại.');
+    }
+    final allowed = await _recipes.canRead(
+      session,
+      recipe,
+      appUserId: me.id!,
+      isAdmin: _isAdmin(session),
+      familyGroups: _familyGroups,
+    );
+    if (!allowed) {
+      throw const ForbiddenException(
+        'Bạn không có quyền xem ảnh công thức này.',
+      );
     }
     final path = await _images.latestPath(
       session,
@@ -179,9 +210,13 @@ class ImageEndpoint extends Endpoint {
 
   // --- Helpers --------------------------------------------------------------
 
-  void _requireAdmin(Session session) {
+  bool _isAdmin(Session session) {
     final scopes = session.authenticated?.scopes ?? const <Scope>{};
-    if (!scopes.contains(Scope.admin)) {
+    return scopes.contains(Scope.admin);
+  }
+
+  void _requireAdmin(Session session) {
+    if (!_isAdmin(session)) {
       throw const ForbiddenException('Chỉ quản trị viên mới có quyền này.');
     }
   }

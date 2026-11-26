@@ -466,5 +466,63 @@ void main() {
         );
       },
     );
+
+    test(
+      'deleting or updating one item keeps notifications of other items with same name',
+      () async {
+        final alice = await signedInAs(sessionBuilder);
+        final group1 = await endpoints.familyGroup.create(alice.session, 'G1');
+        final group2 = await endpoints.familyGroup.create(alice.session, 'G2');
+        final aliceAppUser = await getAppUser(alice);
+        final milk = await seedFood('Sữa cùng tên');
+        final carton = await seedUnit('Hộp');
+
+        final expiryA = DateTime.now().add(const Duration(days: 10));
+        final expiryB = DateTime.now().add(const Duration(days: 20));
+
+        final itemA1 = await endpoints.fridgeItem.create(
+          alice.session,
+          FridgeItem(
+            familyId: group1.id!,
+            foodItemId: milk.id!,
+            quantity: 1.0,
+            measuringUnitId: carton.id!,
+            expiry: expiryA,
+          ),
+        );
+        await endpoints.fridgeItem.create(
+          alice.session,
+          FridgeItem(
+            familyId: group1.id!,
+            foodItemId: milk.id!,
+            quantity: 2.0,
+            measuringUnitId: carton.id!,
+            expiry: expiryB,
+          ),
+        );
+        await endpoints.fridgeItem.create(
+          alice.session,
+          FridgeItem(
+            familyId: group2.id!,
+            foodItemId: milk.id!,
+            quantity: 1.0,
+            measuringUnitId: carton.id!,
+            expiry: expiryA,
+          ),
+        );
+
+        await endpoints.fridgeItem.delete(alice.session, itemA1.id!);
+
+        final session = sessionBuilder.build();
+        final remaining = await ScheduledNotifyInstance.db.find(
+          session,
+          where: (t) =>
+              t.targetId.equals(aliceAppUser.id!) &
+              t.description.equals('Thực phẩm sắp hết hạn: Sữa cùng tên'),
+        );
+        // Còn nguyên 1 nhắc hạn của group1 (expiryB) và 1 nhắc hạn của group2 (expiryA)
+        expect(remaining, hasLength(2));
+      },
+    );
   });
 }
