@@ -19,8 +19,22 @@ class ServerpodTaskRepository implements TaskRepository {
 
   protocol.Client get _client => client ?? app_client.client;
 
-  static const String _donePrefix = '[DONE] ';
-  static const String _personalTag = '[PERSONAL] ';
+  static const String _donePrefix = '[DONE]';
+  static const String _personalTag = '[PERSONAL]';
+
+  /// Thêm hoặc gỡ thẻ trạng thái ([_donePrefix], [_personalTag]) mà không phụ thuộc dấu cách thừa sau khi server trim.
+  static String applyDescriptionTag(
+    String description,
+    String tag,
+    bool present,
+  ) {
+    final cleaned = description
+        .replaceAll(tag, '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (!present) return cleaned;
+    return cleaned.isEmpty ? tag : '$tag $cleaned';
+  }
 
   @override
   Future<List<TaskItem>> getTasks(TaskScope scope) async {
@@ -141,17 +155,8 @@ class ServerpodTaskRepository implements TaskRepository {
     );
 
     var description = existing.description ?? '';
-    if (isPersonal && !description.contains(_personalTag)) {
-      description = '$_personalTag$description';
-    } else if (!isPersonal && description.contains(_personalTag)) {
-      description = description.replaceAll(_personalTag, '');
-    }
-
-    if (isDone && !description.contains(_donePrefix)) {
-      description = '$_donePrefix$description';
-    } else if (!isDone && description.contains(_donePrefix)) {
-      description = description.replaceAll(_donePrefix, '');
-    }
+    description = applyDescriptionTag(description, _personalTag, isPersonal);
+    description = applyDescriptionTag(description, _donePrefix, isDone);
 
     final updated = protocol.FamilyTask(
       id: protocol.UuidValue.fromString(task.id),
@@ -179,17 +184,19 @@ class ServerpodTaskRepository implements TaskRepository {
       protocol.UuidValue.fromString(taskId),
     );
 
-    var description = task.description ?? '';
-    if (isDone && !description.contains(_donePrefix)) {
-      description = '$_donePrefix$description';
-    } else if (!isDone && description.contains(_donePrefix)) {
-      description = description.replaceAll(_donePrefix, '');
-    }
+    final description = applyDescriptionTag(
+      task.description ?? '',
+      _donePrefix,
+      isDone,
+    );
 
     final updated = task.copyWith(description: description);
     final result = await _client.familyTask.update(updated);
     return _mapTask(result);
   }
+
+  /// Ánh xạ bản ghi Serverpod [protocol.FamilyTask] sang domain [TaskItem].
+  TaskItem mapProtocolTask(protocol.FamilyTask task) => _mapTask(task);
 
   TaskItem _mapTask(protocol.FamilyTask task) {
     final description = task.description ?? '';

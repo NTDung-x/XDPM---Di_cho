@@ -95,6 +95,61 @@ void main() {
     });
 
     test(
+      'ServerpodTaskRepository maps trimmed [PERSONAL] and [DONE] tags properly',
+      () {
+        final repo = ServerpodTaskRepository();
+        final familyId = UuidValue.fromString(
+          '018e0000-0000-7000-8000-000000000001',
+        );
+        final taskId = UuidValue.fromString(
+          '018e0000-0000-7000-8000-000000000002',
+        );
+
+        final personalOnly = repo.mapProtocolTask(
+          FamilyTask(
+            id: taskId,
+            familyGroupId: familyId,
+            name: 'Mua quà riêng',
+            description: '[PERSONAL]',
+            items: const [],
+            assignedToId: 5,
+            createById: 5,
+          ),
+        );
+        expect(personalOnly.scope, equals(TaskScope.personal));
+        expect(personalOnly.isDone, isFalse);
+
+        final personalDoneDesc = ServerpodTaskRepository.applyDescriptionTag(
+          '[PERSONAL]',
+          '[DONE]',
+          true,
+        );
+        expect(personalDoneDesc, equals('[DONE] [PERSONAL]'));
+
+        final mappedDonePersonal = repo.mapProtocolTask(
+          FamilyTask(
+            id: taskId,
+            familyGroupId: familyId,
+            name: 'Mua quà riêng',
+            description: personalDoneDesc,
+            items: const [],
+            assignedToId: 5,
+            createById: 5,
+          ),
+        );
+        expect(mappedDonePersonal.scope, equals(TaskScope.personal));
+        expect(mappedDonePersonal.isDone, isTrue);
+
+        final reverted = ServerpodTaskRepository.applyDescriptionTag(
+          personalDoneDesc,
+          '[DONE]',
+          false,
+        );
+        expect(reverted, equals('[PERSONAL]'));
+      },
+    );
+
+    test(
       'ServerpodMealPlanRepository returns empty when no active family selected',
       () async {
         final repo = ServerpodMealPlanRepository(
