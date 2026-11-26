@@ -265,6 +265,7 @@ Nằm trong `intelli_homemaker_server/lib/src/endpoints/`:
   - `getById(id)`: Xem chi tiết thực phẩm trong tủ lạnh.
   - `update(item)`: Cập nhật số lượng, đơn vị, hạn dùng (tự động xóa thông báo nhắc cũ và lập lại thông báo mới trước 3 ngày nếu có hạn sử dụng).
   - `delete(id)`: Xóa thực phẩm khỏi tủ lạnh (tự động dọn sạch các thông báo nhắc hạn đã lập lịch của thực phẩm đó).
+  - Nhắc hạn mới dùng UUID v5 theo ID mục tủ lạnh và ID người nhận để xóa đúng thông báo. Thông báo tạo trước thay đổi không có liên kết này và không thể tự nhận diện an toàn.
 - **`MealRecipeEndpoint`** (`meal_recipe_endpoint.dart`, `requireLogin => true`):
   - `create(recipe)`: Tạo công thức mới (gán creatorId tự động theo user hiện tại).
   - `getById(id)`: Đọc chi tiết công thức kèm creator và familyGroup.
@@ -299,6 +300,7 @@ Nằm trong `intelli_homemaker_server/lib/src/endpoints/`:
   - Client & Admin Integration:
     - Mobile `EditProfileScreen`: Tải avatar tự động qua `getMyAvatar`, cho phép chọn từ thiết bị hoặc ảnh mẫu (`app_image_picker.dart`), tải lên hoặc gỡ avatar qua `createUserAvatar` / `deleteUserAvatar`.
     - Admin Web (`AdminStore` & `AdminScreen`): Hiển thị thumbnail, chọn, cập nhật và xóa ảnh thực phẩm và danh mục. Lỗi tải ảnh không được lưu vào cache để lần xem sau có thể thử lại.
+    - Mobile `RecipeForm`: Chỉ tải ảnh mới khi người dùng chọn ảnh; thao tác bỏ ảnh được gửi riêng để xóa ảnh đã lưu.
 
 ### 4.2. Endpoints cho Quản trị viên (`requiredScopes => {Scope.admin}`)
 Tất cả nằm trong `intelli_homemaker_server/lib/src/endpoints/system/`:

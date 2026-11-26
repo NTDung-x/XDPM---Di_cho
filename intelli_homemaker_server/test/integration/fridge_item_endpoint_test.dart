@@ -500,6 +500,15 @@ void main() {
             expiry: expiryB,
           ),
         );
+        final session = sessionBuilder.build();
+        Future<List<ScheduledNotifyInstance>> reminders() =>
+            ScheduledNotifyInstance.db.find(
+              session,
+              where: (t) =>
+                  t.targetId.equals(aliceAppUser.id!) &
+                  t.description.equals('Thực phẩm sắp hết hạn: Sữa cùng tên'),
+            );
+        final beforeGroup2 = (await reminders()).map((n) => n.id).toSet();
         await endpoints.fridgeItem.create(
           alice.session,
           FridgeItem(
@@ -510,19 +519,46 @@ void main() {
             expiry: expiryA,
           ),
         );
+        final group2Reminder = (await reminders()).singleWhere(
+          (n) => !beforeGroup2.contains(n.id),
+        );
 
         await endpoints.fridgeItem.delete(alice.session, itemA1.id!);
 
-        final session = sessionBuilder.build();
-        final remaining = await ScheduledNotifyInstance.db.find(
-          session,
-          where: (t) =>
-              t.targetId.equals(aliceAppUser.id!) &
-              t.description.equals('Thực phẩm sắp hết hạn: Sữa cùng tên'),
-        );
+        final remaining = await reminders();
         // Còn nguyên 1 nhắc hạn của group1 (expiryB) và 1 nhắc hạn của group2 (expiryA)
         expect(remaining, hasLength(2));
+        expect(remaining.map((n) => n.id), contains(group2Reminder.id));
       },
     );
+
+    test('deleting an already expired item removes its reminder', () async {
+      final alice = await signedInAs(sessionBuilder);
+      final group = await endpoints.familyGroup.create(
+        alice.session,
+        'Expired',
+      );
+      final user = await getAppUser(alice);
+      final food = await seedFood('Expired milk');
+      final unit = await seedUnit('Carton');
+      final item = await endpoints.fridgeItem.create(
+        alice.session,
+        FridgeItem(
+          familyId: group.id!,
+          foodItemId: food.id!,
+          quantity: 1,
+          measuringUnitId: unit.id!,
+          expiry: DateTime.now().subtract(const Duration(days: 1)),
+        ),
+      );
+      await endpoints.fridgeItem.delete(alice.session, item.id!);
+      final reminders = await ScheduledNotifyInstance.db.find(
+        sessionBuilder.build(),
+        where: (t) =>
+            t.targetId.equals(user.id!) &
+            t.description.equals('Thực phẩm sắp hết hạn: Expired milk'),
+      );
+      expect(reminders, isEmpty);
+    });
   });
 }

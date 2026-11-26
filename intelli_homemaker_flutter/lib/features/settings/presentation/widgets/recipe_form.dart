@@ -36,6 +36,8 @@ class _RecipeFormState extends State<RecipeForm> {
   String? _errorMessage;
 
   Uint8List? _imageBytes;
+  bool _imageChanged = false;
+  bool _removeImage = false;
 
   final List<String> _mealTypes = [
     'Bữa sáng',
@@ -89,7 +91,7 @@ class _RecipeFormState extends State<RecipeForm> {
 
     if (recipe != null) {
       AppImageCache.getMealRecipeImage(recipe.id).then((bytes) {
-        if (bytes != null && mounted) {
+        if (bytes != null && mounted && !_imageChanged) {
           setState(() {
             _imageBytes = bytes;
           });
@@ -141,7 +143,8 @@ class _RecipeFormState extends State<RecipeForm> {
         ingredients: ingredients,
         instructions: instructions,
         imageAsset: widget.initialRecipe?.imageAsset,
-        imageBytes: _imageBytes,
+        imageBytes: _imageChanged && !_removeImage ? _imageBytes : null,
+        removeImage: _removeImage,
         lastUsed: widget.initialRecipe?.lastUsed ?? 'Vừa lưu',
         shareWithFamily: _shareWithFamily,
         isPublic: _isPublic,
@@ -265,6 +268,8 @@ class _RecipeFormState extends State<RecipeForm> {
                   if (bytes != null && mounted) {
                     setState(() {
                       _imageBytes = bytes;
+                      _imageChanged = true;
+                      _removeImage = false;
                     });
                   }
                 },
@@ -297,6 +302,8 @@ class _RecipeFormState extends State<RecipeForm> {
                                 onPressed: () {
                                   setState(() {
                                     _imageBytes = null;
+                                    _imageChanged = true;
+                                    _removeImage = true;
                                   });
                                 },
                               ),

@@ -6,6 +6,7 @@ import 'package:intelli_homemaker_server/src/services/scheduled_notify_instance_
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
+import 'package:uuid/uuid.dart' as uuid;
 
 /// API quản lý thực phẩm trong tủ lạnh gia đình ([FridgeItem]).
 ///
@@ -77,6 +78,7 @@ class FridgeItemEndpoint extends Endpoint {
       final notifications = [
         for (final member in members)
           ScheduledNotifyInstance(
+            id: _reminderId(created.id!, member.appUserId),
             description: 'Thực phẩm sắp hết hạn: $foodName',
             targetId: member.appUserId,
             scheduledAt: scheduledAt,
@@ -115,8 +117,7 @@ class FridgeItemEndpoint extends Endpoint {
         await _deleteNotificationsForItem(
           session,
           existing.familyId,
-          foodName,
-          existingExpiry: existing.expiry,
+          existing.id!,
         );
       }
 
@@ -132,6 +133,7 @@ class FridgeItemEndpoint extends Endpoint {
         final notifications = [
           for (final member in members)
             ScheduledNotifyInstance(
+              id: _reminderId(updated.id!, member.appUserId),
               description: 'Thực phẩm sắp hết hạn: $foodName',
               targetId: member.appUserId,
               scheduledAt: scheduledAt,
@@ -158,13 +160,10 @@ class FridgeItemEndpoint extends Endpoint {
 
     await _requireMembership(session, existing.familyId, currentUser.id!);
     if (existing.expiry != null) {
-      final food = await FoodItem.db.findById(session, existing.foodItemId);
-      final foodName = food?.name ?? 'Thực phẩm';
       await _deleteNotificationsForItem(
         session,
         existing.familyId,
-        foodName,
-        existingExpiry: existing.expiry,
+        existing.id!,
       );
     }
 
@@ -174,55 +173,25 @@ class FridgeItemEndpoint extends Endpoint {
   Future<void> _deleteNotificationsForItem(
     Session session,
     UuidValue familyId,
-    String foodName, {
-    DateTime? existingExpiry,
-  }) async {
-    if (existingExpiry == null) return;
+    UuidValue itemId,
+  ) async {
     final members = await _familyGroups.listMembers(session, familyId);
     final memberIds = members.map((m) => m.appUserId).toSet();
     if (memberIds.isEmpty) return;
 
-    final expectedRemindAt = existingExpiry.subtract(const Duration(days: 3));
-    final expectedDesc = 'Thực phẩm sắp hết hạn: $foodName';
-    final notis = await ScheduledNotifyInstance.db.find(
+    final reminderIds = memberIds.map((id) => _reminderId(itemId, id)).toSet();
+    await ScheduledNotifyInstance.db.deleteWhere(
       session,
-      where: (t) =>
-          t.targetId.inSet(memberIds) & t.description.equals(expectedDesc),
+      where: (t) => t.id.inSet(reminderIds),
     );
-
-    final byMember = <int, List<ScheduledNotifyInstance>>{};
-    for (final n in notis) {
-      if (n.id == null) continue;
-      byMember.putIfAbsent(n.targetId, () => []).add(n);
-    }
-
-    for (final entry in byMember.entries) {
-      final candidates = entry.value;
-      final exact = candidates.where((n) {
-        final s = n.scheduledAt;
-        if (s == null) return false;
-        return (s.difference(expectedRemindAt).inMilliseconds).abs() <= 5000;
-      }).toList();
-
-      ScheduledNotifyInstance? toDelete;
-      if (exact.isNotEmpty) {
-        toDelete = exact.first;
-      } else {
-        final clamped = candidates.where((n) {
-          final s = n.scheduledAt;
-          if (s == null) return false;
-          return expectedRemindAt.isBefore(s) && !s.isAfter(existingExpiry);
-        }).toList();
-        if (clamped.isNotEmpty) {
-          toDelete = clamped.first;
-        }
-      }
-
-      if (toDelete != null) {
-        await ScheduledNotifyInstance.db.deleteRow(session, toDelete);
-      }
-    }
   }
+
+  UuidValue _reminderId(UuidValue itemId, int memberId) => UuidValue.fromString(
+    const uuid.Uuid().v5(
+      uuid.Namespace.url.value,
+      'fridge-reminder:${itemId.uuid}:$memberId',
+    ),
+  );
 
   Future<AppUser> _requireCurrentAppUser(Session session) async {
     final authInfo = session.authenticated;

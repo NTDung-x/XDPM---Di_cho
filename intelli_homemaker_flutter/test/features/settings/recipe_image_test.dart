@@ -3,12 +3,49 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intelli_homemaker_flutter/features/settings/domain/recipe.dart';
+import 'package:intelli_homemaker_flutter/features/settings/domain/recipe_draft.dart';
 import 'package:intelli_homemaker_flutter/features/settings/presentation/widgets/recipe_card.dart';
 import 'package:intelli_homemaker_flutter/features/settings/presentation/widgets/recipe_form.dart';
 import 'package:intelli_homemaker_flutter/shared/utils/app_image_cache.dart';
 
 void main() {
   group('Recipe image widget tests', () {
+    testWidgets('removing an image sends a removal request', (tester) async {
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      RecipeDraft? saved;
+      const recipe = Recipe(id: 'test', name: 'Món ăn', mealType: 'Bữa sáng');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: RecipeForm(
+              initialRecipe: recipe,
+              onClose: () {},
+              onSave: (draft) async {
+                saved = draft;
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tải ảnh món ăn lên'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bánh kếp (Pancakes)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.close).last);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Lưu thay đổi'),
+        150,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.text('Lưu thay đổi'));
+      await tester.pump();
+      expect(saved?.removeImage, isTrue);
+    });
     testWidgets('RecipeForm displays image upload button and opens picker', (
       tester,
     ) async {

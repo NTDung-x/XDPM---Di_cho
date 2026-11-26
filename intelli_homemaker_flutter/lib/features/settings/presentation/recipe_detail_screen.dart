@@ -47,6 +47,7 @@ class RecipeDetailScreen extends StatelessWidget {
             await recipesController.updateRecipe(
               updated,
               imageBytes: draft.imageBytes,
+              removeImage: draft.removeImage,
             );
             if (bottomSheetContext.mounted) {
               Navigator.pop(bottomSheetContext);
