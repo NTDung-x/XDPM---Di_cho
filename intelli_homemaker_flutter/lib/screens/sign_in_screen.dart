@@ -6,6 +6,7 @@ import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import '../client.dart';
 import '../shared/theme/app_colors.dart';
 import '../shared/theme/app_tokens.dart';
+import '../shared/utils/app_image_cache.dart';
 import '../shared/widgets/app_button.dart';
 import 'onboarding_screen.dart';
 
@@ -63,8 +64,12 @@ class _SignInScreenState extends State<SignInScreen> {
 
   void _updateSignedInState() {
     if (!mounted) return;
+    final authenticated = _auth.isAuthenticated;
+    if (_isSignedIn && !authenticated) {
+      AppImageCache.clear();
+    }
     setState(() {
-      _isSignedIn = _auth.isAuthenticated;
+      _isSignedIn = authenticated;
     });
   }
 

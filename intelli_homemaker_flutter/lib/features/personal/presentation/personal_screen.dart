@@ -37,15 +37,18 @@ class PersonalScreen extends StatelessWidget {
   Future<void> _openTasks(BuildContext context) async {
     await tasksController.setScope(TaskScope.personal);
     if (!context.mounted) return;
-    Navigator.of(context).push<void>(
+    await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => TasksScreen(controller: tasksController),
       ),
     );
+    if (context.mounted) {
+      homeController.load();
+    }
   }
 
-  void _openFridge(BuildContext context) {
-    Navigator.of(context).push<void>(
+  Future<void> _openFridge(BuildContext context) async {
+    await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => FridgeScreen(
           controller: fridgeController,
@@ -53,6 +56,9 @@ class PersonalScreen extends StatelessWidget {
         ),
       ),
     );
+    if (context.mounted) {
+      homeController.load();
+    }
   }
 
   void _openReminders(BuildContext context) {
@@ -66,12 +72,15 @@ class PersonalScreen extends StatelessWidget {
     );
   }
 
-  void _openMealPlan(BuildContext context) {
-    Navigator.of(context).push<void>(
+  Future<void> _openMealPlan(BuildContext context) async {
+    await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => MealPlanScreen(controller: mealPlanController),
       ),
     );
+    if (context.mounted) {
+      homeController.load();
+    }
   }
 
   @override

@@ -150,10 +150,6 @@ class ServerpodFridgeRepository implements FridgeRepository {
     String? unitName,
     protocol.UuidValue? preferredUnitId,
   }) async {
-    if (preferredUnitId != null) {
-      return preferredUnitId;
-    }
-
     if (_cachedUnits == null || _cachedUnits!.isEmpty) {
       try {
         _cachedUnits = await _client.measuringUnit.list(limit: 50);
@@ -171,7 +167,14 @@ class ServerpodFridgeRepository implements FridgeRepository {
           }
         }
       }
+      if (preferredUnitId != null) {
+        return preferredUnitId;
+      }
       return _cachedUnits!.first.id!;
+    }
+
+    if (preferredUnitId != null) {
+      return preferredUnitId;
     }
 
     throw StateError('Không tìm thấy đơn vị đo lường hợp lệ trong hệ thống.');

@@ -5,6 +5,7 @@ import '../application/recipes_controller.dart';
 import '../application/settings_controller.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/utils/app_image_cache.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import 'pages/about_screen.dart';
 import 'pages/account_linking_screen.dart';
@@ -60,6 +61,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Navigator.pop(dialogContext);
               try {
                 await defaultAuthClient.signOutDevice();
+                AppImageCache.clear();
               } catch (_) {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
