@@ -121,12 +121,16 @@ class ImageEndpoint extends Endpoint {
 
   /// Avatar version mới nhất; `null` nếu chưa có ảnh.
   ///
-  /// [appUserId] bỏ trống để lấy avatar của chính người gọi; truyền vào để
-  /// xem avatar của người dùng khác (ví dụ thành viên khác trong gia đình).
+  /// [appUserId] xác định người dùng cần xem (ví dụ thành viên khác trong gia đình).
   /// Avatar không phải dữ liệu nhạy cảm nên ai đăng nhập cũng xem được.
-  Future<ByteData?> getUserAvatar(Session session, {int? appUserId}) async {
-    final id = appUserId ?? (await _currentAppUser(session)).id!;
-    return _images.loadLatest(session, ImagePaths.userAvatar(id));
+  Future<ByteData?> getUserAvatar(Session session, int appUserId) async {
+    return _images.loadLatest(session, ImagePaths.userAvatar(appUserId));
+  }
+
+  /// Avatar của chính người gọi.
+  Future<ByteData?> getMyAvatar(Session session) async {
+    final me = await _currentAppUser(session);
+    return getUserAvatar(session, me.id!);
   }
 
   // --- MealRecipe -----------------------------------------------------------

@@ -222,7 +222,7 @@ Nằm trong `intelli_homemaker_server/lib/src/services/`:
 - **`ImageService`** (`image_service.dart`):
   - Lưu ảnh trong `DatabaseCloudStorage` có id **`datacloud`** (đăng ký ở `lib/server.dart`, bảng `serverpod_cloud_storage`, không cần migration).
   - Path: `<Type>/<id>/<version>` — `FoodItem/<uuid>/<v>`, `Category/<uuid>/<v>`, `User/Avatar/<appUserId>/<v>`, `MealRecipe/<uuid>/<v>` (xem `ImagePaths`).
-  - `saveNewVersion(prefix, data)`: validate (≤ 2MB, PNG/JPEG/GIF/WebP) rồi ghi version `max + 1` (bắt đầu từ 1), rồi xóa các version cũ để chỉ giữ 5 version mới nhất (`maxVersions`).
+  - `saveNewVersion(prefix, data)`: validate (≤ 2MB, PNG/JPEG/GIF/WebP), ghi version `max + 1` với `preventOverwrite` và thử lại nếu phiên bản đã tồn tại, rồi xóa các version cũ để giữ 5 version mới nhất (`maxVersions`).
   - `latestPath(prefix)`: tìm path trùng prefix và lấy version lớn nhất.
   - `deleteAll(prefix)`: xóa mọi version của prefix; trả về số ảnh đã xóa.
   - Liệt kê path bằng SQL (`unsafeQuery`) để không tải nội dung ảnh.
@@ -298,7 +298,7 @@ Nằm trong `intelli_homemaker_server/lib/src/endpoints/`:
   - Sửa ảnh = client tạo ảnh mới (phiên bản mới, giữ tối đa 5 version mới nhất) hoặc xóa rồi tạo lại.
   - Client & Admin Integration:
     - Mobile `EditProfileScreen`: Tải avatar tự động qua `getMyAvatar`, cho phép chọn từ thiết bị hoặc ảnh mẫu (`app_image_picker.dart`), tải lên hoặc gỡ avatar qua `createUserAvatar` / `deleteUserAvatar`.
-    - Admin Web (`AdminStore` & `AdminScreen`): Hiển thị thumbnail ảnh thực phẩm bằng `Image.memory` trong danh sách, chọn ảnh và cập nhật/xóa ảnh thực phẩm trong form quản trị qua `createFoodItemImage` / `deleteFoodItemImage`.
+    - Admin Web (`AdminStore` & `AdminScreen`): Hiển thị thumbnail, chọn, cập nhật và xóa ảnh thực phẩm và danh mục. Lỗi tải ảnh không được lưu vào cache để lần xem sau có thể thử lại.
 
 ### 4.2. Endpoints cho Quản trị viên (`requiredScopes => {Scope.admin}`)
 Tất cả nằm trong `intelli_homemaker_server/lib/src/endpoints/system/`:

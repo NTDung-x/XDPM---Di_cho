@@ -45,9 +45,6 @@ class ImageService {
   ///
   /// Sau khi lưu, các version cũ vượt quá [maxVersions] bị xóa.
   ///
-  /// Hai request đồng thời cho cùng một prefix có thể ghi cùng một version
-  /// (bản ghi sau ghi đè bản trước); chấp nhận được vì chỉ admin hoặc chính
-  /// chủ tài khoản gọi.
   Future<String> saveNewVersion(
     Session session, {
     required String prefix,
@@ -55,19 +52,27 @@ class ImageService {
   }) async {
     _validate(data);
 
-    final versions = await _listVersions(session, prefix);
-    final next = versions.isEmpty
-        ? 1
-        : versions.map((v) => v.version).reduce(math.max) + 1;
-    final path = '$prefix/$next';
+    late String path;
+    while (true) {
+      final versions = await _listVersions(session, prefix);
+      final next = versions.isEmpty
+          ? 1
+          : versions.map((v) => v.version).reduce(math.max) + 1;
+      path = '$prefix/$next';
+      try {
+        await session.storage.storeFile(
+          storageId: storageId,
+          path: path,
+          byteData: data,
+          options: const StoreFileOptions(preventOverwrite: true),
+        );
+        break;
+      } on CloudStorageFileAlreadyExistsException {
+        continue;
+      }
+    }
 
-    await session.storage.storeFile(
-      storageId: storageId,
-      path: path,
-      byteData: data,
-    );
-
-    final all = [...versions, (path: path, version: next)]
+    final all = await _listVersions(session, prefix)
       ..sort((a, b) => b.version.compareTo(a.version));
     for (final old in all.skip(maxVersions)) {
       await session.storage.deleteFile(storageId: storageId, path: old.path);

@@ -13,6 +13,26 @@ import 'support/storage_helpers.dart';
 import 'test_tools/serverpod_test_tools.dart';
 
 void main() {
+  withServerpod('Concurrent image writes', (sessionBuilder, endpoints) {
+    test('uploads do not overwrite each other', () async {
+      final session = sessionBuilder.build();
+      ensureDataCloudStorage(session);
+      final images = ImageService();
+      final prefix =
+          'FoodItem/concurrent-${DateTime.now().microsecondsSinceEpoch}';
+      try {
+        final paths = await Future.wait([
+          for (var i = 0; i < 8; i++)
+            images.saveNewVersion(session, prefix: prefix, data: fakePng()),
+        ]);
+        expect(paths.toSet(), hasLength(8));
+        expect(await images.deleteAll(session, prefix), 5);
+      } finally {
+        await images.deleteAll(session, prefix);
+      }
+    });
+  }, rollbackDatabase: RollbackDatabase.disabled);
+
   withServerpod('Given ImageEndpoint', (sessionBuilder, endpoints) {
     final images = ImageService();
     final missingId = UuidValue.fromString(
