@@ -53,7 +53,9 @@ class _AdminScreenState extends State<AdminScreen> {
   void _showStoreError() {
     final message = store.errorMessage;
     if (message == null || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void navigate(AdminSection value) {
@@ -429,6 +431,7 @@ class _AdminScreenState extends State<AdminScreen> {
     final isCategory = section == AdminSection.categories;
     final hasImage = isCategory || section == AdminSection.foods;
     Uint8List? pickedImage;
+    var removeImage = false;
     final existingImage = item == null ? null : _imageLoaderFor(item)?.call();
     final result = await showDialog<bool>(
       context: context,
@@ -466,7 +469,10 @@ class _AdminScreenState extends State<AdminScreen> {
                   if (hasImage)
                     _ImagePickField(
                       existingImage: existingImage,
-                      onChanged: (bytes) => pickedImage = bytes,
+                      onChanged: (bytes) {
+                        pickedImage = bytes;
+                        removeImage = bytes == null;
+                      },
                     ),
                 ],
               ),
@@ -506,6 +512,7 @@ class _AdminScreenState extends State<AdminScreen> {
           detail: detail.text.trim(),
           extra: extra.text.trim(),
           imageBytes: pickedImage,
+          removeImage: removeImage,
         );
       }
       // Chỉ báo thành công khi server đã trả lời xong và không có lỗi; lỗi
@@ -574,6 +581,7 @@ class _ImagePickFieldState extends State<_ImagePickField> {
   String? _fileName;
   String? _error;
   bool _loadingExisting = false;
+  bool _changed = false;
 
   @override
   void initState() {
@@ -587,7 +595,7 @@ class _ImagePickFieldState extends State<_ImagePickField> {
           _loadingExisting = false;
           // Chỉ dùng làm xem trước; không gọi onChanged vì đây không phải
           // ảnh admin vừa chọn.
-          if (bytes != null) _bytes = bytes;
+          if (!_changed && bytes != null) _bytes = bytes;
         });
       });
     }
@@ -603,6 +611,7 @@ class _ImagePickFieldState extends State<_ImagePickField> {
       return;
     }
     setState(() {
+      _changed = true;
       _bytes = bytes;
       _fileName = file.name;
       _error = null;
@@ -612,6 +621,7 @@ class _ImagePickFieldState extends State<_ImagePickField> {
 
   void _clear() {
     setState(() {
+      _changed = true;
       _bytes = null;
       _fileName = null;
       _error = null;

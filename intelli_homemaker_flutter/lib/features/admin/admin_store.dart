@@ -42,33 +42,35 @@ class AdminStore extends ChangeNotifier {
   /// Dung lượng ảnh tối đa (khớp giới hạn 2MB của server).
   static const int maxImageBytes = 2 * 1024 * 1024;
 
-  /// Cache theo key 'food:<uuid>' / 'category:<uuid>' để mỗi dòng danh sách
+  /// Cache theo key `food:<uuid>` / `category:<uuid>` để mỗi dòng danh sách
   /// chỉ gọi server 1 lần, không fetch lại mỗi lần rebuild (đổi ô tìm kiếm...).
   final Map<String, Future<Uint8List?>> _imageCache = {};
 
   /// Ảnh thực phẩm (version mới nhất); `null` nếu chưa có hoặc chưa đăng nhập.
-  Future<Uint8List?> foodImage(UuidValue id) => _imageCache.putIfAbsent(
+  Future<Uint8List?> foodImage(UuidValue id) => _fetchImage(
     'food:${id.uuid}',
-    () => _fetchImage(() => client.image.getFoodItemImage(id)),
+    () => client.image.getFoodItemImage(id),
   );
 
   /// Ảnh danh mục (version mới nhất); `null` nếu chưa có hoặc chưa đăng nhập.
-  Future<Uint8List?> categoryImage(UuidValue id) => _imageCache.putIfAbsent(
+  Future<Uint8List?> categoryImage(UuidValue id) => _fetchImage(
     'category:${id.uuid}',
-    () => _fetchImage(() => client.image.getCategoryImage(id)),
+    () => client.image.getCategoryImage(id),
   );
 
   Future<Uint8List?> _fetchImage(
+    String key,
     Future<ByteData?> Function() call,
   ) async {
     if (!_connected) return null;
     try {
-      final data = await call();
-      if (data == null) return null;
-      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      return await _imageCache.putIfAbsent(key, () async {
+        final data = await call();
+        if (data == null) return null;
+        return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      });
     } catch (_) {
-      // Ảnh lỗi (mạng, quyền...) thì coi như chưa có, không chặn hiển thị
-      // danh sách vì đây chỉ là thumbnail phụ.
+      _imageCache.remove(key);
       return null;
     }
   }
@@ -125,11 +127,23 @@ class AdminStore extends ChangeNotifier {
     ]);
     categoryItems.addAll([
       AdminItem(name: 'Rau củ', detail: 'Rau xanh và củ quả', extra: ''),
-      AdminItem(name: 'Trứng & sữa', detail: 'Trứng, sữa và chế phẩm', extra: ''),
-      AdminItem(name: 'Thịt & hải sản', detail: 'Thịt tươi, cá, tôm', extra: ''),
+      AdminItem(
+        name: 'Trứng & sữa',
+        detail: 'Trứng, sữa và chế phẩm',
+        extra: '',
+      ),
+      AdminItem(
+        name: 'Thịt & hải sản',
+        detail: 'Thịt tươi, cá, tôm',
+        extra: '',
+      ),
     ]);
     recipes.addAll([
-      AdminItem(name: 'Canh cà chua trứng', detail: 'Món canh', extra: '20 phút'),
+      AdminItem(
+        name: 'Canh cà chua trứng',
+        detail: 'Món canh',
+        extra: '20 phút',
+      ),
       AdminItem(name: 'Thịt kho trứng', detail: 'Món chính', extra: '45 phút'),
       AdminItem(name: 'Salad rau củ', detail: 'Món khai vị', extra: '15 phút'),
     ]);
@@ -182,7 +196,9 @@ class AdminStore extends ChangeNotifier {
         case AdminSection.users:
           final found = await client.userAdmin.findByEmail(item.detail);
           if (found == null) {
-            throw Exception('Không tìm thấy tài khoản với email ${item.detail}.');
+            throw Exception(
+              'Không tìm thấy tài khoản với email ${item.detail}.',
+            );
           }
           if (_wantsAdmin(item.extra)) {
             await client.userAdmin.setAdminRole(found.authUserId, true);
@@ -234,11 +250,14 @@ class AdminStore extends ChangeNotifier {
     required String detail,
     required String extra,
     Uint8List? imageBytes,
+    bool removeImage = false,
   }) {
     if (!_connected) {
       item.name = name;
       item.detail = detail;
       item.extra = extra;
+      if (removeImage) item.imageBytes = null;
+      if (imageBytes != null) item.imageBytes = imageBytes;
       notifyListeners();
       return Future.value();
     }
@@ -256,6 +275,7 @@ class AdminStore extends ChangeNotifier {
             description: detail.isEmpty ? null : detail,
           );
           try {
+            if (removeImage) await client.image.deleteFoodItemImage(id);
             // Chọn ảnh mới khi sửa = thêm version mới (server giữ 5 bản).
             await _uploadImage(
               imageBytes,
@@ -273,6 +293,7 @@ class AdminStore extends ChangeNotifier {
             name,
             description: detail.isEmpty ? null : detail,
             imageBytes: imageBytes,
+            removeImage: removeImage,
           );
         case AdminSection.recipes:
         case AdminSection.overview:
@@ -315,13 +336,15 @@ class AdminStore extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    unawaited(_runRemote(() async {
-      await client.userAdmin.setBlocked(item.id!, item.active);
-      await _loadUsers();
-    }));
+    unawaited(
+      _runRemote(() async {
+        await client.userAdmin.setBlocked(item.id!, item.active);
+        await _loadUsers();
+      }),
+    );
   }
 
-  // Nối endpoint Category 
+  // Nối endpoint Category
   Future<void> createCategory(
     String name, {
     String? description,
@@ -499,9 +522,11 @@ class AdminStore extends ChangeNotifier {
     String name, {
     String? description,
     Uint8List? imageBytes,
+    bool removeImage = false,
   }) async {
     await client.categoryAdmin.update(id, name, description: description);
     try {
+      if (removeImage) await client.image.deleteCategoryImage(id);
       await _uploadImage(
         imageBytes,
         id: id,

@@ -1,7 +1,26 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'dart:typed_data';
 import 'package:intelli_homemaker_flutter/features/admin/admin_store.dart';
 
 void main() {
+  test('removing a food image clears the saved image', () async {
+    final store = AdminStore();
+    final item = AdminItem(
+      name: 'Egg',
+      detail: 'Food',
+      extra: 'item',
+      imageBytes: Uint8List.fromList([1]),
+    );
+    await store.update(
+      AdminSection.foods,
+      item,
+      name: item.name,
+      detail: item.detail,
+      extra: item.extra,
+      removeImage: true,
+    );
+    expect(item.imageBytes, isNull);
+  });
   test('catalog CRUD and search update mock data', () {
     final store = AdminStore();
     final initial = store.foods.length;

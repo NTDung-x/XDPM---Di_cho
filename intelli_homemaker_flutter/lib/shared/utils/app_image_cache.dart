@@ -52,7 +52,9 @@ class AppImageCache {
         _foodCache[foodId] = bytes;
         return bytes;
       }
-    } catch (_) {}
+    } catch (_) {
+      return null;
+    }
     _foodCache[foodId] = null;
     return null;
   }
@@ -76,7 +78,9 @@ class AppImageCache {
         _userAvatarCache[appUserId] = bytes;
         return bytes;
       }
-    } catch (_) {}
+    } catch (_) {
+      return null;
+    }
     _userAvatarCache[appUserId] = null;
     return null;
   }
@@ -101,7 +105,9 @@ class AppImageCache {
         _mealRecipeCache[recipeId] = bytes;
         return bytes;
       }
-    } catch (_) {}
+    } catch (_) {
+      return null;
+    }
     _mealRecipeCache[recipeId] = null;
     return null;
   }
