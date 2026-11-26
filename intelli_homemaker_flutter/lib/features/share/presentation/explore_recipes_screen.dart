@@ -180,7 +180,7 @@ class _ExploreRecipesScreenState extends State<ExploreRecipesScreen> {
                                         await widget.recipesController
                                             .toggleBookmark(
                                               recipe.id,
-                                              isBookmarked: true,
+                                              isBookmarked: false,
                                             );
                                         if (context.mounted) {
                                           ScaffoldMessenger.of(

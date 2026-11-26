@@ -75,7 +75,9 @@ class MyApp extends StatelessWidget {
         : MockFoodCatalogRepository();
 
     final mealRecipeRepo = isClientReady
-        ? ServerpodMealRecipeRepository()
+        ? ServerpodMealRecipeRepository(
+            activeFamilyGroupIdProvider: _activeFamilyGroupIdProvider,
+          )
         : MockMealRecipeRepository();
 
     final settingsRepo = isClientReady

@@ -58,6 +58,8 @@ class MockMealRecipeRepository implements MealRecipeRepository {
       servings: normalized.servings,
       imageAsset: normalized.imageAsset,
       authorName: 'Bạn',
+      familyGroupId: normalized.shareWithFamily ? 'mock_family' : null,
+      isPublic: normalized.isPublic,
       ingredients: normalized.ingredients,
       instructions: normalized.instructions,
     );

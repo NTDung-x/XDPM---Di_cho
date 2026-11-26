@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intelli_homemaker_flutter/features/settings/application/recipes_controller.dart';
 import 'package:intelli_homemaker_flutter/features/settings/data/meal_recipe_repository.dart';
@@ -6,6 +7,34 @@ import 'package:intelli_homemaker_flutter/features/settings/data/mock_settings_r
 import 'package:intelli_homemaker_flutter/features/settings/data/serverpod_meal_recipe_repository.dart';
 import 'package:intelli_homemaker_flutter/features/settings/domain/recipe.dart';
 import 'package:intelli_homemaker_flutter/features/settings/domain/recipe_draft.dart';
+
+class RecordingMealRecipeRepository extends MockMealRecipeRepository {
+  String? lastFamilyId;
+  final List<String> bookmarked = [];
+  final List<String> unbookmarked = [];
+
+  @override
+  Future<List<Recipe>> listFamilyRecipes(
+    String familyId, {
+    int? limit,
+    int? offset,
+  }) {
+    lastFamilyId = familyId;
+    return super.listFamilyRecipes(familyId, limit: limit, offset: offset);
+  }
+
+  @override
+  Future<bool> bookmarkRecipe(String id) async {
+    bookmarked.add(id);
+    return super.bookmarkRecipe(id);
+  }
+
+  @override
+  Future<bool> unbookmarkRecipe(String id) async {
+    unbookmarked.add(id);
+    return super.unbookmarkRecipe(id);
+  }
+}
 
 class UnsupportedMealRecipeRepository implements MealRecipeRepository {
   @override
@@ -277,6 +306,95 @@ void main() {
         );
 
         failingCtrl.dispose();
+      },
+    );
+
+    test(
+      'setScope(family) resolves activeFamilyIdProvider and toggleBookmark saves when not bookmarked',
+      () async {
+        final spyRepo = RecordingMealRecipeRepository();
+        String? activeFamily = 'fam-1';
+        final scopedCtrl = RecipesController(
+          repository: settingsRepo,
+          mealRecipeRepository: spyRepo,
+          activeFamilyIdProvider: () => activeFamily,
+        );
+
+        await scopedCtrl.setScope(RecipeScope.family);
+        expect(spyRepo.lastFamilyId, 'fam-1');
+        expect(scopedCtrl.activeFamilyId, 'fam-1');
+
+        scopedCtrl.setFamilyId('fam-2');
+        await scopedCtrl.load();
+        expect(spyRepo.lastFamilyId, 'fam-2');
+
+        await scopedCtrl.toggleBookmark('rec-99', isBookmarked: false);
+        expect(spyRepo.bookmarked, ['rec-99']);
+        expect(spyRepo.unbookmarked, isEmpty);
+
+        await scopedCtrl.toggleBookmark('rec-99', isBookmarked: true);
+        expect(spyRepo.unbookmarked, ['rec-99']);
+
+        scopedCtrl.dispose();
+      },
+    );
+
+    test(
+      'parseIngredientEntry extracts quantity and clean food name for formatted strings',
+      () {
+        final p1 = ServerpodMealRecipeRepository.parseIngredientEntry(
+          '1.0 Trứng',
+        );
+        expect(p1.quantity, 1.0);
+        expect(p1.name, 'Trứng');
+
+        final p2 = ServerpodMealRecipeRepository.parseIngredientEntry(
+          '2,5 Thịt bò',
+        );
+        expect(p2.quantity, 2.5);
+        expect(p2.name, 'Thịt bò');
+
+        final p3 = ServerpodMealRecipeRepository.parseIngredientEntry(
+          'Hành lá',
+        );
+        expect(p3.quantity, 1.0);
+        expect(p3.name, 'Hành lá');
+      },
+    );
+
+    test(
+      'addRecipe and updateRecipe throw RecipeImageSyncException when image upload or delete fails',
+      () async {
+        final ctrl = RecipesController(
+          repository: settingsRepo,
+          mealRecipeRepository: mealRecipeRepo,
+          uploadRecipeImage: (_, _) async => throw Exception('Upload lỗi'),
+          deleteRecipeImage: (_) async => throw Exception('Delete lỗi'),
+        );
+        await ctrl.load();
+
+        await expectLater(
+          ctrl.addRecipe(
+            RecipeDraft(
+              name: 'Trứng hấp',
+              mealType: 'Bữa sáng',
+              ingredients: const ['Trứng'],
+              instructions: const ['Hấp chín'],
+              imageBytes: Uint8List.fromList([1, 2, 3]),
+            ),
+          ),
+          throwsA(isA<RecipeImageSyncException>()),
+        );
+        // Metadata đã được lưu và thêm vào danh sách
+        expect(ctrl.recipes.any((r) => r.name == 'Trứng hấp'), isTrue);
+
+        final target = ctrl.recipes.first;
+        await expectLater(
+          ctrl.updateRecipe(target, removeImage: true),
+          throwsA(isA<RecipeImageSyncException>()),
+        );
+
+        ctrl.dispose();
       },
     );
   });

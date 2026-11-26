@@ -95,6 +95,9 @@ class _AppShellState extends State<AppShell> {
     _recipesController = RecipesController(
       repository: widget.settingsRepository,
       mealRecipeRepository: widget.mealRecipeRepository,
+      activeFamilyIdProvider: widget.familyRepository != null
+          ? () => _familySpacesController.selectedSpaceId
+          : null,
     );
     _recipesController.load();
 
@@ -119,6 +122,8 @@ class _AppShellState extends State<AppShell> {
       _fridgeController.load();
       _mealPlanController.load();
       _tasksController.load();
+      _recipesController.setFamilyId(currentId);
+      _recipesController.load();
       _homeController.load();
     }
   }

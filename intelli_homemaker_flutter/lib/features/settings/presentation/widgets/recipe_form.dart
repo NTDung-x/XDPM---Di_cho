@@ -30,6 +30,8 @@ class _RecipeFormState extends State<RecipeForm> {
   late TextEditingController _instructionsController;
   late TextEditingController _prepTimeController;
   late String _mealType;
+  bool _shareWithFamily = false;
+  bool _isPublic = false;
   bool _isSubmitting = false;
   String? _errorMessage;
 
@@ -82,6 +84,8 @@ class _RecipeFormState extends State<RecipeForm> {
     if (!_mealTypes.contains(_mealType)) {
       _mealTypes.insert(0, _mealType);
     }
+    _shareWithFamily = recipe?.familyGroupId != null;
+    _isPublic = recipe?.isPublic ?? false;
 
     if (recipe != null) {
       AppImageCache.getMealRecipeImage(recipe.id).then((bytes) {
@@ -139,6 +143,8 @@ class _RecipeFormState extends State<RecipeForm> {
         imageAsset: widget.initialRecipe?.imageAsset,
         imageBytes: _imageBytes,
         lastUsed: widget.initialRecipe?.lastUsed ?? 'Vừa lưu',
+        shareWithFamily: _shareWithFamily,
+        isPublic: _isPublic,
       );
       await widget.onSave(draft);
     } catch (e) {
@@ -412,7 +418,36 @@ class _RecipeFormState extends State<RecipeForm> {
                   hintText: 'Đảo gạo trên chảo\nThêm nước dùng\nTrộn phô mai',
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
+              Material(
+                color: Colors.transparent,
+                child: Column(
+                  children: [
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Chia sẻ với gia đình'),
+                      subtitle: const Text(
+                        'Thành viên trong nhóm gia đình hiện tại đều xem được',
+                      ),
+                      value: _shareWithFamily,
+                      activeTrackColor: AppColors.primary,
+                      onChanged: (value) =>
+                          setState(() => _shareWithFamily = value),
+                    ),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Công khai cho cộng đồng'),
+                      subtitle: const Text(
+                        'Hiển thị trong mục Khám phá công thức',
+                      ),
+                      value: _isPublic,
+                      activeTrackColor: AppColors.primary,
+                      onChanged: (value) => setState(() => _isPublic = value),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 height: 48,

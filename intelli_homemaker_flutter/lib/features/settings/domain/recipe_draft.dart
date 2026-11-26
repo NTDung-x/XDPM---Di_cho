@@ -9,6 +9,8 @@ class RecipeDraft {
     this.prepTimeMinutes,
     this.servings,
     this.lastUsed,
+    this.shareWithFamily = false,
+    this.isPublic = false,
     this.ingredients = const [],
     this.instructions = const [],
   });
@@ -20,6 +22,8 @@ class RecipeDraft {
   final int? prepTimeMinutes;
   final int? servings;
   final String? lastUsed;
+  final bool shareWithFamily;
+  final bool isPublic;
   final List<String> ingredients;
   final List<String> instructions;
 
@@ -39,6 +43,8 @@ class RecipeDraft {
       prepTimeMinutes: prepTimeMinutes,
       servings: servings,
       lastUsed: lastUsed,
+      shareWithFamily: shareWithFamily,
+      isPublic: isPublic,
       ingredients: ingredients
           .map((i) => i.trim())
           .where((i) => i.isNotEmpty)

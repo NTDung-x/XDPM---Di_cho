@@ -40,6 +40,13 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
           try {
             await widget.recipesController.addRecipe(draft);
             if (sheetContext.mounted) Navigator.pop(sheetContext);
+          } on RecipeImageSyncException catch (e) {
+            if (sheetContext.mounted) Navigator.pop(sheetContext);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(e.message)),
+              );
+            }
           } catch (e) {
             final msg = e is UnsupportedError
                 ? (e.message ?? 'Server chưa hỗ trợ tạo công thức.')

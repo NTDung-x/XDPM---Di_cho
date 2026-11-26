@@ -36,6 +36,12 @@ class RecipeDetailScreen extends StatelessWidget {
             ingredients: draft.ingredients,
             instructions: draft.instructions,
             lastUsed: draft.lastUsed,
+            familyGroupId: draft.shareWithFamily
+                ? (currentRecipe.familyGroupId ??
+                      recipesController.activeFamilyId)
+                : null,
+            clearFamilyGroupId: !draft.shareWithFamily,
+            isPublic: draft.isPublic,
           );
           try {
             await recipesController.updateRecipe(
@@ -44,6 +50,15 @@ class RecipeDetailScreen extends StatelessWidget {
             );
             if (bottomSheetContext.mounted) {
               Navigator.pop(bottomSheetContext);
+            }
+          } on RecipeImageSyncException catch (e) {
+            if (bottomSheetContext.mounted) {
+              Navigator.pop(bottomSheetContext);
+            }
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(e.message)),
+              );
             }
           } catch (e) {
             final msg = e is UnsupportedError

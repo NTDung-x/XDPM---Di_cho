@@ -5,9 +5,13 @@ import '../domain/recipe_draft.dart';
 import 'meal_recipe_repository.dart';
 
 class ServerpodMealRecipeRepository implements MealRecipeRepository {
-  ServerpodMealRecipeRepository({this.client});
+  ServerpodMealRecipeRepository({
+    this.client,
+    this.activeFamilyGroupIdProvider,
+  });
 
   final Client? client;
+  final UuidValue? Function()? activeFamilyGroupIdProvider;
   Client get _client => client ?? app_client.client;
 
   @override
@@ -26,36 +30,114 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
     }
   }
 
+  static String _formatIngredient(FoodItemInstance instance) =>
+      '${instance.quantity > 0 ? '${instance.quantity} ' : ''}${instance.foodItem?.name ?? 'Nguyên liệu'}';
+
+  static ({double quantity, String name}) parseIngredientEntry(String raw) {
+    final trimmed = raw.trim();
+    final match = RegExp(r'^(\d+(?:[.,]\d+)?)\s+(.+)$').firstMatch(trimmed);
+    if (match != null) {
+      final qty = double.tryParse(match.group(1)!.replaceAll(',', '.')) ?? 1.0;
+      return (quantity: qty > 0 ? qty : 1.0, name: match.group(2)!.trim());
+    }
+    return (quantity: 1.0, name: trimmed);
+  }
+
+  Future<List<FoodItemInstance>> _resolveIngredientsForNames(
+    List<String> names, {
+    List<FoodItemInstance>? existingInstances,
+  }) async {
+    final existingByFormatted = <String, FoodItemInstance>{};
+    final existingByFoodName = <String, FoodItemInstance>{};
+    if (existingInstances != null) {
+      for (final inst in existingInstances) {
+        existingByFormatted[_formatIngredient(inst).trim().toLowerCase()] =
+            inst;
+        final foodName = inst.foodItem?.name.trim().toLowerCase();
+        if (foodName != null && foodName.isNotEmpty) {
+          existingByFoodName[foodName] = inst;
+        }
+      }
+    }
+
+    final foodPool = await _client.foodItem.search(limit: 100);
+    final instances = <FoodItemInstance>[];
+
+    for (final rawLine in names) {
+      final cleaned = rawLine.trim();
+      if (cleaned.isEmpty) continue;
+
+      final exactFormatted = existingByFormatted[cleaned.toLowerCase()];
+      if (exactFormatted != null) {
+        instances.add(exactFormatted);
+        continue;
+      }
+
+      final parsed = parseIngredientEntry(cleaned);
+      final target = parsed.name.toLowerCase();
+      if (target.isEmpty) continue;
+
+      final existingMatch = existingByFoodName[target];
+      if (existingMatch != null) {
+        instances.add(existingMatch.copyWith(quantity: parsed.quantity));
+        continue;
+      }
+
+      FoodItem? resolved;
+      for (final f in foodPool) {
+        if (f.name.trim().toLowerCase() == target) {
+          resolved = f;
+          break;
+        }
+      }
+      resolved ??= foodPool
+          .where((f) => f.name.toLowerCase().contains(target))
+          .firstOrNull;
+
+      if (resolved == null) {
+        try {
+          final matches = await _client.foodItem.search(
+            query: parsed.name,
+            limit: 10,
+          );
+          if (matches.isNotEmpty) {
+            resolved =
+                matches
+                    .where((f) => f.name.trim().toLowerCase() == target)
+                    .firstOrNull ??
+                matches.first;
+          }
+        } catch (_) {}
+      }
+
+      if (resolved == null) {
+        throw StateError(
+          'Không tìm thấy thực phẩm "${parsed.name}" trong danh mục.',
+        );
+      }
+
+      instances.add(
+        FoodItemInstance(foodItem: resolved, quantity: parsed.quantity),
+      );
+    }
+
+    if (instances.isEmpty) {
+      if (existingInstances != null && existingInstances.isNotEmpty) {
+        return existingInstances;
+      }
+      if (foodPool.isNotEmpty) {
+        return [FoodItemInstance(foodItem: foodPool.first, quantity: 1)];
+      }
+      throw StateError('Danh mục thực phẩm trống, chưa thể tạo nguyên liệu.');
+    }
+
+    return instances;
+  }
+
   @override
   Future<Recipe> createRecipe(RecipeDraft draft) async {
     final normalized = draft.normalized();
-
-    // Tìm food items khả dụng cho nguyên liệu
-    final foodList = await _client.foodItem.search(limit: 20);
-    final defaultFood = foodList.isNotEmpty
-        ? foodList.first
-        : FoodItem(
-            id: UuidValue.fromString('018dc3f0-0000-7000-8000-000000000001'),
-            name: 'Nguyên liệu',
-          );
-
-    final instances = <FoodItemInstance>[];
-    if (normalized.ingredients.isNotEmpty) {
-      for (final ing in normalized.ingredients) {
-        final match = foodList.where(
-          (f) => f.name.toLowerCase() == ing.toLowerCase(),
-        );
-        instances.add(
-          FoodItemInstance(
-            foodItem: match.isNotEmpty ? match.first : defaultFood,
-            quantity: 1,
-          ),
-        );
-      }
-    } else {
-      instances.add(FoodItemInstance(foodItem: defaultFood, quantity: 1));
-    }
-
+    final instances = await _resolveIngredientsForNames(normalized.ingredients);
     final steps = normalized.instructions.isNotEmpty
         ? normalized.instructions
               .map((s) => MealRecipeStep(description: s))
@@ -68,6 +150,10 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
         mealType: normalized.mealType,
         prepTimeMinutes: normalized.prepTimeMinutes,
         servings: normalized.servings,
+        familyGroupId: normalized.shareWithFamily
+            ? activeFamilyGroupIdProvider?.call()
+            : null,
+        isPublic: normalized.isPublic,
         ingredients: instances,
         step: steps,
       ),
@@ -81,12 +167,36 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
     final existing = await _client.mealRecipe.getById(
       UuidValue.fromString(recipe.id),
     );
+    final existingFormatted = existing.ingredients
+        .map(_formatIngredient)
+        .toList();
+    final ingredientsChanged =
+        recipe.ingredients.length != existingFormatted.length ||
+        Iterable<int>.generate(recipe.ingredients.length).any(
+          (i) => recipe.ingredients[i].trim() != existingFormatted[i].trim(),
+        );
+    final ingredients = ingredientsChanged && recipe.ingredients.isNotEmpty
+        ? await _resolveIngredientsForNames(
+            recipe.ingredients,
+            existingInstances: existing.ingredients,
+          )
+        : existing.ingredients;
+    final UuidValue? familyGroupId;
+    if (recipe.familyGroupId != null && recipe.familyGroupId!.isNotEmpty) {
+      familyGroupId = UuidValue.fromString(recipe.familyGroupId!);
+    } else {
+      familyGroupId = null;
+    }
+
     final updated = await _client.mealRecipe.update(
       existing.copyWith(
         name: recipe.name,
         mealType: recipe.mealType,
         prepTimeMinutes: recipe.prepTimeMinutes,
         servings: recipe.servings,
+        familyGroupId: familyGroupId,
+        isPublic: recipe.isPublic,
+        ingredients: ingredients,
         step: recipe.instructions.isNotEmpty
             ? recipe.instructions
                   .map((s) => MealRecipeStep(description: s))
@@ -161,12 +271,7 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
   Recipe _mapRecipe(MealRecipe r) {
     final id = r.id?.uuid ?? '';
     final shortId = id.length > 8 ? id.substring(0, 8) : id;
-    final ingredientsList = r.ingredients
-        .map(
-          (i) =>
-              '${i.quantity > 0 ? '${i.quantity} ' : ''}${i.foodItem?.name ?? 'Nguyên liệu'}',
-        )
-        .toList();
+    final ingredientsList = r.ingredients.map(_formatIngredient).toList();
     final stepsList = r.step.map((s) => s.description ?? '').toList();
 
     final resolvedCreator = (r.creatorName?.trim().isNotEmpty ?? false)
@@ -180,6 +285,8 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
       prepTimeMinutes: r.prepTimeMinutes,
       servings: r.servings,
       authorName: resolvedCreator,
+      familyGroupId: r.familyGroupId?.uuid,
+      isPublic: r.isPublic,
       ingredients: ingredientsList,
       instructions: stepsList,
       lastUsed: r.createdAt?.toIso8601String().substring(0, 10),
