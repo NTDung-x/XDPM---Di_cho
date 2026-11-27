@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intelli_homemaker_client/intelli_homemaker_client.dart'
+    show UuidValue;
 
 import '../../shared/theme/app_theme.dart';
 import '../../shared/widgets/app_button.dart';
@@ -418,90 +420,197 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 
   Future<void> editItem([AdminItem? item]) async {
+    final isFood = section == AdminSection.foods;
+    final isCategory = section == AdminSection.categories;
     final name = TextEditingController(text: item?.name);
     final detail = TextEditingController(text: item?.detail);
-    final extra = TextEditingController(text: item?.extra);
+    final initialFoodDesc =
+        item?.description ??
+        (item == null ||
+                item.extra == 'Thực phẩm hệ thống' ||
+                item.extra == 'Hệ thống'
+            ? ''
+            : item.extra);
+    final extra = TextEditingController(
+      text: isFood ? initialFoodDesc : item?.extra,
+    );
     final form = GlobalKey<FormState>();
     final labels = switch (section) {
       AdminSection.users => ['Họ và tên', 'Email', 'Vai trò'],
-      AdminSection.foods => ['Tên thực phẩm', 'Nhóm thực phẩm', 'Đơn vị'],
+      AdminSection.foods => ['Tên thực phẩm', 'Danh mục', 'Mô tả (tùy chọn)'],
       AdminSection.categories => ['Tên danh mục', 'Mô tả'],
       _ => ['Tên công thức', 'Loại món', 'Thời gian'],
     };
-    final isCategory = section == AdminSection.categories;
-    final hasImage = isCategory || section == AdminSection.foods;
+
+    final categoryOptions = <({String key, String label, String? uuidStr})>[
+      const (key: '', label: 'Chưa phân loại', uuidStr: null),
+      if (store.categories.isNotEmpty)
+        for (final c in store.categories)
+          (
+            key: c.id?.uuid ?? c.name,
+            label: c.name,
+            uuidStr: c.id?.uuid,
+          )
+      else
+        for (final c in store.categoryItems)
+          (
+            key: c.id?.uuid ?? c.name,
+            label: c.name,
+            uuidStr: c.id?.uuid,
+          ),
+    ];
+
+    var selectedCategoryKey = '';
+    if (isFood && item != null) {
+      final matchById = item.categoryId == null
+          ? null
+          : categoryOptions
+                .where((o) => o.uuidStr == item.categoryId!.uuid)
+                .firstOrNull;
+      if (matchById != null) {
+        selectedCategoryKey = matchById.key;
+      } else {
+        final itemCatName = item.detail.trim().toLowerCase();
+        final matchByName = categoryOptions
+            .where((o) => o.label.trim().toLowerCase() == itemCatName)
+            .firstOrNull;
+        if (matchByName != null) {
+          selectedCategoryKey = matchByName.key;
+        }
+      }
+    }
+
+    final hasImage = isCategory || isFood;
     Uint8List? pickedImage;
     var removeImage = false;
     final existingImage = item == null ? null : _imageLoaderFor(item)?.call();
     final result = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          '${item == null ? 'Thêm' : 'Chỉnh sửa'} ${_titles[section.index].toLowerCase()}',
-        ),
-        content: SizedBox(
-          width: 420,
-          child: Form(
-            key: form,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final entry in [
-                    (name, labels[0]),
-                    (detail, labels[1]),
-                    if (labels.length > 2) (extra, labels[2]),
-                  ])
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(
+            '${item == null ? 'Thêm' : 'Chỉnh sửa'} ${_titles[section.index].toLowerCase()}',
+          ),
+          content: SizedBox(
+            width: 420,
+            child: Form(
+              key: form,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: TextFormField(
-                        controller: entry.$1,
-                        decoration: InputDecoration(labelText: entry.$2),
-                        validator: (value) {
-                          // Mô tả của danh mục không bắt buộc.
-                          if (isCategory && entry.$1 == detail) return null;
-                          return value == null || value.trim().isEmpty
-                              ? 'Vui lòng nhập ${entry.$2.toLowerCase()}'
-                              : null;
-                        },
+                        controller: name,
+                        decoration: InputDecoration(labelText: labels[0]),
+                        validator: (value) =>
+                            value == null || value.trim().isEmpty
+                            ? 'Vui lòng nhập ${labels[0].toLowerCase()}'
+                            : null,
                       ),
                     ),
-                  if (hasImage)
-                    _ImagePickField(
-                      existingImage: existingImage,
-                      onChanged: (bytes) {
-                        pickedImage = bytes;
-                        removeImage = bytes == null;
-                      },
-                    ),
-                ],
+                    if (isFood)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: selectedCategoryKey,
+                          decoration: InputDecoration(labelText: labels[1]),
+                          items: categoryOptions
+                              .map(
+                                (o) => DropdownMenuItem<String>(
+                                  value: o.key,
+                                  child: Text(o.label),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (value) {
+                            setDialogState(() {
+                              selectedCategoryKey = value ?? '';
+                            });
+                          },
+                        ),
+                      )
+                    else
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: TextFormField(
+                          controller: detail,
+                          decoration: InputDecoration(labelText: labels[1]),
+                          validator: (value) {
+                            // Mô tả của danh mục không bắt buộc.
+                            if (isCategory) return null;
+                            return value == null || value.trim().isEmpty
+                                ? 'Vui lòng nhập ${labels[1].toLowerCase()}'
+                                : null;
+                          },
+                        ),
+                      ),
+                    if (labels.length > 2)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: TextFormField(
+                          controller: extra,
+                          decoration: InputDecoration(labelText: labels[2]),
+                          validator: (value) {
+                            if (isFood) return null;
+                            return value == null || value.trim().isEmpty
+                                ? 'Vui lòng nhập ${labels[2].toLowerCase()}'
+                                : null;
+                          },
+                        ),
+                      ),
+                    if (hasImage)
+                      _ImagePickField(
+                        existingImage: existingImage,
+                        onChanged: (bytes) {
+                          pickedImage = bytes;
+                          removeImage = bytes == null;
+                        },
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (form.currentState!.validate()) Navigator.pop(context, true);
+              },
+              child: const Text('Lưu'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (form.currentState!.validate()) Navigator.pop(context, true);
-            },
-            child: const Text('Lưu'),
-          ),
-        ],
       ),
     );
     if (result == true) {
+      final selectedOption = categoryOptions
+          .where((o) => o.key == selectedCategoryKey)
+          .firstOrNull;
+      final selectedCategoryLabel = selectedOption?.label ?? 'Chưa phân loại';
+      final selectedCategoryUuid = selectedOption?.uuidStr == null
+          ? null
+          : UuidValue.fromString(selectedOption!.uuidStr!);
       if (item == null) {
         await store.add(
           section,
           AdminItem(
             name: name.text.trim(),
-            detail: detail.text.trim(),
-            extra: extra.text.trim(),
+            detail: isFood ? selectedCategoryLabel : detail.text.trim(),
+            extra: isFood
+                ? (extra.text.trim().isEmpty
+                      ? 'Thực phẩm hệ thống'
+                      : extra.text.trim())
+                : extra.text.trim(),
             imageBytes: pickedImage,
+            categoryId: isFood ? selectedCategoryUuid : null,
+            description: isFood ? extra.text.trim() : null,
           ),
         );
       } else {
@@ -509,10 +618,17 @@ class _AdminScreenState extends State<AdminScreen> {
           section,
           item,
           name: name.text.trim(),
-          detail: detail.text.trim(),
-          extra: extra.text.trim(),
+          detail: isFood ? selectedCategoryLabel : detail.text.trim(),
+          extra: isFood
+              ? (extra.text.trim().isEmpty
+                    ? 'Thực phẩm hệ thống'
+                    : extra.text.trim())
+              : extra.text.trim(),
           imageBytes: pickedImage,
           removeImage: removeImage,
+          categoryId: isFood ? selectedCategoryUuid : null,
+          description: isFood ? extra.text.trim() : null,
+          updateCategoryLink: isFood,
         );
       }
       // Chỉ báo thành công khi server đã trả lời xong và không có lỗi; lỗi
@@ -948,7 +1064,11 @@ class _ItemRow extends StatelessWidget {
           item.name,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        subtitle: Text('${item.detail} · ${item.extra}'),
+        subtitle: Text(
+          item.extra.trim().isEmpty
+              ? item.detail
+              : '${item.detail} · ${item.extra}',
+        ),
         trailing: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [

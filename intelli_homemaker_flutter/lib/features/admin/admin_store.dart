@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' hide Category;
 import 'package:intelli_homemaker_client/intelli_homemaker_client.dart';
 
 import '../../client.dart';
+import '../../shared/utils/catalog_fetch_helper.dart';
 
 enum AdminSection { overview, users, foods, categories, recipes }
 
@@ -15,6 +16,8 @@ class AdminItem {
     required this.extra,
     this.active = true,
     this.imageBytes,
+    this.categoryId,
+    this.description,
   });
 
   UuidValue? id;
@@ -22,6 +25,8 @@ class AdminItem {
   String detail;
   String extra;
   bool active;
+  UuidValue? categoryId;
+  String? description;
 
   /// Ảnh admin vừa chọn khi tạo/sửa. Chỉ dùng để đẩy lên server sau khi bản
   /// ghi đã có id; không được đọc lại từ server.
@@ -172,10 +177,10 @@ class AdminStore extends ChangeNotifier {
     if (!_connected) return;
     errorMessage = null;
     try {
+      await _loadCategories();
       await Future.wait([
         _loadUsers(),
         _loadFoods(),
-        _loadCategories(),
         _loadMeasuringUnits(),
         _loadRecipes(),
       ]);
@@ -205,12 +210,21 @@ class AdminStore extends ChangeNotifier {
           }
           await _loadUsers();
         case AdminSection.foods:
-          // 1) Tạo thực phẩm, 2) lấy id từ response, 3) đẩy ảnh theo id đó.
+          // 1) Tạo thực phẩm, 2) gán danh mục thật nếu có, 3) đẩy ảnh theo id.
+          final matchedCat = _resolveCategory(
+            categoryId: item.categoryId,
+            categoryName: item.detail,
+          );
+          final resolvedDesc = _resolveFoodDescription(
+            explicitDescription: item.description,
+            detail: item.detail,
+            extra: item.extra,
+            matchedCategory: matchedCat,
+          );
           final created = await client.foodItemAdmin.create(
             item.name,
-            description: item.detail.isEmpty ? null : item.detail,
+            description: resolvedDesc,
           );
-          final matchedCat = _findCategoryByName(item.detail);
           if (matchedCat?.id != null && created.id != null) {
             await client.categoryAdmin.assignFoodItem(
               matchedCat!.id!,
@@ -251,11 +265,16 @@ class AdminStore extends ChangeNotifier {
     required String extra,
     Uint8List? imageBytes,
     bool removeImage = false,
+    UuidValue? categoryId,
+    String? description,
+    bool updateCategoryLink = false,
   }) {
     if (!_connected) {
       item.name = name;
       item.detail = detail;
       item.extra = extra;
+      if (updateCategoryLink) item.categoryId = categoryId;
+      if (description != null) item.description = description;
       if (removeImage) item.imageBytes = null;
       if (imageBytes != null) item.imageBytes = imageBytes;
       notifyListeners();
@@ -269,11 +288,28 @@ class AdminStore extends ChangeNotifier {
           await client.userAdmin.setAdminRole(id, _wantsAdmin(extra));
           await _loadUsers();
         case AdminSection.foods:
+          final matchedCat = _resolveCategory(
+            categoryId: categoryId,
+            categoryName: detail,
+          );
+          final resolvedDesc = _resolveFoodDescription(
+            explicitDescription: description,
+            detail: detail,
+            extra: extra,
+            matchedCategory: matchedCat,
+          );
           await client.foodItemAdmin.update(
             id,
             name,
-            description: detail.isEmpty ? null : detail,
+            description: resolvedDesc,
           );
+          if (updateCategoryLink || matchedCat != null) {
+            await _syncFoodCategoryLink(
+              foodId: id,
+              oldCategoryId: item.categoryId,
+              newCategoryId: categoryId ?? matchedCat?.id,
+            );
+          }
           try {
             if (removeImage) await client.image.deleteFoodItemImage(id);
             // Chọn ảnh mới khi sửa = thêm version mới (server giữ 5 bản).
@@ -323,6 +359,7 @@ class AdminStore extends ChangeNotifier {
           // Server tự xóa mọi version ảnh của danh mục.
           await client.categoryAdmin.delete(id);
           await _loadCategories();
+          await _loadFoods();
         case AdminSection.recipes:
         case AdminSection.overview:
           break;
@@ -435,23 +472,37 @@ class AdminStore extends ChangeNotifier {
   }
 
   Future<void> _loadFoods() async {
-    final list = await client.foodItem.search(limit: 100);
+    final list = await fetchAllFoodItems(client);
+    if (categories.isEmpty) {
+      await _loadCategories();
+    }
+    final categoryByFoodId = await fetchPrimaryCategoryByFoodId(
+      client,
+      categories,
+    );
     foods
       ..clear()
       ..addAll(
-        list.map(
-          (f) => AdminItem(
+        list.map((f) {
+          final foodUuid = f.id?.uuid;
+          final cat = foodUuid == null ? null : categoryByFoodId[foodUuid];
+          final desc = f.description?.trim();
+          return AdminItem(
             id: f.id,
             name: f.name,
-            detail: f.description ?? 'Thực phẩm hệ thống',
-            extra: 'Hệ thống',
-          ),
-        ),
+            detail: cat?.name ?? 'Chưa phân loại',
+            extra: (desc != null && desc.isNotEmpty)
+                ? desc
+                : 'Thực phẩm hệ thống',
+            categoryId: cat?.id,
+            description: desc,
+          );
+        }),
       );
   }
 
   Future<void> _loadCategories() async {
-    final list = await client.category.search(limit: 100);
+    final list = await fetchAllCategories(client);
     categories
       ..clear()
       ..addAll(list);
@@ -536,6 +587,7 @@ class AdminStore extends ChangeNotifier {
     } finally {
       _imageCache.remove('category:${id.uuid}');
       await _loadCategories();
+      await _loadFoods();
     }
   }
 
@@ -570,6 +622,63 @@ class AdminStore extends ChangeNotifier {
       errorMessage = _readableError(e);
     }
     notifyListeners();
+  }
+
+  Category? _resolveCategory({
+    UuidValue? categoryId,
+    required String categoryName,
+  }) {
+    if (categoryId != null) {
+      for (final c in categories) {
+        if (c.id?.uuid == categoryId.uuid) return c;
+      }
+    }
+    return _findCategoryByName(categoryName);
+  }
+
+  String? _resolveFoodDescription({
+    String? explicitDescription,
+    required String detail,
+    required String extra,
+    required Category? matchedCategory,
+  }) {
+    final explicit = explicitDescription?.trim();
+    if (explicit != null) {
+      return explicit.isEmpty ? null : explicit;
+    }
+    if (matchedCategory == null && detail.trim().isNotEmpty) {
+      final d = detail.trim();
+      if (d != 'Chưa phân loại') return d;
+    }
+    final fallbackExtra = extra.trim();
+    if (fallbackExtra.isNotEmpty &&
+        fallbackExtra != 'Thực phẩm hệ thống' &&
+        fallbackExtra != 'Hệ thống') {
+      return fallbackExtra;
+    }
+    return null;
+  }
+
+  Future<void> _syncFoodCategoryLink({
+    required UuidValue foodId,
+    required UuidValue? oldCategoryId,
+    required UuidValue? newCategoryId,
+  }) async {
+    if (oldCategoryId?.uuid == newCategoryId?.uuid) return;
+    if (oldCategoryId != null) {
+      try {
+        await client.categoryAdmin.removeFoodItem(oldCategoryId, foodId);
+      } catch (e) {
+        final msg = e.toString();
+        if (!msg.contains('404') &&
+            !msg.contains('không nằm trong danh mục')) {
+          rethrow;
+        }
+      }
+    }
+    if (newCategoryId != null) {
+      await client.categoryAdmin.assignFoodItem(newCategoryId, foodId);
+    }
   }
 
   Category? _findCategoryByName(String name) {
