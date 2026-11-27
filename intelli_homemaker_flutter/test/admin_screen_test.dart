@@ -42,6 +42,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rau củ').last);
     await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(DropdownButtonFormField<String>, 'Đơn vị'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('kg').last);
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Mô tả (tùy chọn)'),
       'Bí đỏ tươi',
@@ -49,7 +55,7 @@ void main() {
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
     expect(find.text('Bí đỏ'), findsOneWidget);
-    expect(find.text('Rau củ · Bí đỏ tươi'), findsOneWidget);
+    expect(find.text('Rau củ · kg · Bí đỏ tươi'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'không tồn tại');
     await tester.pumpAndSettle();
     expect(find.text('Không tìm thấy dữ liệu phù hợp.'), findsOneWidget);

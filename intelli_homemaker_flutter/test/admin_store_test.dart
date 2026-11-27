@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'dart:typed_data';
 import 'package:intelli_homemaker_client/intelli_homemaker_client.dart';
 import 'package:intelli_homemaker_flutter/features/admin/admin_store.dart';
+import 'package:intelli_homemaker_flutter/shared/utils/catalog_fetch_helper.dart';
 
 void main() {
   test('removing a food image clears the saved image', () async {
@@ -77,28 +78,56 @@ void main() {
     },
   );
 
-  test('food update preserves categoryId and description when changed', () async {
-    final store = AdminStore();
-    final catId = UuidValue.fromString('018e0000-0000-7000-8000-000000000010');
-    final item = AdminItem(
-      name: 'Bơ sáp',
-      detail: 'Chưa phân loại',
-      extra: 'Thực phẩm hệ thống',
-    );
-    await store.add(AdminSection.foods, item);
-    await store.update(
-      AdminSection.foods,
-      item,
-      name: 'Bơ Đắk Lắk',
-      detail: 'Trái cây',
-      extra: 'Bơ sáp dẻo',
-      categoryId: catId,
-      description: 'Bơ sáp dẻo',
-      updateCategoryLink: true,
-    );
-    expect(item.name, 'Bơ Đắk Lắk');
-    expect(item.detail, 'Trái cây');
-    expect(item.categoryId, catId);
-    expect(item.description, 'Bơ sáp dẻo');
-  });
+  test(
+    'food update preserves categoryId and description when changed',
+    () async {
+      final store = AdminStore();
+      final catId = UuidValue.fromString(
+        '018e0000-0000-7000-8000-000000000010',
+      );
+      final item = AdminItem(
+        name: 'Bơ sáp',
+        detail: 'Chưa phân loại',
+        extra: 'Thực phẩm hệ thống',
+      );
+      await store.add(AdminSection.foods, item);
+      await store.update(
+        AdminSection.foods,
+        item,
+        name: 'Bơ Đắk Lắk',
+        detail: 'Trái cây',
+        extra: 'kg · Bơ sáp dẻo',
+        categoryId: catId,
+        unitName: 'kg',
+        description: 'Bơ sáp dẻo',
+        updateCategoryLink: true,
+        updateUnit: true,
+      );
+      expect(item.name, 'Bơ Đắk Lắk');
+      expect(item.detail, 'Trái cây');
+      expect(item.categoryId, catId);
+      expect(item.unitName, 'kg');
+      expect(item.description, 'Bơ sáp dẻo');
+    },
+  );
+
+  test(
+    'encodeFoodDescription and parseFoodDescription round-trip unit and description',
+    () {
+      final encoded = encodeFoodDescription(
+        unitName: 'kg',
+        description: 'Cà chua hữu cơ',
+      );
+      expect(encoded, '[UNIT:kg] Cà chua hữu cơ');
+
+      final parsed = parseFoodDescription(encoded);
+      expect(parsed.unitName, 'kg');
+      expect(parsed.description, 'Cà chua hữu cơ');
+
+      final unitOnly = encodeFoodDescription(unitName: 'hộp');
+      expect(unitOnly, '[UNIT:hộp]');
+      expect(parseFoodDescription(unitOnly).unitName, 'hộp');
+      expect(parseFoodDescription(unitOnly).description, isNull);
+    },
+  );
 }

@@ -17,6 +17,7 @@ class AdminItem {
     this.active = true,
     this.imageBytes,
     this.categoryId,
+    this.unitName,
     this.description,
   });
 
@@ -26,6 +27,7 @@ class AdminItem {
   String extra;
   bool active;
   UuidValue? categoryId;
+  String? unitName;
   String? description;
 
   /// Ảnh admin vừa chọn khi tạo/sửa. Chỉ dùng để đẩy lên server sau khi bản
@@ -124,11 +126,36 @@ class AdminStore extends ChangeNotifier {
       ),
     ]);
     foods.addAll([
-      AdminItem(name: 'Cà chua', detail: 'Rau củ', extra: 'kg'),
-      AdminItem(name: 'Trứng gà', detail: 'Trứng & sữa', extra: 'quả'),
-      AdminItem(name: 'Thịt heo', detail: 'Thịt & hải sản', extra: 'kg'),
-      AdminItem(name: 'Sữa tươi', detail: 'Trứng & sữa', extra: 'hộp'),
-      AdminItem(name: 'Cải bó xôi', detail: 'Rau củ', extra: 'bó'),
+      AdminItem(
+        name: 'Cà chua',
+        detail: 'Rau củ',
+        extra: 'kg',
+        unitName: 'kg',
+      ),
+      AdminItem(
+        name: 'Trứng gà',
+        detail: 'Trứng & sữa',
+        extra: 'quả',
+        unitName: 'quả',
+      ),
+      AdminItem(
+        name: 'Thịt heo',
+        detail: 'Thịt & hải sản',
+        extra: 'kg',
+        unitName: 'kg',
+      ),
+      AdminItem(
+        name: 'Sữa tươi',
+        detail: 'Trứng & sữa',
+        extra: 'hộp',
+        unitName: 'hộp',
+      ),
+      AdminItem(
+        name: 'Cải bó xôi',
+        detail: 'Rau củ',
+        extra: 'bó',
+        unitName: 'bó',
+      ),
     ]);
     categoryItems.addAll([
       AdminItem(name: 'Rau củ', detail: 'Rau xanh và củ quả', extra: ''),
@@ -210,7 +237,7 @@ class AdminStore extends ChangeNotifier {
           }
           await _loadUsers();
         case AdminSection.foods:
-          // 1) Tạo thực phẩm, 2) gán danh mục thật nếu có, 3) đẩy ảnh theo id.
+          // 1) Tạo thực phẩm (kèm thẻ đơn vị nếu có), 2) gán danh mục, 3) đẩy ảnh.
           final matchedCat = _resolveCategory(
             categoryId: item.categoryId,
             categoryName: item.detail,
@@ -221,9 +248,13 @@ class AdminStore extends ChangeNotifier {
             extra: item.extra,
             matchedCategory: matchedCat,
           );
+          final encodedDesc = encodeFoodDescription(
+            unitName: item.unitName,
+            description: resolvedDesc,
+          );
           final created = await client.foodItemAdmin.create(
             item.name,
-            description: resolvedDesc,
+            description: encodedDesc,
           );
           if (matchedCat?.id != null && created.id != null) {
             await client.categoryAdmin.assignFoodItem(
@@ -266,14 +297,17 @@ class AdminStore extends ChangeNotifier {
     Uint8List? imageBytes,
     bool removeImage = false,
     UuidValue? categoryId,
+    String? unitName,
     String? description,
     bool updateCategoryLink = false,
+    bool updateUnit = false,
   }) {
     if (!_connected) {
       item.name = name;
       item.detail = detail;
       item.extra = extra;
       if (updateCategoryLink) item.categoryId = categoryId;
+      if (updateUnit) item.unitName = unitName;
       if (description != null) item.description = description;
       if (removeImage) item.imageBytes = null;
       if (imageBytes != null) item.imageBytes = imageBytes;
@@ -298,10 +332,17 @@ class AdminStore extends ChangeNotifier {
             extra: extra,
             matchedCategory: matchedCat,
           );
+          final effectiveUnit = updateUnit
+              ? unitName
+              : (unitName ?? item.unitName);
+          final encodedDesc = encodeFoodDescription(
+            unitName: effectiveUnit,
+            description: resolvedDesc,
+          );
           await client.foodItemAdmin.update(
             id,
             name,
-            description: resolvedDesc,
+            description: encodedDesc,
           );
           if (updateCategoryLink || matchedCat != null) {
             await _syncFoodCategoryLink(
@@ -486,19 +527,35 @@ class AdminStore extends ChangeNotifier {
         list.map((f) {
           final foodUuid = f.id?.uuid;
           final cat = foodUuid == null ? null : categoryByFoodId[foodUuid];
-          final desc = f.description?.trim();
+          final parsed = parseFoodDescription(f.description);
           return AdminItem(
             id: f.id,
             name: f.name,
             detail: cat?.name ?? 'Chưa phân loại',
-            extra: (desc != null && desc.isNotEmpty)
-                ? desc
-                : 'Thực phẩm hệ thống',
+            extra: formatFoodExtra(
+              unitName: parsed.unitName,
+              description: parsed.description,
+            ),
             categoryId: cat?.id,
-            description: desc,
+            unitName: parsed.unitName,
+            description: parsed.description,
           );
         }),
       );
+  }
+
+  /// Tạo chuỗi phụ gọn cho từng dòng thực phẩm trong Admin (hiển thị đơn vị và mô tả).
+  static String formatFoodExtra({
+    String? unitName,
+    String? description,
+  }) {
+    final unit = unitName?.trim() ?? '';
+    final desc = description?.trim() ?? '';
+    final parts = [
+      if (unit.isNotEmpty) unit,
+      if (desc.isNotEmpty) desc,
+    ];
+    return parts.isEmpty ? 'Thực phẩm hệ thống' : parts.join(' · ');
   }
 
   Future<void> _loadCategories() async {
@@ -670,8 +727,7 @@ class AdminStore extends ChangeNotifier {
         await client.categoryAdmin.removeFoodItem(oldCategoryId, foodId);
       } catch (e) {
         final msg = e.toString();
-        if (!msg.contains('404') &&
-            !msg.contains('không nằm trong danh mục')) {
+        if (!msg.contains('404') && !msg.contains('không nằm trong danh mục')) {
           rethrow;
         }
       }
