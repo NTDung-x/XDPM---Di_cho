@@ -385,7 +385,7 @@ class EndpointFamilyTask extends _isc.EndpointRef {
 
   /// Lấy danh sách công việc của nhóm gia đình [familyGroupId].
   ///
-  /// Người gọi phải là thành viên của nhóm.
+  /// Người gọi phải là thành viên của nhóm. Công việc cá nhân chỉ hiển thị cho người tạo.
   _ida.Future<List<_ijd0lc37.FamilyTask>> listByFamily(
     _isc.UuidValue familyGroupId, {
     int? limit,
@@ -507,6 +507,9 @@ class EndpointFridgeItem extends _isc.EndpointRef {
 /// do client thực hiện bằng cách tạo ảnh mới (hoặc xóa rồi tạo). Xóa sẽ xóa mọi
 /// version. Xóa thực phẩm hoặc danh mục cũng xóa mọi version ảnh của nó. Ảnh tối đa 2MB
 /// (xem `maxRequestSize` trong config để request đủ lớn).
+///
+/// `getFoodItemImage` / `getCategoryImage` / `getUserAvatar` đọc ảnh version mới
+/// nhất, trả về `null` nếu chưa có; ai đăng nhập cũng đọc được, không cần admin.
 /// {@category Endpoint}
 class EndpointImage extends _isc.EndpointRef {
   EndpointImage(_isc.EndpointCaller caller) : super(caller);
@@ -537,7 +540,8 @@ class EndpointImage extends _isc.EndpointRef {
         {'foodItemId': foodItemId},
       );
 
-  /// Lấy ảnh mới nhất của thực phẩm; trả về null nếu chưa có ảnh.
+  /// Ảnh version mới nhất của thực phẩm; `null` nếu chưa có ảnh. Ai đăng nhập
+  /// cũng đọc được (khớp quyền đọc của `FoodItemEndpoint`).
   _ida.Future<_idt.ByteData?> getFoodItemImage(_isc.UuidValue foodItemId) =>
       caller.callServerEndpoint<_idt.ByteData?>(
         'image',
@@ -566,7 +570,8 @@ class EndpointImage extends _isc.EndpointRef {
         {'categoryId': categoryId},
       );
 
-  /// Lấy ảnh mới nhất của danh mục; trả về null nếu chưa có ảnh.
+  /// Ảnh version mới nhất của danh mục; `null` nếu chưa có ảnh. Ai đăng nhập
+  /// cũng đọc được (khớp quyền đọc của `CategoryEndpoint`).
   _ida.Future<_idt.ByteData?> getCategoryImage(_isc.UuidValue categoryId) =>
       caller.callServerEndpoint<_idt.ByteData?>(
         'image',
@@ -589,7 +594,10 @@ class EndpointImage extends _isc.EndpointRef {
     {},
   );
 
-  /// Lấy avatar mới nhất của người dùng có [appUserId]; trả về null nếu chưa có ảnh.
+  /// Avatar version mới nhất; `null` nếu chưa có ảnh.
+  ///
+  /// [appUserId] xác định người dùng cần xem (ví dụ thành viên khác trong gia đình).
+  /// Avatar không phải dữ liệu nhạy cảm nên ai đăng nhập cũng xem được.
   _ida.Future<_idt.ByteData?> getUserAvatar(int appUserId) =>
       caller.callServerEndpoint<_idt.ByteData?>(
         'image',
@@ -597,7 +605,7 @@ class EndpointImage extends _isc.EndpointRef {
         {'appUserId': appUserId},
       );
 
-  /// Lấy avatar của chính người gọi; trả về null nếu chưa có ảnh.
+  /// Avatar của chính người gọi.
   _ida.Future<_idt.ByteData?> getMyAvatar() =>
       caller.callServerEndpoint<_idt.ByteData?>(
         'image',
@@ -605,7 +613,7 @@ class EndpointImage extends _isc.EndpointRef {
         {},
       );
 
-  /// Thêm ảnh (version mới) cho công thức nấu ăn; trả về path đã lưu.
+  /// Thêm ảnh (version mới) cho công thức nấu ăn; chỉ chủ sở hữu hoặc Admin.
   _ida.Future<String> createMealRecipeImage(
     _isc.UuidValue recipeId,
     _idt.ByteData data,
@@ -618,7 +626,7 @@ class EndpointImage extends _isc.EndpointRef {
     },
   );
 
-  /// Xóa mọi version ảnh của công thức; trả về số ảnh đã xóa.
+  /// Xóa mọi version ảnh của công thức; chỉ chủ sở hữu hoặc Admin.
   _ida.Future<int> deleteMealRecipeImage(_isc.UuidValue recipeId) =>
       caller.callServerEndpoint<int>(
         'image',
@@ -805,7 +813,7 @@ class EndpointMealRecipe extends _isc.EndpointRef {
         {'recipeId': recipeId},
       );
 
-  /// Giữ tương thích: list tất cả công thức.
+  /// Danh sách công thức mà người gọi có quyền xem.
   _ida.Future<List<_i4di53mu.MealRecipe>> list({
     int? limit,
     int? offset,
