@@ -2,6 +2,7 @@ import 'package:intelli_homemaker_client/intelli_homemaker_client.dart'
     as protocol;
 
 import '../../../client.dart' as app_client;
+import '../../../shared/utils/catalog_fetch_helper.dart';
 import '../domain/food_catalog_item.dart';
 import '../domain/fridge_item.dart';
 import '../domain/fridge_item_draft.dart';
@@ -27,12 +28,18 @@ class ServerpodFridgeRepository implements FridgeRepository {
   @override
   Future<List<FoodCatalogItem>> getCatalogFoods() async {
     try {
-      final items = await _client.foodItem.search(limit: 50);
+      final items = await fetchAllFoodItems(_client);
+      Map<String, protocol.Category> categoryByFoodId = const {};
+      try {
+        final cats = await fetchAllCategories(_client);
+        categoryByFoodId = await fetchPrimaryCategoryByFoodId(_client, cats);
+      } catch (_) {}
       return items.map((f) {
+        final cat = f.id == null ? null : categoryByFoodId[f.id!.uuid];
         return FoodCatalogItem(
           id: f.id!.uuid,
           name: f.name,
-          categoryName: 'Thực phẩm',
+          categoryName: cat?.name ?? 'Chưa phân loại',
           unitName: 'phần',
           tracksQuantity: true,
           iconKey: _guessIconKey(f.name),

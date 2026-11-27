@@ -2,6 +2,7 @@ import 'package:intelli_homemaker_client/intelli_homemaker_client.dart'
     as protocol;
 
 import '../../../client.dart' as app_client;
+import '../../../shared/utils/catalog_fetch_helper.dart';
 import '../domain/meal_dish.dart';
 import '../domain/meal_type.dart';
 import '../domain/planned_meal.dart';
@@ -69,7 +70,7 @@ class ServerpodMealPlanRepository implements MealPlanRepository {
         }
       }
 
-      final foods = await _client.foodItem.search(limit: 50);
+      final foods = await fetchAllFoodItems(_client);
       for (final f in foods) {
         if (f.id == null) continue;
         final id = f.id!.uuid;

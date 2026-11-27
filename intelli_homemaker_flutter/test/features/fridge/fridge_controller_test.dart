@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intelli_homemaker_flutter/features/fridge/application/fridge_controller.dart';
+import 'package:intelli_homemaker_flutter/features/fridge/data/food_catalog_repository.dart';
 import 'package:intelli_homemaker_flutter/features/fridge/data/mock_fridge_repository.dart';
 import 'package:intelli_homemaker_flutter/features/fridge/domain/food_catalog_item.dart';
 import 'package:intelli_homemaker_flutter/features/fridge/domain/fridge_item.dart';
@@ -146,7 +147,75 @@ void main() {
         expect(controller.filteredItems.length, controller.items.length);
       },
     );
+
+    test(
+      'refreshCatalog loads newly added foods and categories from server catalog',
+      () async {
+        final dynamicCatalog = _MutableFoodCatalogRepository();
+        final repo = _CategoryTestFridgeRepository();
+        final serverBackedController = FridgeController(
+          repository: repo,
+          catalogRepository: dynamicCatalog,
+        );
+
+        await serverBackedController.load();
+        expect(serverBackedController.catalogFoods.map((f) => f.name), [
+          'Cà chua',
+        ]);
+        expect(serverBackedController.categories, contains('Rau củ'));
+
+        // Mô phỏng admin vừa thêm danh mục & thực phẩm mới sau khi user mở app.
+        dynamicCatalog.categories.add('Hải sản');
+        dynamicCatalog.items.add(
+          const FoodCatalogItem(
+            id: 'food_salmon',
+            name: 'Cá hồi Na Uy',
+            categoryName: 'Hải sản',
+            tracksQuantity: true,
+            iconKey: 'food',
+          ),
+        );
+
+        await serverBackedController.refreshCatalog();
+        expect(serverBackedController.isRefreshingCatalog, isFalse);
+        expect(
+          serverBackedController.catalogFoods.map((f) => f.name),
+          contains('Cá hồi Na Uy'),
+        );
+        expect(serverBackedController.categories, contains('Hải sản'));
+      },
+    );
   });
+}
+
+class _MutableFoodCatalogRepository implements FoodCatalogRepository {
+  final List<FoodCatalogItem> items = [
+    const FoodCatalogItem(
+      id: 'food_tomato',
+      name: 'Cà chua',
+      categoryName: 'Rau củ',
+      tracksQuantity: true,
+      iconKey: 'tomato',
+    ),
+  ];
+  final List<String> categories = ['Rau củ'];
+
+  @override
+  Future<FoodCatalogItem?> getById(String id) async =>
+      items.where((e) => e.id == id).firstOrNull;
+
+  @override
+  Future<List<String>> listCategories() async => List.of(categories);
+
+  @override
+  Future<List<String>> listMeasuringUnits() async => ['kg', 'g'];
+
+  @override
+  Future<List<FoodCatalogItem>> searchCatalog({
+    String? query,
+    int? limit,
+    int? offset,
+  }) async => List.of(items);
 }
 
 class _CategoryTestFridgeRepository implements MockFridgeRepository {

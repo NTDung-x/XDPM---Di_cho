@@ -1,5 +1,6 @@
 import 'package:intelli_homemaker_client/intelli_homemaker_client.dart';
 import '../../../client.dart' as app_client;
+import '../../../shared/utils/catalog_fetch_helper.dart';
 import '../domain/food_catalog_item.dart';
 import 'food_catalog_repository.dart';
 
@@ -16,28 +17,33 @@ class ServerpodFoodCatalogRepository implements FoodCatalogRepository {
     int? offset,
   }) async {
     final cleanQuery = query?.trim();
-    final items = await _client.foodItem.search(
-      query: cleanQuery == null || cleanQuery.isEmpty ? null : cleanQuery,
-      limit: limit ?? 50,
-      offset: offset,
-    );
+    final effectiveQuery = cleanQuery == null || cleanQuery.isEmpty
+        ? null
+        : cleanQuery;
 
-    final results = <FoodCatalogItem>[];
-    for (final item in items) {
-      String categoryName = 'Chưa phân loại';
-      if (item.id != null) {
-        try {
-          final cats = await _client.category.listCategoriesForFoodItem(
-            item.id!,
+    final items = limit == null && (offset == null || offset == 0)
+        ? await fetchAllFoodItems(_client, query: effectiveQuery)
+        : await _client.foodItem.search(
+            query: effectiveQuery,
+            limit: limit ?? 50,
+            offset: offset,
           );
-          if (cats.isNotEmpty) {
-            categoryName = cats.first.name;
-          }
-        } catch (_) {}
-      }
-      results.add(_mapFoodItem(item, categoryName: categoryName));
-    }
-    return results;
+
+    if (items.isEmpty) return const [];
+
+    Map<String, Category> categoryByFoodId = const {};
+    try {
+      final cats = await fetchAllCategories(_client);
+      categoryByFoodId = await fetchPrimaryCategoryByFoodId(_client, cats);
+    } catch (_) {}
+
+    return items.map((item) {
+      final cat = item.id == null ? null : categoryByFoodId[item.id!.uuid];
+      return _mapFoodItem(
+        item,
+        categoryName: cat?.name ?? 'Chưa phân loại',
+      );
+    }).toList();
   }
 
   @override
@@ -61,7 +67,7 @@ class ServerpodFoodCatalogRepository implements FoodCatalogRepository {
   @override
   Future<List<String>> listCategories() async {
     try {
-      final cats = await _client.category.search(limit: 100);
+      final cats = await fetchAllCategories(_client);
       return cats.map((c) => c.name).toList();
     } catch (_) {
       return [];

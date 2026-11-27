@@ -23,6 +23,7 @@ class FridgeController extends ChangeNotifier {
   String _searchQuery = '';
   String? _selectedCategory;
   bool _isLoading = false;
+  bool _isRefreshingCatalog = false;
   String? _errorMessage;
 
   List<FridgeItem> get items => List.unmodifiable(_items);
@@ -32,6 +33,7 @@ class FridgeController extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   String? get selectedCategory => _selectedCategory;
   bool get isLoading => _isLoading;
+  bool get isRefreshingCatalog => _isRefreshingCatalog;
   String? get errorMessage => _errorMessage;
   bool get isUsingServerCatalog => catalogRepository != null;
 
@@ -97,31 +99,46 @@ class FridgeController extends ChangeNotifier {
     }).length;
   }
 
+  Future<void> _loadCatalogData() async {
+    if (catalogRepository != null) {
+      final results = await Future.wait([
+        catalogRepository!.searchCatalog(),
+        catalogRepository!.listCategories(),
+        catalogRepository!.listMeasuringUnits(),
+      ]);
+      _catalogFoods = results[0] as List<FoodCatalogItem>;
+      _serverCategories = results[1] as List<String>;
+      _serverUnits = results[2] as List<String>;
+    } else {
+      _catalogFoods = await repository.getCatalogFoods();
+    }
+  }
+
+  /// Tải lại danh mục thực phẩm mới nhất từ server (vd. khi admin vừa thêm món mới).
+  Future<void> refreshCatalog() async {
+    _isRefreshingCatalog = true;
+    notifyListeners();
+    try {
+      await _loadCatalogData();
+    } catch (_) {
+      // Giữ nguyên danh sách hiện có nếu làm mới nền bị lỗi.
+    } finally {
+      _isRefreshingCatalog = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> load() async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final List<FoodCatalogItem> catalog;
-      if (catalogRepository != null) {
-        final results = await Future.wait([
-          catalogRepository!.searchCatalog(),
-          catalogRepository!.listCategories(),
-          catalogRepository!.listMeasuringUnits(),
-        ]);
-        catalog = results[0] as List<FoodCatalogItem>;
-        _serverCategories = results[1] as List<String>;
-        _serverUnits = results[2] as List<String>;
-      } else {
-        catalog = await repository.getCatalogFoods();
-      }
-
+      await _loadCatalogData();
       final items = await repository.getFridgeItems();
       final preferences = await repository.getReminderPreferences();
 
       _items = items;
-      _catalogFoods = catalog;
       _preferences = preferences;
     } catch (e) {
       _errorMessage = 'Không thể tải dữ liệu tủ lạnh: $e';
