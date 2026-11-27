@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../app/app_theme.dart';
 import '../../application/fridge_controller.dart';
 import '../../domain/food_catalog_item.dart';
@@ -25,13 +26,43 @@ class FridgeItemEditorSheet extends StatefulWidget {
 }
 
 class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
+  static const List<String> _fallbackUnits = [
+    'phần',
+    'kg',
+    'g',
+    'quả',
+    'hộp',
+    'chai',
+    'bó',
+    'lít',
+  ];
+
   late final bool _isEditing;
   late final FoodCatalogItem _catalogFood;
   double? _quantity;
+  String? _unitName;
+  late final List<String> _unitOptions;
   DateTime? _expiryDate;
+  late final TextEditingController _quantityController;
   late final TextEditingController _noteController;
   bool _isSaving = false;
   String? _errorMessage;
+
+  static String _formatQuantity(double q) {
+    if ((q - q.roundToDouble()).abs() < 1e-9) {
+      return q.round().toString();
+    }
+    return q.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '');
+  }
+
+  /// Đọc số lượng từ chuỗi nhập tay (hỗ trợ cả dấu chấm `.` và dấu phẩy `,`).
+  static double? parseQuantityInput(String raw) {
+    final normalized = raw.trim().replaceAll(',', '.');
+    if (normalized.isEmpty) return null;
+    final parsed = double.tryParse(normalized);
+    if (parsed == null || !parsed.isFinite || parsed <= 0) return null;
+    return parsed;
+  }
 
   @override
   void initState() {
@@ -52,18 +83,39 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
         ),
       );
       _quantity = item.quantity;
+      _unitName = item.unitName?.trim().isNotEmpty == true
+          ? item.unitName!.trim()
+          : _catalogFood.unitName;
       _expiryDate = item.expiryDate;
       _noteController = TextEditingController(text: item.note);
     } else {
       _catalogFood = widget.catalogItem!;
       _quantity = _catalogFood.tracksQuantity ? 1.0 : null;
+      _unitName = _catalogFood.unitName?.trim().isNotEmpty == true
+          ? _catalogFood.unitName!.trim()
+          : null;
       _expiryDate = DateTime.now().add(const Duration(days: 3));
       _noteController = TextEditingController();
     }
+
+    final rawUnits = widget.controller.availableUnits
+        .map((u) => u.trim())
+        .where((u) => u.isNotEmpty)
+        .toList();
+    final units = <String>{
+      if (rawUnits.isNotEmpty) ...rawUnits else ..._fallbackUnits,
+      if (_unitName != null && _unitName!.isNotEmpty) _unitName!,
+    };
+    _unitOptions = units.toList();
+    _unitName ??= _unitOptions.isNotEmpty ? _unitOptions.first : null;
+    _quantityController = TextEditingController(
+      text: _quantity != null ? _formatQuantity(_quantity!) : '1',
+    );
   }
 
   @override
   void dispose() {
+    _quantityController.dispose();
     _noteController.dispose();
     super.dispose();
   }
@@ -85,11 +137,14 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
   }
 
   Future<void> _save() async {
-    if (_catalogFood.tracksQuantity && (_quantity == null || _quantity! <= 0)) {
-      setState(() {
-        _errorMessage = 'Vui lòng nhập số lượng hợp lệ lớn hơn 0.';
-      });
-      return;
+    if (_catalogFood.tracksQuantity) {
+      _quantity = parseQuantityInput(_quantityController.text);
+      if (_quantity == null || _quantity! <= 0) {
+        setState(() {
+          _errorMessage = 'Vui lòng nhập số lượng hợp lệ lớn hơn 0.';
+        });
+        return;
+      }
     }
 
     setState(() {
@@ -102,6 +157,7 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
         final current = widget.itemToEdit!;
         final updated = current.copyWith(
           quantity: _quantity,
+          unitName: _unitName ?? current.unitName,
           expiryDate: _expiryDate,
           note: _noteController.text.trim(),
         );
@@ -116,7 +172,7 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
           quantity: _quantity,
           expiryDate: _expiryDate,
           note: _noteController.text.trim(),
-          unitName: _catalogFood.unitName,
+          unitName: _unitName ?? _catalogFood.unitName,
         );
         final success = await widget.controller.addItem(draft);
         if (!success) {
@@ -203,7 +259,7 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                           ),
                         ),
                         Text(
-                          '${_catalogFood.categoryName}${_catalogFood.unitName != null ? ' · ${_catalogFood.unitName}' : ''}',
+                          '${_catalogFood.categoryName}${_unitName != null ? ' · $_unitName' : ''}',
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
@@ -254,10 +310,10 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                 const SizedBox(height: 14),
               ],
 
-              // Quantity Field (only if tracksQuantity is true)
+              // Quantity & Unit Field (only if tracksQuantity is true)
               if (_catalogFood.tracksQuantity) ...[
                 const Text(
-                  'Số lượng',
+                  'Số lượng & Đơn vị',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -270,42 +326,94 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                     IconButton.filledTonal(
                       onPressed: (_quantity ?? 1) > 1
                           ? () {
+                              final current = _quantity ?? 1;
+                              final next =
+                                  ((current - 1) * 1000).round() / 1000;
                               setState(() {
-                                _quantity = (_quantity ?? 1) - 1;
+                                _quantity = next;
+                                _quantityController.text = _formatQuantity(
+                                  next,
+                                );
                               });
                             }
                           : null,
                       icon: const Icon(Icons.remove_rounded),
                     ),
-                    const SizedBox(width: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.outline),
-                      ),
-                      child: Text(
-                        '${_quantity?.toStringAsFixed(_quantity! % 1 == 0 ? 0 : 1) ?? "1"} ${_catalogFood.unitName ?? ""}',
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 72,
+                      child: TextField(
+                        controller: _quantityController,
+                        textAlign: TextAlign.center,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                        ],
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 10,
+                          ),
+                        ),
+                        onChanged: (val) {
+                          setState(() {
+                            _quantity = parseQuantityInput(val);
+                          });
+                        },
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     IconButton.filledTonal(
                       onPressed: () {
+                        final current = _quantity ?? 0;
+                        final next = ((current + 1) * 1000).round() / 1000;
                         setState(() {
-                          _quantity = (_quantity ?? 1) + 1;
+                          _quantity = next;
+                          _quantityController.text = _formatQuantity(next);
                         });
                       },
                       icon: const Icon(Icons.add_rounded),
                     ),
+                    if (_unitOptions.isNotEmpty) ...[
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          initialValue: _unitName,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Đơn vị',
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                          ),
+                          items: _unitOptions
+                              .map(
+                                (u) => DropdownMenuItem<String>(
+                                  value: u,
+                                  child: Text(
+                                    u,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (val) {
+                            setState(() {
+                              _unitName = val;
+                            });
+                          },
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 18),

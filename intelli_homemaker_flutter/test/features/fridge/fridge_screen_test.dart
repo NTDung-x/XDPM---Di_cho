@@ -7,6 +7,7 @@ import 'package:intelli_homemaker_flutter/features/fridge/domain/fridge_item.dar
 import 'package:intelli_homemaker_flutter/features/fridge/presentation/fridge_screen.dart';
 import 'package:intelli_homemaker_flutter/features/fridge/presentation/widgets/food_card.dart';
 import 'package:intelli_homemaker_flutter/features/fridge/presentation/widgets/food_filter_bar.dart';
+import 'package:intelli_homemaker_flutter/features/fridge/presentation/widgets/fridge_item_editor_sheet.dart';
 
 void main() {
   testWidgets('FoodFilterBar renders in isolation', (tester) async {
@@ -217,6 +218,47 @@ void main() {
           ),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'FridgeItemEditorSheet allows decimal input with comma and choosing measuring unit when adding food',
+      (tester) async {
+        final newFood = controller.catalogFoods.firstWhere(
+          (f) => !controller.items.any((item) => item.foodId == f.id),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: FridgeItemEditorSheet(
+                controller: controller,
+                catalogItem: newFood,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.byType(TextField).first, '1,5');
+        await tester.pumpAndSettle();
+
+        expect(find.text('Đơn vị'), findsOneWidget);
+        await tester.tap(find.byType(DropdownButtonFormField<String>));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('kg').last);
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Lưu vào tủ lạnh'));
+        await tester.tap(find.text('Lưu vào tủ lạnh'));
+        await tester.pumpAndSettle();
+
+        final saved = controller.items.firstWhere(
+          (i) => i.foodId == newFood.id,
+        );
+        expect(saved.quantity, 1.5);
+        expect(saved.unitName, 'kg');
       },
     );
   });

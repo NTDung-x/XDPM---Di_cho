@@ -78,3 +78,33 @@ Future<Map<String, protocol.Category>> fetchPrimaryCategoryByFoodId(
   }
   return map;
 }
+
+final RegExp _unitTagRegex = RegExp(r'^\[UNIT:([^\]]+)\]\s*');
+
+/// Tách đơn vị mặc định (`[UNIT:...]`) và phần mô tả thuần túy từ `FoodItem.description`.
+({String? unitName, String? description}) parseFoodDescription(String? raw) {
+  final text = (raw ?? '').trim();
+  if (text.isEmpty) {
+    return (unitName: null, description: null);
+  }
+  final match = _unitTagRegex.firstMatch(text);
+  if (match == null) {
+    return (unitName: null, description: text);
+  }
+  final unit = match.group(1)?.trim();
+  final rest = text.substring(match.end).trim();
+  return (
+    unitName: (unit == null || unit.isEmpty) ? null : unit,
+    description: rest.isEmpty ? null : rest,
+  );
+}
+
+/// Đóng gói đơn vị mặc định và mô tả thuần túy vào `FoodItem.description`.
+String? encodeFoodDescription({String? unitName, String? description}) {
+  final parsedDesc = parseFoodDescription(description).description ?? '';
+  final cleanUnit = unitName?.trim() ?? '';
+  if (cleanUnit.isEmpty && parsedDesc.isEmpty) return null;
+  if (cleanUnit.isEmpty) return parsedDesc;
+  if (parsedDesc.isEmpty) return '[UNIT:$cleanUnit]';
+  return '[UNIT:$cleanUnit] $parsedDesc';
+}

@@ -480,6 +480,40 @@ class _AdminScreenState extends State<AdminScreen> {
       }
     }
 
+    const fallbackUnitNames = [
+      'kg',
+      'g',
+      'quả',
+      'hộp',
+      'bó',
+      'chai',
+      'lít',
+      'phần',
+    ];
+    final availableUnits = store.measuringUnits.isNotEmpty
+        ? store.measuringUnits
+              .map((u) => u.name.trim())
+              .where((n) => n.isNotEmpty)
+              .toList()
+        : fallbackUnitNames;
+    var selectedUnitKey = '';
+    if (isFood && item != null) {
+      final rawUnit = item.unitName?.trim() ?? '';
+      if (rawUnit.isNotEmpty) {
+        selectedUnitKey = rawUnit;
+      } else if (availableUnits.contains(item.extra.trim())) {
+        selectedUnitKey = item.extra.trim();
+      }
+    }
+    final unitOptions = <({String key, String label})>[
+      const (key: '', label: 'Chưa chọn đơn vị'),
+      for (final u in <String>{
+        ...availableUnits,
+        if (selectedUnitKey.isNotEmpty) selectedUnitKey,
+      })
+        (key: u, label: u),
+    ];
+
     final hasImage = isCategory || isFood;
     Uint8List? pickedImage;
     var removeImage = false;
@@ -510,7 +544,7 @@ class _AdminScreenState extends State<AdminScreen> {
                             : null,
                       ),
                     ),
-                    if (isFood)
+                    if (isFood) ...[
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: DropdownButtonFormField<String>(
@@ -531,8 +565,31 @@ class _AdminScreenState extends State<AdminScreen> {
                             });
                           },
                         ),
-                      )
-                    else
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: selectedUnitKey,
+                          decoration: const InputDecoration(
+                            labelText: 'Đơn vị',
+                          ),
+                          items: unitOptions
+                              .map(
+                                (o) => DropdownMenuItem<String>(
+                                  value: o.key,
+                                  child: Text(o.label),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (value) {
+                            setDialogState(() {
+                              selectedUnitKey = value ?? '';
+                            });
+                          },
+                        ),
+                      ),
+                    ] else
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: TextFormField(
@@ -597,19 +654,23 @@ class _AdminScreenState extends State<AdminScreen> {
       final selectedCategoryUuid = selectedOption?.uuidStr == null
           ? null
           : UuidValue.fromString(selectedOption!.uuidStr!);
+      final selectedUnitValue = selectedUnitKey.trim().isEmpty
+          ? null
+          : selectedUnitKey.trim();
+      final foodExtra = AdminStore.formatFoodExtra(
+        unitName: selectedUnitValue,
+        description: extra.text.trim(),
+      );
       if (item == null) {
         await store.add(
           section,
           AdminItem(
             name: name.text.trim(),
             detail: isFood ? selectedCategoryLabel : detail.text.trim(),
-            extra: isFood
-                ? (extra.text.trim().isEmpty
-                      ? 'Thực phẩm hệ thống'
-                      : extra.text.trim())
-                : extra.text.trim(),
+            extra: isFood ? foodExtra : extra.text.trim(),
             imageBytes: pickedImage,
             categoryId: isFood ? selectedCategoryUuid : null,
+            unitName: isFood ? selectedUnitValue : null,
             description: isFood ? extra.text.trim() : null,
           ),
         );
@@ -619,16 +680,14 @@ class _AdminScreenState extends State<AdminScreen> {
           item,
           name: name.text.trim(),
           detail: isFood ? selectedCategoryLabel : detail.text.trim(),
-          extra: isFood
-              ? (extra.text.trim().isEmpty
-                    ? 'Thực phẩm hệ thống'
-                    : extra.text.trim())
-              : extra.text.trim(),
+          extra: isFood ? foodExtra : extra.text.trim(),
           imageBytes: pickedImage,
           removeImage: removeImage,
           categoryId: isFood ? selectedCategoryUuid : null,
+          unitName: isFood ? selectedUnitValue : null,
           description: isFood ? extra.text.trim() : null,
           updateCategoryLink: isFood,
+          updateUnit: isFood,
         );
       }
       // Chỉ báo thành công khi server đã trả lời xong và không có lỗi; lỗi

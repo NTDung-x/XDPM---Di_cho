@@ -36,11 +36,12 @@ class ServerpodFridgeRepository implements FridgeRepository {
       } catch (_) {}
       return items.map((f) {
         final cat = f.id == null ? null : categoryByFoodId[f.id!.uuid];
+        final parsed = parseFoodDescription(f.description);
         return FoodCatalogItem(
           id: f.id!.uuid,
           name: f.name,
           categoryName: cat?.name ?? 'Chưa phân loại',
-          unitName: 'phần',
+          unitName: parsed.unitName ?? 'phần',
           tracksQuantity: true,
           iconKey: _guessIconKey(f.name),
         );

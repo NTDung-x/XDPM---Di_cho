@@ -39,9 +39,11 @@ class ServerpodFoodCatalogRepository implements FoodCatalogRepository {
 
     return items.map((item) {
       final cat = item.id == null ? null : categoryByFoodId[item.id!.uuid];
+      final parsed = parseFoodDescription(item.description);
       return _mapFoodItem(
         item,
         categoryName: cat?.name ?? 'Chưa phân loại',
+        unitName: parsed.unitName,
       );
     }).toList();
   }
@@ -58,7 +60,12 @@ class ServerpodFoodCatalogRepository implements FoodCatalogRepository {
           categoryName = cats.first.name;
         }
       } catch (_) {}
-      return _mapFoodItem(item, categoryName: categoryName);
+      final parsed = parseFoodDescription(item.description);
+      return _mapFoodItem(
+        item,
+        categoryName: categoryName,
+        unitName: parsed.unitName,
+      );
     } catch (_) {
       return null;
     }
@@ -87,11 +94,13 @@ class ServerpodFoodCatalogRepository implements FoodCatalogRepository {
   FoodCatalogItem _mapFoodItem(
     FoodItem item, {
     String categoryName = 'Chưa phân loại',
+    String? unitName,
   }) {
     return FoodCatalogItem(
       id: item.id!.uuid,
       name: item.name,
       categoryName: categoryName,
+      unitName: unitName,
       tracksQuantity: true,
       iconKey: 'food',
     );
