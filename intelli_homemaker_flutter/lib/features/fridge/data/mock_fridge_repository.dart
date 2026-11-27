@@ -170,7 +170,7 @@ class MockFridgeRepository implements FridgeRepository {
       foodId: catalogFood.id,
       name: catalogFood.name,
       iconKey: catalogFood.iconKey,
-      unitName: catalogFood.unitName,
+      unitName: draft.unitName ?? catalogFood.unitName,
       quantity: draft.quantity,
       expiryDate: draft.expiryDate,
       note: draft.note,

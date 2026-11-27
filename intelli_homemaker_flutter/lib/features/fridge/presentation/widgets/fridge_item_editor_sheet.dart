@@ -25,9 +25,22 @@ class FridgeItemEditorSheet extends StatefulWidget {
 }
 
 class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
+  static const List<String> _fallbackUnits = [
+    'phần',
+    'kg',
+    'g',
+    'quả',
+    'hộp',
+    'chai',
+    'bó',
+    'lít',
+  ];
+
   late final bool _isEditing;
   late final FoodCatalogItem _catalogFood;
   double? _quantity;
+  String? _unitName;
+  late final List<String> _unitOptions;
   DateTime? _expiryDate;
   late final TextEditingController _noteController;
   bool _isSaving = false;
@@ -52,14 +65,31 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
         ),
       );
       _quantity = item.quantity;
+      _unitName = item.unitName?.trim().isNotEmpty == true
+          ? item.unitName!.trim()
+          : _catalogFood.unitName;
       _expiryDate = item.expiryDate;
       _noteController = TextEditingController(text: item.note);
     } else {
       _catalogFood = widget.catalogItem!;
       _quantity = _catalogFood.tracksQuantity ? 1.0 : null;
+      _unitName = _catalogFood.unitName?.trim().isNotEmpty == true
+          ? _catalogFood.unitName!.trim()
+          : null;
       _expiryDate = DateTime.now().add(const Duration(days: 3));
       _noteController = TextEditingController();
     }
+
+    final rawUnits = widget.controller.availableUnits
+        .map((u) => u.trim())
+        .where((u) => u.isNotEmpty)
+        .toList();
+    final units = <String>{
+      if (rawUnits.isNotEmpty) ...rawUnits else ..._fallbackUnits,
+      if (_unitName != null && _unitName!.isNotEmpty) _unitName!,
+    };
+    _unitOptions = units.toList();
+    _unitName ??= _unitOptions.isNotEmpty ? _unitOptions.first : null;
   }
 
   @override
@@ -102,6 +132,7 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
         final current = widget.itemToEdit!;
         final updated = current.copyWith(
           quantity: _quantity,
+          unitName: _unitName ?? current.unitName,
           expiryDate: _expiryDate,
           note: _noteController.text.trim(),
         );
@@ -116,7 +147,7 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
           quantity: _quantity,
           expiryDate: _expiryDate,
           note: _noteController.text.trim(),
-          unitName: _catalogFood.unitName,
+          unitName: _unitName ?? _catalogFood.unitName,
         );
         final success = await widget.controller.addItem(draft);
         if (!success) {
@@ -203,7 +234,7 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                           ),
                         ),
                         Text(
-                          '${_catalogFood.categoryName}${_catalogFood.unitName != null ? ' · ${_catalogFood.unitName}' : ''}',
+                          '${_catalogFood.categoryName}${_unitName != null ? ' · $_unitName' : ''}',
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
@@ -254,10 +285,10 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                 const SizedBox(height: 14),
               ],
 
-              // Quantity Field (only if tracksQuantity is true)
+              // Quantity & Unit Field (only if tracksQuantity is true)
               if (_catalogFood.tracksQuantity) ...[
                 const Text(
-                  'Số lượng',
+                  'Số lượng & Đơn vị',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -277,10 +308,11 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                           : null,
                       icon: const Icon(Icons.remove_rounded),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     Container(
+                      constraints: const BoxConstraints(minWidth: 52),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
+                        horizontal: 14,
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
@@ -289,7 +321,11 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                         border: Border.all(color: AppColors.outline),
                       ),
                       child: Text(
-                        '${_quantity?.toStringAsFixed(_quantity! % 1 == 0 ? 0 : 1) ?? "1"} ${_catalogFood.unitName ?? ""}',
+                        _quantity?.toStringAsFixed(
+                              _quantity! % 1 == 0 ? 0 : 1,
+                            ) ??
+                            '1',
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -297,7 +333,7 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     IconButton.filledTonal(
                       onPressed: () {
                         setState(() {
@@ -306,6 +342,38 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                       },
                       icon: const Icon(Icons.add_rounded),
                     ),
+                    if (_unitOptions.isNotEmpty) ...[
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          initialValue: _unitName,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Đơn vị',
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                          ),
+                          items: _unitOptions
+                              .map(
+                                (u) => DropdownMenuItem<String>(
+                                  value: u,
+                                  child: Text(
+                                    u,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (val) {
+                            setState(() {
+                              _unitName = val;
+                            });
+                          },
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 18),
