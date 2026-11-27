@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../app/app_theme.dart';
 import '../../application/fridge_controller.dart';
 import '../../domain/food_catalog_item.dart';
@@ -42,9 +43,26 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
   String? _unitName;
   late final List<String> _unitOptions;
   DateTime? _expiryDate;
+  late final TextEditingController _quantityController;
   late final TextEditingController _noteController;
   bool _isSaving = false;
   String? _errorMessage;
+
+  static String _formatQuantity(double q) {
+    if ((q - q.roundToDouble()).abs() < 1e-9) {
+      return q.round().toString();
+    }
+    return q.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '');
+  }
+
+  /// Đọc số lượng từ chuỗi nhập tay (hỗ trợ cả dấu chấm `.` và dấu phẩy `,`).
+  static double? parseQuantityInput(String raw) {
+    final normalized = raw.trim().replaceAll(',', '.');
+    if (normalized.isEmpty) return null;
+    final parsed = double.tryParse(normalized);
+    if (parsed == null || !parsed.isFinite || parsed <= 0) return null;
+    return parsed;
+  }
 
   @override
   void initState() {
@@ -90,10 +108,14 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
     };
     _unitOptions = units.toList();
     _unitName ??= _unitOptions.isNotEmpty ? _unitOptions.first : null;
+    _quantityController = TextEditingController(
+      text: _quantity != null ? _formatQuantity(_quantity!) : '1',
+    );
   }
 
   @override
   void dispose() {
+    _quantityController.dispose();
     _noteController.dispose();
     super.dispose();
   }
@@ -115,11 +137,14 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
   }
 
   Future<void> _save() async {
-    if (_catalogFood.tracksQuantity && (_quantity == null || _quantity! <= 0)) {
-      setState(() {
-        _errorMessage = 'Vui lòng nhập số lượng hợp lệ lớn hơn 0.';
-      });
-      return;
+    if (_catalogFood.tracksQuantity) {
+      _quantity = parseQuantityInput(_quantityController.text);
+      if (_quantity == null || _quantity! <= 0) {
+        setState(() {
+          _errorMessage = 'Vui lòng nhập số lượng hợp lệ lớn hơn 0.';
+        });
+        return;
+      }
     }
 
     setState(() {
@@ -301,43 +326,58 @@ class _FridgeItemEditorSheetState extends State<FridgeItemEditorSheet> {
                     IconButton.filledTonal(
                       onPressed: (_quantity ?? 1) > 1
                           ? () {
+                              final current = _quantity ?? 1;
+                              final next =
+                                  ((current - 1) * 1000).round() / 1000;
                               setState(() {
-                                _quantity = (_quantity ?? 1) - 1;
+                                _quantity = next;
+                                _quantityController.text = _formatQuantity(
+                                  next,
+                                );
                               });
                             }
                           : null,
                       icon: const Icon(Icons.remove_rounded),
                     ),
                     const SizedBox(width: 8),
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 52),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceVariant,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.outline),
-                      ),
-                      child: Text(
-                        _quantity?.toStringAsFixed(
-                              _quantity! % 1 == 0 ? 0 : 1,
-                            ) ??
-                            '1',
+                    SizedBox(
+                      width: 72,
+                      child: TextField(
+                        controller: _quantityController,
                         textAlign: TextAlign.center,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                        ],
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 10,
+                          ),
+                        ),
+                        onChanged: (val) {
+                          setState(() {
+                            _quantity = parseQuantityInput(val);
+                          });
+                        },
                       ),
                     ),
                     const SizedBox(width: 8),
                     IconButton.filledTonal(
                       onPressed: () {
+                        final current = _quantity ?? 0;
+                        final next = ((current + 1) * 1000).round() / 1000;
                         setState(() {
-                          _quantity = (_quantity ?? 1) + 1;
+                          _quantity = next;
+                          _quantityController.text = _formatQuantity(next);
                         });
                       },
                       icon: const Icon(Icons.add_rounded),

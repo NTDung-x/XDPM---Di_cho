@@ -222,7 +222,7 @@ void main() {
     );
 
     testWidgets(
-      'FridgeItemEditorSheet allows choosing measuring unit when adding food',
+      'FridgeItemEditorSheet allows decimal input with comma and choosing measuring unit when adding food',
       (tester) async {
         final newFood = controller.catalogFoods.firstWhere(
           (f) => !controller.items.any((item) => item.foodId == f.id),
@@ -241,6 +241,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.enterText(find.byType(TextField).first, '1,5');
+        await tester.pumpAndSettle();
+
         expect(find.text('Đơn vị'), findsOneWidget);
         await tester.tap(find.byType(DropdownButtonFormField<String>));
         await tester.pumpAndSettle();
@@ -254,6 +257,7 @@ void main() {
         final saved = controller.items.firstWhere(
           (i) => i.foodId == newFood.id,
         );
+        expect(saved.quantity, 1.5);
         expect(saved.unitName, 'kg');
       },
     );
