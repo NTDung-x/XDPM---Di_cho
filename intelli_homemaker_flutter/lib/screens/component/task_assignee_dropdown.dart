@@ -18,7 +18,10 @@ class AssigneeDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return DropdownButtonFormField<Assignee>(
       value: selectedAssignee,
-      icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.textSecondary),
+      icon: const Icon(
+        Icons.keyboard_arrow_down,
+        color: AppColors.textSecondary,
+      ),
       decoration: const InputDecoration(
         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
@@ -32,7 +35,11 @@ class AssigneeDropdown extends StatelessWidget {
                 backgroundColor: AppColors.primary,
                 child: Text(
                   assignee.avatarText,
-                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.onPrimary),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.onPrimary,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),

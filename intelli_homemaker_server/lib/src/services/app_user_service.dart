@@ -51,7 +51,7 @@ class AppUserService {
     );
   }
 
- /// Lấy danh sách tất cả [AppUser] kèm thông tin [AuthUser].
+  /// Lấy danh sách tất cả [AppUser] kèm thông tin [AuthUser].
   Future<List<AppUser>> listAll(
     Session session, {
     int? limit,
@@ -152,7 +152,7 @@ class AppUserService {
     return (await getByIdWithAuth(session, existing.id!))!;
   }
 
-  /// Xóa tài khoản 
+  /// Xóa tài khoản
   Future<void> deleteUser(
     Session session, {
     required UuidValue targetAuthUserId,

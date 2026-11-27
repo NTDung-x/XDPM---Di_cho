@@ -26,6 +26,9 @@ abstract class FamilyGroupAppUser
     required this.appUserId,
     this.appUser,
     this.createdAt,
+    this.displayName,
+    this.userName,
+    this.email,
   });
 
   factory FamilyGroupAppUser({
@@ -35,6 +38,9 @@ abstract class FamilyGroupAppUser
     required int appUserId,
     _i2j2xfrn.AppUser? appUser,
     DateTime? createdAt,
+    String? displayName,
+    String? userName,
+    String? email,
   }) = _FamilyGroupAppUserImpl;
 
   factory FamilyGroupAppUser.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -59,6 +65,9 @@ abstract class FamilyGroupAppUser
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      displayName: jsonSerialization['displayName'] as String?,
+      userName: jsonSerialization['userName'] as String?,
+      email: jsonSerialization['email'] as String?,
     );
   }
 
@@ -79,6 +88,12 @@ abstract class FamilyGroupAppUser
 
   DateTime? createdAt;
 
+  String? displayName;
+
+  String? userName;
+
+  String? email;
+
   @override
   _is.Table<_is.UuidValue?> get table => t;
 
@@ -92,6 +107,9 @@ abstract class FamilyGroupAppUser
     int? appUserId,
     _i2j2xfrn.AppUser? appUser,
     DateTime? createdAt,
+    String? displayName,
+    String? userName,
+    String? email,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -103,6 +121,9 @@ abstract class FamilyGroupAppUser
       'appUserId': appUserId,
       if (appUser != null) 'appUser': appUser?.toJson(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
+      if (displayName != null) 'displayName': displayName,
+      if (userName != null) 'userName': userName,
+      if (email != null) 'email': email,
     };
   }
 
@@ -116,6 +137,9 @@ abstract class FamilyGroupAppUser
       'appUserId': appUserId,
       if (appUser != null) 'appUser': appUser?.toJsonForProtocol(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
+      if (displayName != null) 'displayName': displayName,
+      if (userName != null) 'userName': userName,
+      if (email != null) 'email': email,
     };
   }
 
@@ -163,6 +187,9 @@ class _FamilyGroupAppUserImpl extends FamilyGroupAppUser {
     required int appUserId,
     _i2j2xfrn.AppUser? appUser,
     DateTime? createdAt,
+    String? displayName,
+    String? userName,
+    String? email,
   }) : super._(
          id: id,
          familyGroupId: familyGroupId,
@@ -170,6 +197,9 @@ class _FamilyGroupAppUserImpl extends FamilyGroupAppUser {
          appUserId: appUserId,
          appUser: appUser,
          createdAt: createdAt,
+         displayName: displayName,
+         userName: userName,
+         email: email,
        );
 
   /// Returns a shallow copy of this [FamilyGroupAppUser]
@@ -183,6 +213,9 @@ class _FamilyGroupAppUserImpl extends FamilyGroupAppUser {
     int? appUserId,
     Object? appUser = _Undefined,
     Object? createdAt = _Undefined,
+    Object? displayName = _Undefined,
+    Object? userName = _Undefined,
+    Object? email = _Undefined,
   }) {
     return FamilyGroupAppUser(
       id: id is _is.UuidValue? ? id : this.id,
@@ -195,6 +228,9 @@ class _FamilyGroupAppUserImpl extends FamilyGroupAppUser {
           ? appUser
           : this.appUser?.copyWith(),
       createdAt: createdAt is DateTime? ? createdAt : this.createdAt,
+      displayName: displayName is String? ? displayName : this.displayName,
+      userName: userName is String? ? userName : this.userName,
+      email: email is String? ? email : this.email,
     );
   }
 }

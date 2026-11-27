@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:intelli_homemaker_server/src/endpoints/image_endpoint.dart';
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
 import 'package:intelli_homemaker_server/src/services/app_user_service.dart';
 import 'package:intelli_homemaker_server/src/services/image_service.dart';
@@ -12,6 +13,26 @@ import 'support/storage_helpers.dart';
 import 'test_tools/serverpod_test_tools.dart';
 
 void main() {
+  withServerpod('Concurrent image writes', (sessionBuilder, endpoints) {
+    test('uploads do not overwrite each other', () async {
+      final session = sessionBuilder.build();
+      ensureDataCloudStorage(session);
+      final images = ImageService();
+      final prefix =
+          'FoodItem/concurrent-${DateTime.now().microsecondsSinceEpoch}';
+      try {
+        final paths = await Future.wait([
+          for (var i = 0; i < 8; i++)
+            images.saveNewVersion(session, prefix: prefix, data: fakePng()),
+        ]);
+        expect(paths.toSet(), hasLength(8));
+        expect(await images.deleteAll(session, prefix), 5);
+      } finally {
+        await images.deleteAll(session, prefix);
+      }
+    });
+  }, rollbackDatabase: RollbackDatabase.disabled);
+
   withServerpod('Given ImageEndpoint', (sessionBuilder, endpoints) {
     final images = ImageService();
     final missingId = UuidValue.fromString(
@@ -36,6 +57,14 @@ void main() {
     Future<Category> seedCategory([String name = 'Protein']) {
       return Category.db.insertRow(rawSession(), Category(name: name));
     }
+
+    test(
+      'ImageEndpoint has logSessions disabled to prevent terminal base64 log lag',
+      () {
+        final endpoint = ImageEndpoint();
+        expect(endpoint.logSessions, isFalse);
+      },
+    );
 
     group('permissions', () {
       test('when unauthenticated then calls are rejected', () async {
@@ -175,6 +204,33 @@ void main() {
 
         expect(removed, 0);
       });
+
+      test(
+        'when getting food item image then returns latest data or null',
+        () async {
+          final boss = await admin();
+          final user = await signedInAs(sessionBuilder);
+          final food = await seedFood();
+
+          final empty = await endpoints.image.getFoodItemImage(
+            user.session,
+            food.id!,
+          );
+          expect(empty, isNull);
+
+          await endpoints.image.createFoodItemImage(
+            boss.session,
+            food.id!,
+            fakePng(64),
+          );
+          final loaded = await endpoints.image.getFoodItemImage(
+            user.session,
+            food.id!,
+          );
+          expect(loaded, isNotNull);
+          expect(loaded!.lengthInBytes, 64);
+        },
+      );
     });
 
     group('category image', () {
@@ -208,6 +264,33 @@ void main() {
           throwsA(isA<NotFoundException>()),
         );
       });
+
+      test(
+        'when getting category image then returns latest data or null',
+        () async {
+          final boss = await admin();
+          final user = await signedInAs(sessionBuilder);
+          final category = await seedCategory();
+
+          final empty = await endpoints.image.getCategoryImage(
+            user.session,
+            category.id!,
+          );
+          expect(empty, isNull);
+
+          await endpoints.image.createCategoryImage(
+            boss.session,
+            category.id!,
+            fakePng(72),
+          );
+          final loaded = await endpoints.image.getCategoryImage(
+            user.session,
+            category.id!,
+          );
+          expect(loaded, isNotNull);
+          expect(loaded!.lengthInBytes, 72);
+        },
+      );
     });
 
     group('user avatar', () {
@@ -270,6 +353,39 @@ void main() {
         final prefix = alicePath.substring(0, alicePath.lastIndexOf('/'));
         expect(await images.latestPath(rawSession(), prefix), alicePath);
       });
+
+      test(
+        'when getting user avatar then returns latest data or null',
+        () async {
+          rawSession();
+          final user = await signedInAs(sessionBuilder);
+          final otherUser = await signedInAs(sessionBuilder);
+
+          // Before upload -> null
+          expect(await endpoints.image.getMyAvatar(user.session), isNull);
+
+          // After upload -> returns bytes
+          await endpoints.image.createUserAvatar(user.session, fakePng(80));
+          final myAvatar = await endpoints.image.getMyAvatar(user.session);
+          expect(myAvatar, isNotNull);
+          expect(myAvatar!.lengthInBytes, 80);
+
+          final userAppUser = await AppUserService().getOrCreateByAuthUserId(
+            rawSession(),
+            user.authUserId,
+          );
+          final viewedByOther = await endpoints.image.getUserAvatar(
+            otherUser.session,
+            userAppUser.id!,
+          );
+          expect(viewedByOther, isNotNull);
+          expect(viewedByOther!.lengthInBytes, 80);
+
+          // After delete -> null
+          await endpoints.image.deleteUserAvatar(user.session);
+          expect(await endpoints.image.getMyAvatar(user.session), isNull);
+        },
+      );
     });
 
     group('validation', () {
@@ -455,6 +571,169 @@ void main() {
           );
         },
       );
+    });
+
+    group('MealRecipe images', () {
+      test('lifecycle: create, get, and delete recipe image', () async {
+        final session = rawSession();
+        final egg = await seedFood('Egg');
+        final user = await signedInAs(sessionBuilder);
+        final appUser = await AppUserService().getOrCreateByAuthUserId(
+          session,
+          user.authUserId,
+        );
+        final recipe = await MealRecipe.db.insertRow(
+          session,
+          MealRecipe(
+            creatorId: appUser.id,
+            ingredients: [
+              FoodItemInstance(
+                foodItem: FoodItem(id: egg.id, name: 'Egg'),
+                quantity: 1,
+              ),
+            ],
+            step: [MealRecipeStep(description: 'Cook')],
+          ),
+        );
+
+        // Upload
+        final path = await endpoints.image.createMealRecipeImage(
+          user.session,
+          recipe.id!,
+          fakePng(100),
+        );
+        expect(path, 'MealRecipe/${recipe.id!.uuid}/1');
+
+        // Get
+        final bytes = await endpoints.image.getMealRecipeImage(
+          user.session,
+          recipe.id!,
+        );
+        expect(bytes, isNotNull);
+        expect(bytes!.lengthInBytes, 100);
+
+        // Delete
+        final deleted = await endpoints.image.deleteMealRecipeImage(
+          user.session,
+          recipe.id!,
+        );
+        expect(deleted, 1);
+
+        // Get after delete -> null
+        expect(
+          await endpoints.image.getMealRecipeImage(user.session, recipe.id!),
+          isNull,
+        );
+      });
+
+      test(
+        'when non-owner modifies or reads private recipe image then forbidden',
+        () async {
+          final session = rawSession();
+          final egg = await seedFood('Egg');
+          final owner = await signedInAs(sessionBuilder);
+          final stranger = await signedInAs(sessionBuilder);
+          final ownerAppUser = await AppUserService().getOrCreateByAuthUserId(
+            session,
+            owner.authUserId,
+          );
+          final recipe = await MealRecipe.db.insertRow(
+            session,
+            MealRecipe(
+              creatorId: ownerAppUser.id,
+              isPublic: false,
+              ingredients: [
+                FoodItemInstance(
+                  foodItem: FoodItem(id: egg.id, name: 'Egg'),
+                  quantity: 1,
+                ),
+              ],
+              step: [MealRecipeStep(description: 'Cook')],
+            ),
+          );
+          await endpoints.image.createMealRecipeImage(
+            owner.session,
+            recipe.id!,
+            fakePng(64),
+          );
+
+          await expectLater(
+            endpoints.image.createMealRecipeImage(
+              stranger.session,
+              recipe.id!,
+              fakePng(64),
+            ),
+            throwsA(isA<ForbiddenException>()),
+          );
+          await expectLater(
+            endpoints.image.deleteMealRecipeImage(stranger.session, recipe.id!),
+            throwsA(isA<ForbiddenException>()),
+          );
+          await expectLater(
+            endpoints.image.getMealRecipeImage(stranger.session, recipe.id!),
+            throwsA(isA<ForbiddenException>()),
+          );
+        },
+      );
+
+      test('when non-owner modifies or reads private recipe image then forbidden', () async {
+        final session = rawSession();
+        final egg = await seedFood('Egg');
+        final owner = await signedInAs(sessionBuilder);
+        final stranger = await signedInAs(sessionBuilder);
+        final ownerAppUser = await AppUserService().getOrCreateByAuthUserId(
+          session,
+          owner.authUserId,
+        );
+        final recipe = await MealRecipe.db.insertRow(
+          session,
+          MealRecipe(
+            creatorId: ownerAppUser.id,
+            isPublic: false,
+            ingredients: [
+              FoodItemInstance(
+                foodItem: FoodItem(id: egg.id, name: 'Egg'),
+                quantity: 1,
+              ),
+            ],
+            step: [MealRecipeStep(description: 'Cook')],
+          ),
+        );
+        await endpoints.image.createMealRecipeImage(
+          owner.session,
+          recipe.id!,
+          fakePng(64),
+        );
+
+        await expectLater(
+          endpoints.image.createMealRecipeImage(
+            stranger.session,
+            recipe.id!,
+            fakePng(64),
+          ),
+          throwsA(isA<ForbiddenException>()),
+        );
+        await expectLater(
+          endpoints.image.deleteMealRecipeImage(stranger.session, recipe.id!),
+          throwsA(isA<ForbiddenException>()),
+        );
+        await expectLater(
+          endpoints.image.getMealRecipeImage(stranger.session, recipe.id!),
+          throwsA(isA<ForbiddenException>()),
+        );
+      });
+
+      test('when recipe not found then throws NotFoundException', () async {
+        final user = await signedInAs(sessionBuilder);
+        await expectLater(
+          endpoints.image.createMealRecipeImage(
+            user.session,
+            missingId,
+            fakePng(100),
+          ),
+          throwsA(isA<NotFoundException>()),
+        );
+      });
     });
   });
 }

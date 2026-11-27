@@ -9,7 +9,7 @@ class SectionHeader extends StatelessWidget {
     this.color = AppColors.primary,
     this.indicatorWidth = 4,
     this.indicatorHeight = 18,
-    this.fontSize = 13,
+    this.fontSize = 14.5,
   });
 
   final String title;

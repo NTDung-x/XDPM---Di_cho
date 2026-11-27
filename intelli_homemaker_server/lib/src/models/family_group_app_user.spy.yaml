@@ -5,3 +5,6 @@ fields:
   familyGroup: FamilyGroup?, relation
   appUser: AppUser?, relation
   createdAt: DateTime?, defaultPersist=now
+  displayName: String?, !persist
+  userName: String?, !persist
+  email: String?, !persist

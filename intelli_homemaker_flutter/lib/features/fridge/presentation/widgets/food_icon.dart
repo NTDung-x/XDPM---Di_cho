@@ -1,19 +1,30 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+
 import '../../../../app/app_theme.dart';
+import '../../../../shared/utils/app_image_cache.dart';
 
 class FoodIcon extends StatelessWidget {
   const FoodIcon({
     super.key,
     required this.iconKey,
-    this.size = 28,
-    this.containerSize = 48,
+    this.foodId,
+    this.imageBytes,
+    this.size = 34,
+    this.containerSize = 56,
     this.backgroundColor,
+    this.fillParent = false,
+    this.borderRadius = 14,
   });
 
   final String iconKey;
+  final String? foodId;
+  final Uint8List? imageBytes;
   final double size;
   final double containerSize;
   final Color? backgroundColor;
+  final bool fillParent;
+  final double borderRadius;
 
   IconData _getIconData() {
     switch (iconKey.toLowerCase()) {
@@ -57,22 +68,60 @@ class FoodIcon extends StatelessWidget {
     }
   }
 
+  Widget _buildFallbackIcon() {
+    return Center(
+      child: Icon(
+        _getIconData(),
+        size: size,
+        color: _getIconColor(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: containerSize,
-      height: containerSize,
-      decoration: BoxDecoration(
-        color: backgroundColor ?? AppColors.primaryContainer.withAlpha(128),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Center(
-        child: Icon(
-          _getIconData(),
-          size: size,
-          color: _getIconColor(),
+    final bg = backgroundColor ?? AppColors.primaryContainer.withAlpha(128);
+    final imgWidth = fillParent ? double.infinity : containerSize;
+    final imgHeight = fillParent ? double.infinity : containerSize;
+
+    Widget buildImg(Uint8List bytes) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: Image.memory(
+          bytes,
+          width: imgWidth,
+          height: imgHeight,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _buildFallbackIcon(),
         ),
+      );
+    }
+
+    Widget content;
+    if (imageBytes != null) {
+      content = buildImg(imageBytes!);
+    } else if (foodId != null && foodId!.isNotEmpty) {
+      content = FutureBuilder<Uint8List?>(
+        future: AppImageCache.getFoodItemImage(foodId),
+        builder: (context, snapshot) {
+          if (snapshot.hasData && snapshot.data != null) {
+            return buildImg(snapshot.data!);
+          }
+          return _buildFallbackIcon();
+        },
+      );
+    } else {
+      content = _buildFallbackIcon();
+    }
+
+    return Container(
+      width: fillParent ? double.infinity : containerSize,
+      height: fillParent ? double.infinity : containerSize,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(borderRadius),
       ),
+      child: content,
     );
   }
 }

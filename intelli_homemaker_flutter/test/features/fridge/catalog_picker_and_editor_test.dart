@@ -36,7 +36,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Chọn thực phẩm'), findsOneWidget);
-        expect(find.text('Tìm trong danh mục admin'), findsOneWidget);
+        expect(find.text('Tìm trong danh mục thực phẩm'), findsOneWidget);
 
         // Existing item should show already in fridge tag
         expect(find.text('Đã có trong tủ lạnh'), findsWidgets);

@@ -24,3 +24,7 @@ build/
 # Project documentation (kept local)
 docs/
 
+# Office documents
+*.docx
+
+

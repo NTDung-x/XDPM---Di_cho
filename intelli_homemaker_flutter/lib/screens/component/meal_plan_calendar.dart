@@ -28,7 +28,10 @@ class _MealPlanCalendarState extends State<MealPlanCalendar> {
   }
 
   void _generateDays(DateTime baseDate) {
-    _days = List.generate(14, (index) => baseDate.add(Duration(days: index - 1)));
+    _days = List.generate(
+      14,
+      (index) => baseDate.add(Duration(days: index - 1)),
+    );
   }
 
   Future<void> _pickDate() async {
@@ -67,7 +70,6 @@ class _MealPlanCalendarState extends State<MealPlanCalendar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-
         // Pick Date
         Padding(
           padding: const EdgeInsets.only(right: 16.0, bottom: 8.0),
@@ -90,12 +92,17 @@ class _MealPlanCalendarState extends State<MealPlanCalendar> {
             itemCount: _days.length,
             itemBuilder: (context, index) {
               final date = _days[index];
-              final isSelected = date.day == widget.selectedDate.day &&
+              final isSelected =
+                  date.day == widget.selectedDate.day &&
                   date.month == widget.selectedDate.month &&
                   date.year == widget.selectedDate.year;
-                  
-              final hasPlan = widget.datesWithPlans.any((d) => 
-                  d.day == date.day && d.month == date.month && d.year == date.year);
+
+              final hasPlan = widget.datesWithPlans.any(
+                (d) =>
+                    d.day == date.day &&
+                    d.month == date.month &&
+                    d.year == date.year,
+              );
 
               return GestureDetector(
                 onTap: () => widget.onDateSelected(date),
@@ -106,14 +113,16 @@ class _MealPlanCalendarState extends State<MealPlanCalendar> {
                   decoration: BoxDecoration(
                     color: isSelected ? AppColors.primary : AppColors.surface,
                     borderRadius: BorderRadius.circular(24),
-                    border: isSelected ? null : Border.all(color: AppColors.outline),
+                    border: isSelected
+                        ? null
+                        : Border.all(color: AppColors.outline),
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
                               color: AppColors.primary.withOpacity(0.4),
                               blurRadius: 12,
                               offset: const Offset(0, 4),
-                            )
+                            ),
                           ]
                         : [],
                   ),
@@ -125,7 +134,9 @@ class _MealPlanCalendarState extends State<MealPlanCalendar> {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: isSelected ? Colors.white.withOpacity(0.8) : AppColors.textSecondary,
+                          color: isSelected
+                              ? Colors.white.withOpacity(0.8)
+                              : AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -134,13 +145,16 @@ class _MealPlanCalendarState extends State<MealPlanCalendar> {
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: isSelected ? Colors.white : AppColors.textPrimary,
+                          color: isSelected
+                              ? Colors.white
+                              : AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 4),
 
                       Container(
-                        width: 6, height: 6,
+                        width: 6,
+                        height: 6,
                         decoration: BoxDecoration(
                           color: hasPlan
                               ? (isSelected ? Colors.white : AppColors.primary)

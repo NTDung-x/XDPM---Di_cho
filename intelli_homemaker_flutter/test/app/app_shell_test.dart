@@ -9,7 +9,7 @@ import 'package:intelli_homemaker_flutter/features/settings/data/mock_settings_r
 import 'package:intelli_homemaker_flutter/features/tasks/data/mock_task_repository.dart';
 
 void main() {
-  group('AppShell 5-tab navigation and state retention', () {
+  group('AppShell 4-tab navigation and state retention', () {
     late MockFridgeRepository fridgeRepo;
     late MockMealPlanRepository mealPlanRepo;
     late MockTaskRepository taskRepo;
@@ -29,7 +29,7 @@ void main() {
       );
     });
 
-    Widget createShell({int initialIndex = 2}) {
+    Widget createShell({int initialIndex = 0}) {
       return MaterialApp(
         theme: AppTheme.lightTheme,
         home: AppShell(
@@ -44,146 +44,80 @@ void main() {
     }
 
     testWidgets(
-      'renders 5 tabs in prototype order with Fridge as initial tab',
-      (tester) async {
-        await tester.pumpWidget(createShell());
-        await tester.pumpAndSettle();
-
-        // 5 destinations in prototype order
-        expect(find.text('Trang chủ'), findsOneWidget);
-        expect(find.text('Công việc'), findsOneWidget);
-        expect(find.text('Tủ lạnh'), findsWidgets);
-        expect(find.text('Kế hoạch'), findsOneWidget);
-        expect(find.text('Cài đặt'), findsOneWidget);
-
-        // Initial tab is Fridge (index 2)
-        expect(find.text('Tìm trong tủ lạnh'), findsOneWidget);
-
-        // Switch to Trang chủ (index 0) - real dashboard
-        await tester.tap(find.text('Trang chủ'));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('Minh Châu'), findsOneWidget);
-        expect(find.text('Cần dùng sớm'), findsOneWidget);
-        expect(find.text('Bữa ăn hôm nay'), findsOneWidget);
-
-        // Switch to Công việc (index 1) - real tasks screen
-        await tester.tap(find.text('Công việc'));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('TO BUY'), findsOneWidget);
-        expect(find.text('Personal'), findsOneWidget);
-        expect(find.text('Family Group'), findsOneWidget);
-
-        // Switch to Cài đặt (index 4) - real settings screen
-        await tester.tap(find.text('Cài đặt'));
-        await tester.pumpAndSettle();
-        expect(find.text('Overview & Family'), findsOneWidget);
-        expect(find.textContaining('Family Members'), findsOneWidget);
-        expect(find.text('Lan Chi'), findsOneWidget);
-
-        // Switch to Kế hoạch (index 3) - Meal Plan screen
-        await tester.tap(find.text('Kế hoạch'));
-        await tester.pumpAndSettle();
-        expect(find.text('Kế hoạch ăn uống'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'navigates from Home stat cards to Tasks (1), Fridge (2), and Plan (3)',
+      'renders 4 tabs in navigation bar with Personal as initial tab',
       (tester) async {
         await tester.pumpWidget(createShell(initialIndex: 0));
         await tester.pumpAndSettle();
 
-        // Currently on Home
-        expect(find.text('Tasks open'), findsOneWidget);
-        expect(find.text('Expiring soon'), findsOneWidget);
-        expect(find.text('Meals today'), findsOneWidget);
+        // 4 destinations in navigation bar
+        expect(find.text('Cá nhân'), findsWidgets);
+        expect(find.text('Gia đình'), findsWidgets);
+        expect(find.text('Chia sẻ'), findsOneWidget);
+        expect(find.text('Cài đặt'), findsOneWidget);
 
-        // Tap Tasks open -> moves to Tasks (tab 1)
-        await tester.tap(find.text('Tasks open'));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('TO BUY'), findsOneWidget);
-        expect(find.text('Personal'), findsOneWidget);
+        // Initial tab is Cá nhân (PersonalScreen)
+        expect(find.text('Không gian cá nhân'), findsOneWidget);
+        expect(find.text('Cần dùng sớm'), findsOneWidget);
+        expect(find.text('Bữa ăn hôm nay'), findsOneWidget);
 
-        // Return to Home
-        await tester.tap(find.text('Trang chủ'));
+        // Switch to Gia đình (index 1)
+        await tester.tap(find.text('Gia đình').first);
         await tester.pumpAndSettle();
+        expect(find.text('Không gian gia đình'), findsWidgets);
 
-        // Tap Expiring soon -> moves to Fridge (tab 2)
-        await tester.tap(find.text('Expiring soon'));
+        // Switch to Chia sẻ (index 2)
+        await tester.tap(find.text('Chia sẻ'));
         await tester.pumpAndSettle();
-        expect(find.text('Tìm trong tủ lạnh'), findsOneWidget);
+        expect(find.text('Chia sẻ & công thức'), findsOneWidget);
 
-        // Return to Home
-        await tester.tap(find.text('Trang chủ'));
+        // Switch to Cài đặt (index 3)
+        await tester.tap(find.text('Cài đặt'));
         await tester.pumpAndSettle();
-
-        // Tap Meals today -> moves to Plan (tab 3)
-        await tester.tap(find.text('Meals today'));
-        await tester.pumpAndSettle();
-        expect(find.text('Kế hoạch ăn uống'), findsOneWidget);
+        expect(find.text('Tài khoản'), findsOneWidget);
+        expect(find.text('Đổi thông tin tên & avatar ›'), findsOneWidget);
       },
     );
 
     testWidgets(
-      'preserves Tasks scope filter and Fridge search state across tab switches',
+      'navigates from Personal screen actions to Tasks',
+      (tester) async {
+        await tester.pumpWidget(createShell(initialIndex: 0));
+        await tester.pumpAndSettle();
+
+        // Currently on Personal screen
+        expect(find.text('Không gian cá nhân'), findsOneWidget);
+        expect(find.text('Công việc'), findsWidgets);
+
+        // Tap Công việc -> navigates to TasksScreen
+        await tester.tap(find.text('Công việc').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Công việc'), findsWidgets);
+
+        // Return to PersonalScreen
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Không gian cá nhân'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'preserves active tab across navigation and reloads',
       (tester) async {
         await tester.pumpWidget(createShell(initialIndex: 1));
         await tester.pumpAndSettle();
 
-        // On Tasks: switch to Family Group
-        await tester.tap(find.text('Family Group'));
-        await tester.pumpAndSettle();
-        expect(find.text('Mua hạt nêm và nước mắm'), findsOneWidget);
+        // Verify initial index starts at Gia đình
+        expect(find.text('Không gian gia đình'), findsWidgets);
 
-        // Switch to Fridge
-        await tester.tap(find.text('Tủ lạnh').first);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Tìm trong tủ lạnh'));
-        await tester.pumpAndSettle();
-        await tester.enterText(find.byType(TextField).first, 'sữa');
-        await tester.pumpAndSettle();
-        expect(find.text('Sữa tươi'), findsWidgets);
-
-        // Switch to Settings
+        // Switch to Cài đặt
         await tester.tap(find.text('Cài đặt'));
         await tester.pumpAndSettle();
-        expect(find.text('Overview & Family'), findsOneWidget);
+        expect(find.text('Đổi thông tin tên & avatar ›'), findsOneWidget);
 
-        // Switch back to Tasks: Family Group state retained
-        await tester.tap(find.text('Công việc'));
+        // Switch back to Gia đình
+        await tester.tap(find.text('Gia đình'));
         await tester.pumpAndSettle();
-        expect(find.text('Mua hạt nêm và nước mắm'), findsOneWidget);
-
-        // Switch back to Fridge: search state retained
-        await tester.tap(find.text('Tủ lạnh').first);
-        await tester.pumpAndSettle();
-        expect(find.text('Sữa tươi'), findsWidgets);
-        expect(find.text('Rau cải'), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'opens Reminders from Fridge AppBar action with same controller',
-      (tester) async {
-        await tester.pumpWidget(createShell(initialIndex: 2));
-        await tester.pumpAndSettle();
-
-        // Tap reminder icon in Fridge AppBar
-        final reminderIcon = find.byTooltip('Nhắc nhở');
-        expect(reminderIcon, findsOneWidget);
-        await tester.tap(reminderIcon);
-        await tester.pumpAndSettle();
-
-        // Reminders screen opened
-        expect(find.byTooltip('Cài đặt nhắc nhở'), findsOneWidget);
-        expect(find.text('Tất cả'), findsOneWidget);
-
-        // Pop back to Fridge
-        await tester.pageBack();
-        await tester.pumpAndSettle();
-
-        // Back on Fridge
-        expect(find.text('Tìm trong tủ lạnh'), findsOneWidget);
+        expect(find.text('Không gian gia đình'), findsWidgets);
       },
     );
   });

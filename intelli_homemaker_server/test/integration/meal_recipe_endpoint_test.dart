@@ -159,5 +159,279 @@ void main() {
 
       expect(list.map((r) => r.id), [second.id, first.id]);
     });
+
+    test('when creating then creatorId is assigned to current user', () async {
+      final egg = await seedFood('Egg');
+      final user = await signedInAs(sessionBuilder);
+
+      final created = await endpoints.mealRecipe.create(
+        user.session,
+        MealRecipe(
+          name: 'Trứng ốp la',
+          ingredients: [FoodItemInstance(foodItem: egg, quantity: 1)],
+          step: [MealRecipeStep(description: 'Chiên trứng')],
+        ),
+      );
+
+      expect(created.name, 'Trứng ốp la');
+      expect(created.creatorId, isNotNull);
+    });
+
+    test('update: creator can update, other user is forbidden', () async {
+      final egg = await seedFood('Egg');
+      final author = await signedInAs(sessionBuilder);
+      final stranger = await signedInAs(sessionBuilder);
+
+      final created = await endpoints.mealRecipe.create(
+        author.session,
+        MealRecipe(
+          name: 'Món cũ',
+          prepTimeMinutes: 15,
+          ingredients: [FoodItemInstance(foodItem: egg, quantity: 1)],
+          step: [MealRecipeStep(description: 'Nấu')],
+        ),
+      );
+
+      // Stranger cannot update
+      await expectLater(
+        endpoints.mealRecipe.update(
+          stranger.session,
+          created.copyWith(name: 'Hacked'),
+        ),
+        throwsA(isA<ForbiddenException>()),
+      );
+
+      // Author can update
+      final updated = await endpoints.mealRecipe.update(
+        author.session,
+        created.copyWith(name: 'Món mới', prepTimeMinutes: 30),
+      );
+      expect(updated.name, 'Món mới');
+      expect(updated.prepTimeMinutes, 30);
+    });
+
+    test('delete: creator can delete, other user is forbidden', () async {
+      final egg = await seedFood('Egg');
+      final author = await signedInAs(sessionBuilder);
+      final stranger = await signedInAs(sessionBuilder);
+
+      final created = await endpoints.mealRecipe.create(
+        author.session,
+        MealRecipe(
+          name: 'Món xóa',
+          ingredients: [FoodItemInstance(foodItem: egg, quantity: 1)],
+          step: [MealRecipeStep(description: 'Nấu')],
+        ),
+      );
+
+      // Stranger cannot delete
+      await expectLater(
+        endpoints.mealRecipe.delete(stranger.session, created.id!),
+        throwsA(isA<ForbiddenException>()),
+      );
+
+      // Author can delete
+      await endpoints.mealRecipe.delete(author.session, created.id!);
+      await expectLater(
+        endpoints.mealRecipe.getById(author.session, created.id!),
+        throwsA(isA<NotFoundException>()),
+      );
+    });
+
+    test('listMine: only returns recipes created by caller', () async {
+      final egg = await seedFood('Egg');
+      final userA = await signedInAs(sessionBuilder);
+      final userB = await signedInAs(sessionBuilder);
+
+      final recipeA = await endpoints.mealRecipe.create(
+        userA.session,
+        MealRecipe(
+          name: 'Recipe A',
+          ingredients: [FoodItemInstance(foodItem: egg, quantity: 1)],
+          step: [MealRecipeStep(description: 'Step A')],
+        ),
+      );
+      await endpoints.mealRecipe.create(
+        userB.session,
+        MealRecipe(
+          name: 'Recipe B',
+          ingredients: [FoodItemInstance(foodItem: egg, quantity: 1)],
+          step: [MealRecipeStep(description: 'Step B')],
+        ),
+      );
+
+      final mineA = await endpoints.mealRecipe.listMine(userA.session);
+      expect(mineA.map((r) => r.id), contains(recipeA.id));
+      expect(mineA.every((r) => r.creatorId == recipeA.creatorId), isTrue);
+    });
+
+    test(
+      'bookmarks: saveBookmark, listSaved, removeBookmark lifecycle',
+      () async {
+        final egg = await seedFood('Egg');
+        final author = await signedInAs(sessionBuilder);
+        final reader = await signedInAs(sessionBuilder);
+
+        final recipe = await endpoints.mealRecipe.create(
+          author.session,
+          MealRecipe(
+            name: 'Bookmark recipe',
+            isPublic: true,
+            ingredients: [FoodItemInstance(foodItem: egg, quantity: 1)],
+            step: [MealRecipeStep(description: 'Step')],
+          ),
+        );
+
+        // Initially saved is empty
+        expect(await endpoints.mealRecipe.listSaved(reader.session), isEmpty);
+
+        // Save bookmark
+        final saved = await endpoints.mealRecipe.saveBookmark(
+          reader.session,
+          recipe.id!,
+        );
+        expect(saved, isTrue);
+
+        final savedList = await endpoints.mealRecipe.listSaved(reader.session);
+        expect(savedList.length, 1);
+        expect(savedList.first.id, recipe.id);
+
+        // Remove bookmark
+        final removed = await endpoints.mealRecipe.removeBookmark(
+          reader.session,
+          recipe.id!,
+        );
+        expect(removed, isTrue);
+        expect(await endpoints.mealRecipe.listSaved(reader.session), isEmpty);
+      },
+    );
+
+    test('list and getById resolve creatorName from user profile', () async {
+      final egg = await seedFood('Egg');
+      final chef = await signedInAs(sessionBuilder);
+      await endpoints.userProfile.changeFullName(chef.session, 'Cô Lan');
+
+      final created = await endpoints.mealRecipe.create(
+        chef.session,
+        MealRecipe(
+          name: 'Trứng chiên hành',
+          isPublic: true,
+          ingredients: [FoodItemInstance(foodItem: egg, quantity: 2)],
+          step: [MealRecipeStep(description: 'Đánh trứng và chiên vàng')],
+        ),
+      );
+      expect(created.creatorName, 'Cô Lan');
+
+      final fetched = await endpoints.mealRecipe.getById(
+        chef.session,
+        created.id!,
+      );
+      expect(fetched.creatorName, 'Cô Lan');
+
+      final publicRecipes = await endpoints.mealRecipe.listPublic(chef.session);
+      expect(
+        publicRecipes.firstWhere((r) => r.id == created.id).creatorName,
+        'Cô Lan',
+      );
+    });
+
+    test(
+      'listFamily and create require membership when familyGroupId is set',
+      () async {
+        final egg = await seedFood('Egg');
+        final member = await signedInAs(sessionBuilder);
+        final outsider = await signedInAs(sessionBuilder);
+        final group = await endpoints.familyGroup.create(
+          member.session,
+          'Gia đình Bếp Việt',
+        );
+
+        final created = await endpoints.mealRecipe.create(
+          member.session,
+          MealRecipe(
+            name: 'Canh rau ngót',
+            familyGroupId: group.id,
+            ingredients: [FoodItemInstance(foodItem: egg, quantity: 1)],
+            step: [MealRecipeStep(description: 'Nấu canh')],
+          ),
+        );
+        expect(created.familyGroupId, group.id);
+
+        final familyList = await endpoints.mealRecipe.listFamily(
+          member.session,
+          group.id!,
+        );
+        expect(familyList.map((r) => r.id), contains(created.id));
+
+        await expectLater(
+          endpoints.mealRecipe.listFamily(outsider.session, group.id!),
+          throwsA(isA<ForbiddenException>()),
+        );
+
+        await expectLater(
+          endpoints.mealRecipe.create(
+            outsider.session,
+            MealRecipe(
+              name: 'Món lậu',
+              familyGroupId: group.id,
+              ingredients: [FoodItemInstance(foodItem: egg, quantity: 1)],
+              step: [MealRecipeStep(description: 'Thử')],
+            ),
+          ),
+          throwsA(isA<ForbiddenException>()),
+        );
+      },
+    );
+
+    test(
+      'private recipes are hidden from list, getById, and saveBookmark for non-owners',
+      () async {
+        final egg = await seedFood('Egg');
+        final owner = await signedInAs(sessionBuilder);
+        final stranger = await signedInAs(sessionBuilder);
+        final adminUser = await signedInAs(
+          sessionBuilder,
+          scopes: {Scope.admin},
+        );
+
+        final priv = await endpoints.mealRecipe.create(
+          owner.session,
+          MealRecipe(
+            name: 'Bí kíp riêng tư',
+            isPublic: false,
+            ingredients: [FoodItemInstance(foodItem: egg, quantity: 1)],
+            step: [MealRecipeStep(description: 'Giữ bí mật')],
+          ),
+        );
+
+        // Chủ sở hữu và Admin xem được
+        expect(
+          (await endpoints.mealRecipe.getById(owner.session, priv.id!)).id,
+          priv.id,
+        );
+        expect(
+          (await endpoints.mealRecipe.list(owner.session)).map((r) => r.id),
+          contains(priv.id),
+        );
+        expect(
+          (await endpoints.mealRecipe.getById(adminUser.session, priv.id!)).id,
+          priv.id,
+        );
+
+        // Người lạ bị chặn ở getById, saveBookmark và không thấy trong list
+        await expectLater(
+          endpoints.mealRecipe.getById(stranger.session, priv.id!),
+          throwsA(isA<ForbiddenException>()),
+        );
+        await expectLater(
+          endpoints.mealRecipe.saveBookmark(stranger.session, priv.id!),
+          throwsA(isA<ForbiddenException>()),
+        );
+        expect(
+          (await endpoints.mealRecipe.list(stranger.session)).map((r) => r.id),
+          isNot(contains(priv.id)),
+        );
+      },
+    );
   });
 }

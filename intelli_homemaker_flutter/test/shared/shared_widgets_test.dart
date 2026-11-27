@@ -4,6 +4,23 @@ import 'package:intelli_homemaker_flutter/shared/shared.dart';
 
 void main() {
   group('Shared Widgets', () {
+    testWidgets('app cards have visible elevation without losing their shape', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const Scaffold(body: Card(child: Text('Card'))),
+        ),
+      );
+      final material = tester.widget<Material>(
+        find
+            .descendant(of: find.byType(Card), matching: find.byType(Material))
+            .first,
+      );
+      expect(material.elevation, greaterThan(1));
+      expect(material.shape, isA<RoundedRectangleBorder>());
+    });
     testWidgets('AppButton renders label and triggers onPressed', (
       tester,
     ) async {

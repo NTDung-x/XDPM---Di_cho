@@ -1,5 +1,7 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../../../../app/app_theme.dart';
+import '../../../../shared/utils/app_image_cache.dart';
 import '../../domain/meal_dish.dart';
 
 class MealPlanDishCard extends StatelessWidget {
@@ -48,7 +50,22 @@ class MealPlanDishCard extends StatelessWidget {
                         errorBuilder: (context, error, stackTrace) =>
                             _buildFallbackImage(),
                       )
-                    : _buildFallbackImage(),
+                    : FutureBuilder<Uint8List?>(
+                        future: AppImageCache.getFoodItemImage(dish.id),
+                        builder: (context, snapshot) {
+                          if (snapshot.hasData && snapshot.data != null) {
+                            return Image.memory(
+                              snapshot.data!,
+                              width: 64,
+                              height: 64,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  _buildFallbackImage(),
+                            );
+                          }
+                          return _buildFallbackImage();
+                        },
+                      ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -58,7 +75,7 @@ class MealPlanDishCard extends StatelessWidget {
                     Text(
                       dish.name,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 15.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       ),
@@ -69,7 +86,7 @@ class MealPlanDishCard extends StatelessWidget {
                     Text(
                       _formatLastUsed(dish.lastUsed),
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         color: AppColors.textSecondary,
                       ),
                     ),

@@ -1,30 +1,100 @@
 import 'package:flutter/foundation.dart';
+import 'package:intelli_homemaker_client/intelli_homemaker_client.dart';
+
+import '../../../client.dart';
+import '../../../shared/utils/app_image_cache.dart';
+import '../data/meal_recipe_repository.dart';
 import '../data/settings_repository.dart';
 import '../domain/recipe.dart';
 import '../domain/recipe_draft.dart';
 
+enum RecipeScope { mine, family, saved }
+
+/// Lỗi đồng bộ ảnh sau khi metadata công thức đã được lưu.
+class RecipeImageSyncException implements Exception {
+  const RecipeImageSyncException(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class RecipesController extends ChangeNotifier {
-  RecipesController({required this.repository});
+  RecipesController({
+    required this.repository,
+    this.mealRecipeRepository,
+    this.activeFamilyIdProvider,
+    Future<void> Function(String recipeId, Uint8List bytes)? uploadRecipeImage,
+    Future<void> Function(String recipeId)? deleteRecipeImage,
+  }) : _uploadRecipeImage = uploadRecipeImage,
+       _deleteRecipeImage = deleteRecipeImage;
 
   final SettingsRepository repository;
+  final MealRecipeRepository? mealRecipeRepository;
+  final String? Function()? activeFamilyIdProvider;
+  final Future<void> Function(String recipeId, Uint8List bytes)?
+  _uploadRecipeImage;
+  final Future<void> Function(String recipeId)? _deleteRecipeImage;
 
   bool _isLoading = false;
   String? _errorMessage;
   List<Recipe> _recipes = [];
   Recipe? _selectedRecipe;
+  RecipeScope _currentScope = RecipeScope.mine;
+  String? _familyId;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   List<Recipe> get recipes => List.unmodifiable(_recipes);
   Recipe? get selectedRecipe => _selectedRecipe;
+  bool get isUsingServerpod => mealRecipeRepository != null;
+  RecipeScope get currentScope => _currentScope;
+  String? get activeFamilyId => _familyId ?? activeFamilyIdProvider?.call();
 
-  Future<void> load() async {
+  void setFamilyId(String? familyId) {
+    _familyId = familyId;
+  }
+
+  Future<void> setScope(RecipeScope scope, {String? familyId}) async {
+    _currentScope = scope;
+    if (familyId != null) {
+      _familyId = familyId;
+    } else {
+      _familyId ??= activeFamilyIdProvider?.call();
+    }
+    await load();
+  }
+
+  Future<void> load({String? familyId}) async {
+    if (familyId != null) _familyId = familyId;
+    final effectiveFamilyId =
+        familyId ?? _familyId ?? activeFamilyIdProvider?.call();
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _recipes = await repository.getRecipes();
+      if (mealRecipeRepository != null) {
+        switch (_currentScope) {
+          case RecipeScope.mine:
+            _recipes = await mealRecipeRepository!.listMineRecipes();
+            break;
+          case RecipeScope.family:
+            if (effectiveFamilyId != null && effectiveFamilyId.isNotEmpty) {
+              _recipes = await mealRecipeRepository!.listFamilyRecipes(
+                effectiveFamilyId,
+              );
+            } else {
+              _recipes = [];
+            }
+            break;
+          case RecipeScope.saved:
+            _recipes = await mealRecipeRepository!.listSavedRecipes();
+            break;
+        }
+      } else {
+        _recipes = await repository.getRecipes();
+      }
       _errorMessage = null;
     } catch (e) {
       _errorMessage = 'Không thể tải danh sách công thức: $e';
@@ -43,7 +113,11 @@ class RecipesController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _selectedRecipe = await repository.getRecipe(recipeId);
+      if (mealRecipeRepository != null) {
+        _selectedRecipe = await mealRecipeRepository!.getRecipe(recipeId);
+      } else {
+        _selectedRecipe = await repository.getRecipe(recipeId);
+      }
     } catch (e) {
       _errorMessage = 'Không thể tải chi tiết công thức: $e';
     } finally {
@@ -60,9 +134,38 @@ class RecipesController extends ChangeNotifier {
   Future<Recipe> addRecipe(RecipeDraft draft) async {
     draft.validate();
     try {
-      final created = await repository.addRecipe(draft);
+      final Recipe created;
+      if (mealRecipeRepository != null) {
+        created = await mealRecipeRepository!.createRecipe(draft);
+      } else {
+        created = await repository.addRecipe(draft);
+      }
+
       _recipes = [created, ..._recipes];
       notifyListeners();
+
+      final imageBytes = draft.imageBytes;
+      if (imageBytes != null && (_uploadRecipeImage != null || isClientReady)) {
+        try {
+          if (_uploadRecipeImage != null) {
+            await _uploadRecipeImage(created.id, imageBytes);
+          } else {
+            final uuid = UuidValue.fromString(created.id);
+            final data = ByteData.view(
+              imageBytes.buffer,
+              imageBytes.offsetInBytes,
+              imageBytes.lengthInBytes,
+            );
+            await client.image.createMealRecipeImage(uuid, data);
+          }
+          AppImageCache.setMealRecipeImage(created.id, imageBytes);
+        } catch (e) {
+          throw RecipeImageSyncException(
+            'Đã lưu công thức nhưng tải ảnh lên thất bại: $e',
+          );
+        }
+      }
+
       return created;
     } catch (e) {
       notifyListeners();
@@ -70,9 +173,19 @@ class RecipesController extends ChangeNotifier {
     }
   }
 
-  Future<Recipe> updateRecipe(Recipe recipe) async {
+  Future<Recipe> updateRecipe(
+    Recipe recipe, {
+    Uint8List? imageBytes,
+    bool removeImage = false,
+  }) async {
     try {
-      final updated = await repository.updateRecipe(recipe);
+      final Recipe updated;
+      if (mealRecipeRepository != null) {
+        updated = await mealRecipeRepository!.updateRecipe(recipe);
+      } else {
+        updated = await repository.updateRecipe(recipe);
+      }
+
       final index = _recipes.indexWhere((r) => r.id == updated.id);
       if (index != -1) {
         final list = List<Recipe>.from(_recipes);
@@ -83,6 +196,42 @@ class RecipesController extends ChangeNotifier {
         _selectedRecipe = updated;
       }
       notifyListeners();
+
+      if (imageBytes != null && (_uploadRecipeImage != null || isClientReady)) {
+        try {
+          if (_uploadRecipeImage != null) {
+            await _uploadRecipeImage(updated.id, imageBytes);
+          } else {
+            final uuid = UuidValue.fromString(updated.id);
+            final data = ByteData.view(
+              imageBytes.buffer,
+              imageBytes.offsetInBytes,
+              imageBytes.lengthInBytes,
+            );
+            await client.image.createMealRecipeImage(uuid, data);
+          }
+          AppImageCache.setMealRecipeImage(updated.id, imageBytes);
+        } catch (e) {
+          throw RecipeImageSyncException(
+            'Đã lưu thông tin công thức nhưng cập nhật ảnh thất bại: $e',
+          );
+        }
+      } else if (removeImage && (_deleteRecipeImage != null || isClientReady)) {
+        try {
+          if (_deleteRecipeImage != null) {
+            await _deleteRecipeImage(updated.id);
+          } else {
+            final uuid = UuidValue.fromString(updated.id);
+            await client.image.deleteMealRecipeImage(uuid);
+          }
+          AppImageCache.setMealRecipeImage(updated.id, null);
+        } catch (e) {
+          throw RecipeImageSyncException(
+            'Đã lưu thông tin công thức nhưng xóa ảnh thất bại: $e',
+          );
+        }
+      }
+
       return updated;
     } catch (e) {
       notifyListeners();
@@ -92,7 +241,20 @@ class RecipesController extends ChangeNotifier {
 
   Future<void> removeRecipe(String recipeId) async {
     try {
-      await repository.removeRecipe(recipeId);
+      if (mealRecipeRepository != null) {
+        await mealRecipeRepository!.deleteRecipe(recipeId);
+      } else {
+        await repository.removeRecipe(recipeId);
+      }
+
+      if (isClientReady) {
+        try {
+          final uuid = UuidValue.fromString(recipeId);
+          await client.image.deleteMealRecipeImage(uuid);
+          AppImageCache.setMealRecipeImage(recipeId, null);
+        } catch (_) {}
+      }
+
       _recipes = _recipes.where((r) => r.id != recipeId).toList();
       if (_selectedRecipe?.id == recipeId) {
         _selectedRecipe = null;
@@ -101,6 +263,29 @@ class RecipesController extends ChangeNotifier {
     } catch (e) {
       notifyListeners();
       rethrow;
+    }
+  }
+
+  Future<void> toggleBookmark(
+    String recipeId, {
+    required bool isBookmarked,
+  }) async {
+    try {
+      if (mealRecipeRepository != null) {
+        if (isBookmarked) {
+          await mealRecipeRepository!.unbookmarkRecipe(recipeId);
+        } else {
+          await mealRecipeRepository!.bookmarkRecipe(recipeId);
+        }
+        if (_currentScope == RecipeScope.saved) {
+          await load();
+        } else {
+          notifyListeners();
+        }
+      }
+    } catch (e) {
+      _errorMessage = 'Không thể cập nhật đã lưu: $e';
+      notifyListeners();
     }
   }
 }

@@ -21,11 +21,13 @@ class HomeGreetingCard extends StatelessWidget {
         child: Stack(
           children: [
             Positioned(
-              right: -30, top: -30,
+              right: -30,
+              top: -30,
               child: Container(
-                width: 140, height: 140,
+                width: 140,
+                height: 140,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15), 
+                  color: Colors.white.withOpacity(0.15),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -35,22 +37,29 @@ class HomeGreetingCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.auto_awesome, color: Colors.white70, size: 20),
+                  const Icon(
+                    Icons.auto_awesome,
+                    color: Colors.white70,
+                    size: 20,
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     'Good morning, $userName.',
                     style: const TextStyle(
-                      fontSize: 24, 
-                      fontWeight: FontWeight.w800, 
-                      color: Colors.white, 
-                      height: 1.2, 
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      height: 1.2,
                       letterSpacing: -0.5,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     '$expiringItemsCount items in the fridge need using up soon.',
-                    style: TextStyle(fontSize: 14, color: Colors.white.withOpacity(0.9)),
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.white.withOpacity(0.9),
+                    ),
                   ),
                 ],
               ),

@@ -7,6 +7,9 @@ class Recipe {
     this.prepTimeMinutes,
     this.servings,
     this.lastUsed,
+    this.authorName,
+    this.familyGroupId,
+    this.isPublic = false,
     this.ingredients = const [],
     this.instructions = const [],
   });
@@ -18,6 +21,9 @@ class Recipe {
   final int? prepTimeMinutes;
   final int? servings;
   final String? lastUsed;
+  final String? authorName;
+  final String? familyGroupId;
+  final bool isPublic;
   final List<String> ingredients;
   final List<String> instructions;
 
@@ -29,6 +35,10 @@ class Recipe {
     int? prepTimeMinutes,
     int? servings,
     String? lastUsed,
+    String? authorName,
+    String? familyGroupId,
+    bool clearFamilyGroupId = false,
+    bool? isPublic,
     List<String>? ingredients,
     List<String>? instructions,
   }) {
@@ -40,6 +50,11 @@ class Recipe {
       prepTimeMinutes: prepTimeMinutes ?? this.prepTimeMinutes,
       servings: servings ?? this.servings,
       lastUsed: lastUsed ?? this.lastUsed,
+      authorName: authorName ?? this.authorName,
+      familyGroupId: clearFamilyGroupId
+          ? null
+          : (familyGroupId ?? this.familyGroupId),
+      isPublic: isPublic ?? this.isPublic,
       ingredients: ingredients ?? this.ingredients,
       instructions: instructions ?? this.instructions,
     );

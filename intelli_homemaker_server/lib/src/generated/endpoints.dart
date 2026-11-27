@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:typed_data' as _idt;
 import 'package:intelli_homemaker_server/src/generated/family_task.dart'
     as _in30pp4x;
 import 'package:intelli_homemaker_server/src/generated/fridge_Item.dart'
@@ -28,6 +29,7 @@ import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/family_group_endpoint.dart' as _is7fgvcm;
 import '../endpoints/family_task_endpoint.dart' as _iac57e8u;
 import '../endpoints/fridge_item_endpoint.dart' as _id6k2vj4;
+import '../endpoints/image_endpoint.dart' as _iu0td00j;
 import '../endpoints/meal_plan_entry_endpoint.dart' as _i9wzaosp;
 import '../endpoints/meal_recipe_endpoint.dart' as _iw8wqjnk;
 import '../endpoints/system/app_user_admin_endpoint.dart' as _ifaoy76d;
@@ -37,6 +39,7 @@ import '../endpoints/system/food_item_admin_endpoint.dart' as _it89sx7r;
 import '../endpoints/system/food_item_endpoint.dart' as _ikz5giy9;
 import '../endpoints/system/measuring_unit_admin_endpoint.dart' as _ii16ul12;
 import '../endpoints/system/measuring_unit_endpoint.dart' as _ir9e9ju4;
+import '../endpoints/user_profile_endpoint.dart' as _i5r4pchv;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -70,6 +73,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'fridgeItem',
+          null,
+        ),
+      'image': _iu0td00j.ImageEndpoint()
+        ..initialize(
+          server,
+          'image',
           null,
         ),
       'mealPlanEntry': _i9wzaosp.MealPlanEntryEndpoint()
@@ -124,6 +133,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'measuringUnit',
+          null,
+        ),
+      'userProfile': _i5r4pchv.UserProfileEndpoint()
+        ..initialize(
+          server,
+          'userProfile',
           null,
         ),
     };
@@ -744,6 +759,259 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
+    connectors['image'] = _is.EndpointConnector(
+      name: 'image',
+      endpoint: endpoints['image']!,
+      methodConnectors: {
+        'createFoodItemImage': _is.MethodConnector(
+          name: 'createFoodItemImage',
+          params: {
+            'foodItemId': _is.ParameterDescription(
+              name: 'foodItemId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'data': _is.ParameterDescription(
+              name: 'data',
+              type: _is.getType<_idt.ByteData>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .createFoodItemImage(
+                    session,
+                    params['foodItemId'],
+                    params['data'],
+                  ),
+        ),
+        'deleteFoodItemImage': _is.MethodConnector(
+          name: 'deleteFoodItemImage',
+          params: {
+            'foodItemId': _is.ParameterDescription(
+              name: 'foodItemId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .deleteFoodItemImage(
+                    session,
+                    params['foodItemId'],
+                  ),
+        ),
+        'getFoodItemImage': _is.MethodConnector(
+          name: 'getFoodItemImage',
+          params: {
+            'foodItemId': _is.ParameterDescription(
+              name: 'foodItemId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .getFoodItemImage(
+                    session,
+                    params['foodItemId'],
+                  ),
+        ),
+        'createCategoryImage': _is.MethodConnector(
+          name: 'createCategoryImage',
+          params: {
+            'categoryId': _is.ParameterDescription(
+              name: 'categoryId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'data': _is.ParameterDescription(
+              name: 'data',
+              type: _is.getType<_idt.ByteData>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .createCategoryImage(
+                    session,
+                    params['categoryId'],
+                    params['data'],
+                  ),
+        ),
+        'deleteCategoryImage': _is.MethodConnector(
+          name: 'deleteCategoryImage',
+          params: {
+            'categoryId': _is.ParameterDescription(
+              name: 'categoryId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .deleteCategoryImage(
+                    session,
+                    params['categoryId'],
+                  ),
+        ),
+        'getCategoryImage': _is.MethodConnector(
+          name: 'getCategoryImage',
+          params: {
+            'categoryId': _is.ParameterDescription(
+              name: 'categoryId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .getCategoryImage(
+                    session,
+                    params['categoryId'],
+                  ),
+        ),
+        'createUserAvatar': _is.MethodConnector(
+          name: 'createUserAvatar',
+          params: {
+            'data': _is.ParameterDescription(
+              name: 'data',
+              type: _is.getType<_idt.ByteData>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .createUserAvatar(
+                    session,
+                    params['data'],
+                  ),
+        ),
+        'deleteUserAvatar': _is.MethodConnector(
+          name: 'deleteUserAvatar',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .deleteUserAvatar(session),
+        ),
+        'getUserAvatar': _is.MethodConnector(
+          name: 'getUserAvatar',
+          params: {
+            'appUserId': _is.ParameterDescription(
+              name: 'appUserId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['image'] as _iu0td00j.ImageEndpoint).getUserAvatar(
+                    session,
+                    params['appUserId'],
+                  ),
+        ),
+        'getMyAvatar': _is.MethodConnector(
+          name: 'getMyAvatar',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .getMyAvatar(session),
+        ),
+        'createMealRecipeImage': _is.MethodConnector(
+          name: 'createMealRecipeImage',
+          params: {
+            'recipeId': _is.ParameterDescription(
+              name: 'recipeId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'data': _is.ParameterDescription(
+              name: 'data',
+              type: _is.getType<_idt.ByteData>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .createMealRecipeImage(
+                    session,
+                    params['recipeId'],
+                    params['data'],
+                  ),
+        ),
+        'deleteMealRecipeImage': _is.MethodConnector(
+          name: 'deleteMealRecipeImage',
+          params: {
+            'recipeId': _is.ParameterDescription(
+              name: 'recipeId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .deleteMealRecipeImage(
+                    session,
+                    params['recipeId'],
+                  ),
+        ),
+        'getMealRecipeImage': _is.MethodConnector(
+          name: 'getMealRecipeImage',
+          params: {
+            'recipeId': _is.ParameterDescription(
+              name: 'recipeId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['image'] as _iu0td00j.ImageEndpoint)
+                  .getMealRecipeImage(
+                    session,
+                    params['recipeId'],
+                  ),
+        ),
+      },
+    );
     connectors['mealPlanEntry'] = _is.EndpointConnector(
       name: 'mealPlanEntry',
       endpoint: endpoints['mealPlanEntry']!,
@@ -891,6 +1159,46 @@ class Endpoints extends _is.EndpointDispatch {
                         params['recipe'],
                       ),
         ),
+        'update': _is.MethodConnector(
+          name: 'update',
+          params: {
+            'recipe': _is.ParameterDescription(
+              name: 'recipe',
+              type: _is.getType<_ivpng59x.MealRecipe>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .update(
+                        session,
+                        params['recipe'],
+                      ),
+        ),
+        'delete': _is.MethodConnector(
+          name: 'delete',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .delete(
+                        session,
+                        params['id'],
+                      ),
+        ),
         'getById': _is.MethodConnector(
           name: 'getById',
           params: {
@@ -909,6 +1217,162 @@ class Endpoints extends _is.EndpointDispatch {
                       .getById(
                         session,
                         params['id'],
+                      ),
+        ),
+        'listMine': _is.MethodConnector(
+          name: 'listMine',
+          params: {
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .listMine(
+                        session,
+                        limit: params['limit'],
+                        offset: params['offset'],
+                      ),
+        ),
+        'listFamily': _is.MethodConnector(
+          name: 'listFamily',
+          params: {
+            'familyGroupId': _is.ParameterDescription(
+              name: 'familyGroupId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .listFamily(
+                        session,
+                        params['familyGroupId'],
+                        limit: params['limit'],
+                        offset: params['offset'],
+                      ),
+        ),
+        'listPublic': _is.MethodConnector(
+          name: 'listPublic',
+          params: {
+            'search': _is.ParameterDescription(
+              name: 'search',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .listPublic(
+                        session,
+                        search: params['search'],
+                        limit: params['limit'],
+                        offset: params['offset'],
+                      ),
+        ),
+        'listSaved': _is.MethodConnector(
+          name: 'listSaved',
+          params: {
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .listSaved(
+                        session,
+                        limit: params['limit'],
+                        offset: params['offset'],
+                      ),
+        ),
+        'saveBookmark': _is.MethodConnector(
+          name: 'saveBookmark',
+          params: {
+            'recipeId': _is.ParameterDescription(
+              name: 'recipeId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .saveBookmark(
+                        session,
+                        params['recipeId'],
+                      ),
+        ),
+        'removeBookmark': _is.MethodConnector(
+          name: 'removeBookmark',
+          params: {
+            'recipeId': _is.ParameterDescription(
+              name: 'recipeId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['mealRecipe'] as _iw8wqjnk.MealRecipeEndpoint)
+                      .removeBookmark(
+                        session,
+                        params['recipeId'],
                       ),
         ),
         'list': _is.MethodConnector(
@@ -1616,6 +2080,105 @@ class Endpoints extends _is.EndpointDispatch {
                         baseUnitId: params['baseUnitId'],
                         limit: params['limit'],
                         offset: params['offset'],
+                      ),
+        ),
+      },
+    );
+    connectors['userProfile'] = _is.EndpointConnector(
+      name: 'userProfile',
+      endpoint: endpoints['userProfile']!,
+      methodConnectors: {
+        'get': _is.MethodConnector(
+          name: 'get',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .get(session),
+        ),
+        'changeUserName': _is.MethodConnector(
+          name: 'changeUserName',
+          params: {
+            'userName': _is.ParameterDescription(
+              name: 'userName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .changeUserName(
+                        session,
+                        params['userName'],
+                      ),
+        ),
+        'changeFullName': _is.MethodConnector(
+          name: 'changeFullName',
+          params: {
+            'fullName': _is.ParameterDescription(
+              name: 'fullName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .changeFullName(
+                        session,
+                        params['fullName'],
+                      ),
+        ),
+        'deleteMe': _is.MethodConnector(
+          name: 'deleteMe',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .deleteMe(session),
+        ),
+        'removeUserImage': _is.MethodConnector(
+          name: 'removeUserImage',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .removeUserImage(session),
+        ),
+        'setUserImage': _is.MethodConnector(
+          name: 'setUserImage',
+          params: {
+            'image': _is.ParameterDescription(
+              name: 'image',
+              type: _is.getType<_idt.ByteData>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfile'] as _i5r4pchv.UserProfileEndpoint)
+                      .setUserImage(
+                        session,
+                        params['image'],
                       ),
         ),
       },

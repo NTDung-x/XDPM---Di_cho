@@ -8,6 +8,7 @@ import '../../home/presentation/home_screen.dart';
 import '../../meal_plan/application/meal_plan_controller.dart';
 import '../../meal_plan/presentation/meal_plan_screen.dart';
 import '../../settings/application/settings_controller.dart';
+import '../../settings/presentation/pages/edit_profile_screen.dart';
 import '../../settings/presentation/widgets/profile_card.dart';
 import '../../tasks/application/tasks_controller.dart';
 import '../../tasks/domain/task_item.dart';
@@ -36,15 +37,18 @@ class PersonalScreen extends StatelessWidget {
   Future<void> _openTasks(BuildContext context) async {
     await tasksController.setScope(TaskScope.personal);
     if (!context.mounted) return;
-    Navigator.of(context).push<void>(
+    await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => TasksScreen(controller: tasksController),
       ),
     );
+    if (context.mounted) {
+      homeController.load();
+    }
   }
 
-  void _openFridge(BuildContext context) {
-    Navigator.of(context).push<void>(
+  Future<void> _openFridge(BuildContext context) async {
+    await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => FridgeScreen(
           controller: fridgeController,
@@ -52,6 +56,9 @@ class PersonalScreen extends StatelessWidget {
         ),
       ),
     );
+    if (context.mounted) {
+      homeController.load();
+    }
   }
 
   void _openReminders(BuildContext context) {
@@ -65,12 +72,15 @@ class PersonalScreen extends StatelessWidget {
     );
   }
 
-  void _openMealPlan(BuildContext context) {
-    Navigator.of(context).push<void>(
+  Future<void> _openMealPlan(BuildContext context) async {
+    await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => MealPlanScreen(controller: mealPlanController),
       ),
     );
+    if (context.mounted) {
+      homeController.load();
+    }
   }
 
   @override
@@ -85,7 +95,23 @@ class PersonalScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (settingsController.profile case final profile?)
-            ProfileCard(profile: profile),
+            ProfileCard(
+              profile: profile,
+              onTap: () async {
+                await Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => EditProfileScreen(
+                      onProfileUpdated: () {
+                        settingsController.load();
+                        homeController.load();
+                      },
+                    ),
+                  ),
+                );
+                settingsController.load();
+                homeController.load();
+              },
+            ),
           const SizedBox(height: AppSpacing.md),
           Text(
             'Không gian cá nhân',

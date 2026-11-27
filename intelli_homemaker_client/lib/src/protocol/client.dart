@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+import 'dart:typed_data' as _idt;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:intelli_homemaker_client/src/protocol/app_user.dart'
     as _ik066mrt;
@@ -384,7 +385,7 @@ class EndpointFamilyTask extends _isc.EndpointRef {
 
   /// Lấy danh sách công việc của nhóm gia đình [familyGroupId].
   ///
-  /// Người gọi phải là thành viên của nhóm.
+  /// Người gọi phải là thành viên của nhóm. Công việc cá nhân chỉ hiển thị cho người tạo.
   _ida.Future<List<_ijd0lc37.FamilyTask>> listByFamily(
     _isc.UuidValue familyGroupId, {
     int? limit,
@@ -477,7 +478,7 @@ class EndpointFridgeItem extends _isc.EndpointRef {
       );
 
   /// Cập nhật thực phẩm trong tủ lạnh.
-  /// Không tự động thay đổi thông báo đã lập lịch trước đó.
+  /// Tự động đồng bộ lại lịch thông báo nhắc hết hạn nếu hạn sử dụng thay đổi.
   _ida.Future<_ifbb5uaf.FridgeItem> update(_ifbb5uaf.FridgeItem item) =>
       caller.callServerEndpoint<_ifbb5uaf.FridgeItem>(
         'fridgeItem',
@@ -486,11 +487,159 @@ class EndpointFridgeItem extends _isc.EndpointRef {
       );
 
   /// Xóa thực phẩm khỏi tủ lạnh theo [id].
+  /// Tự động xóa thông báo nhắc hết hạn tương ứng.
   _ida.Future<bool> delete(_isc.UuidValue id) =>
       caller.callServerEndpoint<bool>(
         'fridgeItem',
         'delete',
         {'id': id},
+      );
+}
+
+/// API xử lý ảnh (lưu trong storage `datacloud`).
+///
+/// Đường dẫn ảnh: `<Type>/<id>/<version>`
+/// - Ảnh thực phẩm:  `FoodItem/<uuid>/<version>`   (chỉ admin)
+/// - Ảnh danh mục:   `Category/<uuid>/<version>`   (chỉ admin)
+/// - Avatar cá nhân: `User/Avatar/<appUserId>/<version>` (chính chủ)
+///
+/// Mỗi lần tạo sinh một version mới và chỉ giữ 5 version mới nhất; "sửa ảnh"
+/// do client thực hiện bằng cách tạo ảnh mới (hoặc xóa rồi tạo). Xóa sẽ xóa mọi
+/// version. Xóa thực phẩm hoặc danh mục cũng xóa mọi version ảnh của nó. Ảnh tối đa 2MB
+/// (xem `maxRequestSize` trong config để request đủ lớn).
+///
+/// `getFoodItemImage` / `getCategoryImage` / `getUserAvatar` đọc ảnh version mới
+/// nhất, trả về `null` nếu chưa có; ai đăng nhập cũng đọc được, không cần admin.
+/// {@category Endpoint}
+class EndpointImage extends _isc.EndpointRef {
+  EndpointImage(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'image';
+
+  /// Thêm ảnh (version mới) cho thực phẩm; trả về path đã lưu.
+  _ida.Future<String> createFoodItemImage(
+    _isc.UuidValue foodItemId,
+    _idt.ByteData data,
+  ) => caller.callServerEndpoint<String>(
+    'image',
+    'createFoodItemImage',
+    {
+      'foodItemId': foodItemId,
+      'data': data,
+    },
+  );
+
+  /// Xóa mọi version ảnh của thực phẩm; trả về số ảnh đã xóa.
+  ///
+  /// Không yêu cầu thực phẩm còn tồn tại để dọn được ảnh mồ côi.
+  _ida.Future<int> deleteFoodItemImage(_isc.UuidValue foodItemId) =>
+      caller.callServerEndpoint<int>(
+        'image',
+        'deleteFoodItemImage',
+        {'foodItemId': foodItemId},
+      );
+
+  /// Ảnh version mới nhất của thực phẩm; `null` nếu chưa có ảnh. Ai đăng nhập
+  /// cũng đọc được (khớp quyền đọc của `FoodItemEndpoint`).
+  _ida.Future<_idt.ByteData?> getFoodItemImage(_isc.UuidValue foodItemId) =>
+      caller.callServerEndpoint<_idt.ByteData?>(
+        'image',
+        'getFoodItemImage',
+        {'foodItemId': foodItemId},
+      );
+
+  /// Thêm ảnh (version mới) cho danh mục; trả về path đã lưu.
+  _ida.Future<String> createCategoryImage(
+    _isc.UuidValue categoryId,
+    _idt.ByteData data,
+  ) => caller.callServerEndpoint<String>(
+    'image',
+    'createCategoryImage',
+    {
+      'categoryId': categoryId,
+      'data': data,
+    },
+  );
+
+  /// Xóa mọi version ảnh của danh mục; trả về số ảnh đã xóa.
+  _ida.Future<int> deleteCategoryImage(_isc.UuidValue categoryId) =>
+      caller.callServerEndpoint<int>(
+        'image',
+        'deleteCategoryImage',
+        {'categoryId': categoryId},
+      );
+
+  /// Ảnh version mới nhất của danh mục; `null` nếu chưa có ảnh. Ai đăng nhập
+  /// cũng đọc được (khớp quyền đọc của `CategoryEndpoint`).
+  _ida.Future<_idt.ByteData?> getCategoryImage(_isc.UuidValue categoryId) =>
+      caller.callServerEndpoint<_idt.ByteData?>(
+        'image',
+        'getCategoryImage',
+        {'categoryId': categoryId},
+      );
+
+  /// Thêm avatar (version mới) cho người gọi; trả về path đã lưu.
+  _ida.Future<String> createUserAvatar(_idt.ByteData data) =>
+      caller.callServerEndpoint<String>(
+        'image',
+        'createUserAvatar',
+        {'data': data},
+      );
+
+  /// Xóa mọi version avatar của người gọi; trả về số ảnh đã xóa.
+  _ida.Future<int> deleteUserAvatar() => caller.callServerEndpoint<int>(
+    'image',
+    'deleteUserAvatar',
+    {},
+  );
+
+  /// Avatar version mới nhất; `null` nếu chưa có ảnh.
+  ///
+  /// [appUserId] xác định người dùng cần xem (ví dụ thành viên khác trong gia đình).
+  /// Avatar không phải dữ liệu nhạy cảm nên ai đăng nhập cũng xem được.
+  _ida.Future<_idt.ByteData?> getUserAvatar(int appUserId) =>
+      caller.callServerEndpoint<_idt.ByteData?>(
+        'image',
+        'getUserAvatar',
+        {'appUserId': appUserId},
+      );
+
+  /// Avatar của chính người gọi.
+  _ida.Future<_idt.ByteData?> getMyAvatar() =>
+      caller.callServerEndpoint<_idt.ByteData?>(
+        'image',
+        'getMyAvatar',
+        {},
+      );
+
+  /// Thêm ảnh (version mới) cho công thức nấu ăn; chỉ chủ sở hữu hoặc Admin.
+  _ida.Future<String> createMealRecipeImage(
+    _isc.UuidValue recipeId,
+    _idt.ByteData data,
+  ) => caller.callServerEndpoint<String>(
+    'image',
+    'createMealRecipeImage',
+    {
+      'recipeId': recipeId,
+      'data': data,
+    },
+  );
+
+  /// Xóa mọi version ảnh của công thức; chỉ chủ sở hữu hoặc Admin.
+  _ida.Future<int> deleteMealRecipeImage(_isc.UuidValue recipeId) =>
+      caller.callServerEndpoint<int>(
+        'image',
+        'deleteMealRecipeImage',
+        {'recipeId': recipeId},
+      );
+
+  /// Lấy ảnh mới nhất của công thức; trả về null nếu chưa có ảnh.
+  _ida.Future<_idt.ByteData?> getMealRecipeImage(_isc.UuidValue recipeId) =>
+      caller.callServerEndpoint<_idt.ByteData?>(
+        'image',
+        'getMealRecipeImage',
+        {'recipeId': recipeId},
       );
 }
 
@@ -554,10 +703,6 @@ class EndpointMealPlanEntry extends _isc.EndpointRef {
 }
 
 /// API công thức nấu ăn.
-///
-/// Mọi người dùng đã đăng nhập được tạo và đọc công thức. Hiện không có
-/// update/delete: bảng `meal_recipe` không lưu người tạo nên chưa thể giới hạn
-/// quyền sửa/xóa theo chủ sở hữu.
 /// {@category Endpoint}
 class EndpointMealRecipe extends _isc.EndpointRef {
   EndpointMealRecipe(_isc.EndpointCaller caller) : super(caller);
@@ -573,6 +718,22 @@ class EndpointMealRecipe extends _isc.EndpointRef {
         {'recipe': recipe},
       );
 
+  /// Cập nhật công thức (chỉ người tạo hoặc Admin).
+  _ida.Future<_i4di53mu.MealRecipe> update(_i4di53mu.MealRecipe recipe) =>
+      caller.callServerEndpoint<_i4di53mu.MealRecipe>(
+        'mealRecipe',
+        'update',
+        {'recipe': recipe},
+      );
+
+  /// Xóa công thức (chỉ người tạo hoặc Admin).
+  _ida.Future<void> delete(_isc.UuidValue id) =>
+      caller.callServerEndpoint<void>(
+        'mealRecipe',
+        'delete',
+        {'id': id},
+      );
+
   _ida.Future<_i4di53mu.MealRecipe> getById(_isc.UuidValue id) =>
       caller.callServerEndpoint<_i4di53mu.MealRecipe>(
         'mealRecipe',
@@ -580,7 +741,79 @@ class EndpointMealRecipe extends _isc.EndpointRef {
         {'id': id},
       );
 
-  /// Công thức mới nhất trước. [limit] mặc định 20, tối đa 100.
+  /// Danh sách công thức do người gọi tạo.
+  _ida.Future<List<_i4di53mu.MealRecipe>> listMine({
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_i4di53mu.MealRecipe>>(
+    'mealRecipe',
+    'listMine',
+    {
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Danh sách công thức chia sẻ cho nhóm gia đình.
+  _ida.Future<List<_i4di53mu.MealRecipe>> listFamily(
+    _isc.UuidValue familyGroupId, {
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_i4di53mu.MealRecipe>>(
+    'mealRecipe',
+    'listFamily',
+    {
+      'familyGroupId': familyGroupId,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Khám phá công thức công khai (toàn hệ thống).
+  _ida.Future<List<_i4di53mu.MealRecipe>> listPublic({
+    String? search,
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_i4di53mu.MealRecipe>>(
+    'mealRecipe',
+    'listPublic',
+    {
+      'search': search,
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Danh sách công thức người dùng đã lưu (bookmark).
+  _ida.Future<List<_i4di53mu.MealRecipe>> listSaved({
+    int? limit,
+    int? offset,
+  }) => caller.callServerEndpoint<List<_i4di53mu.MealRecipe>>(
+    'mealRecipe',
+    'listSaved',
+    {
+      'limit': limit,
+      'offset': offset,
+    },
+  );
+
+  /// Lưu công thức (bookmark).
+  _ida.Future<bool> saveBookmark(_isc.UuidValue recipeId) =>
+      caller.callServerEndpoint<bool>(
+        'mealRecipe',
+        'saveBookmark',
+        {'recipeId': recipeId},
+      );
+
+  /// Bỏ lưu công thức (unbookmark).
+  _ida.Future<bool> removeBookmark(_isc.UuidValue recipeId) =>
+      caller.callServerEndpoint<bool>(
+        'mealRecipe',
+        'removeBookmark',
+        {'recipeId': recipeId},
+      );
+
+  /// Danh sách công thức mà người gọi có quyền xem.
   _ida.Future<List<_i4di53mu.MealRecipe>> list({
     int? limit,
     int? offset,
@@ -702,6 +935,10 @@ class EndpointCategoryAdmin extends _isc.EndpointRef {
     },
   );
 
+  /// Xóa danh mục và mọi version ảnh của nó.
+  ///
+  /// Ảnh chỉ bị xóa khi danh mục đã xóa thành công; nếu bị chặn (còn thực phẩm
+  /// liên kết) thì ảnh được giữ nguyên.
   _ida.Future<void> delete(_isc.UuidValue id) =>
       caller.callServerEndpoint<void>(
         'categoryAdmin',
@@ -822,6 +1059,10 @@ class EndpointFoodItemAdmin extends _isc.EndpointRef {
     },
   );
 
+  /// Xóa thực phẩm và mọi version ảnh của nó.
+  ///
+  /// Ảnh chỉ bị xóa khi thực phẩm đã xóa thành công; nếu bị chặn (đang được
+  /// dùng) thì ảnh được giữ nguyên.
   _ida.Future<void> delete(_isc.UuidValue id) =>
       caller.callServerEndpoint<void>(
         'foodItemAdmin',
@@ -941,6 +1182,73 @@ class EndpointMeasuringUnit extends _isc.EndpointRef {
   );
 }
 
+/// Endpoint quản lý thông tin cá nhân của người dùng đã đăng nhập.
+///
+/// Thừa kế các hàm chuẩn từ [UserProfileEditBaseEndpoint]:
+/// - `get(session)`: Lấy thông tin [UserProfileModel] (email, userName, fullName).
+/// - `changeUserName(session, userName)`: Đổi tên hiển thị ngắn/nickname.
+/// - `changeFullName(session, fullName)`: Đổi họ và tên đầy đủ.
+/// - `removeUserImage(session)`: Xóa ảnh đại diện.
+/// - `setUserImage(session, image)`: Cập nhật ảnh đại diện dạng bytes.
+/// {@category Endpoint}
+class EndpointUserProfile extends _iacc.EndpointUserProfileEditBase {
+  EndpointUserProfile(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'userProfile';
+
+  @override
+  _ida.Future<_iacc.UserProfileModel> get() =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfile',
+        'get',
+        {},
+      );
+
+  @override
+  _ida.Future<_iacc.UserProfileModel> changeUserName(String? userName) =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfile',
+        'changeUserName',
+        {'userName': userName},
+      );
+
+  @override
+  _ida.Future<_iacc.UserProfileModel> changeFullName(String? fullName) =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfile',
+        'changeFullName',
+        {'fullName': fullName},
+      );
+
+  /// Tự xóa tài khoản của chính mình.
+  _ida.Future<void> deleteMe() => caller.callServerEndpoint<void>(
+    'userProfile',
+    'deleteMe',
+    {},
+  );
+
+  /// Removes the user's uploaded image, setting it to null.
+  ///
+  /// The client should handle displaying a placeholder for users without images.
+  @override
+  _ida.Future<_iacc.UserProfileModel> removeUserImage() =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfile',
+        'removeUserImage',
+        {},
+      );
+
+  /// Sets a new user image for the signed in user.
+  @override
+  _ida.Future<_iacc.UserProfileModel> setUserImage(_idt.ByteData image) =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfile',
+        'setUserImage',
+        {'image': image},
+      );
+}
+
 class Modules {
   Modules(Client client) {
     serverpod_auth_idp = _iaic.Caller(client);
@@ -984,6 +1292,7 @@ class Client extends _isc.ServerpodClientShared {
     familyGroup = EndpointFamilyGroup(this);
     familyTask = EndpointFamilyTask(this);
     fridgeItem = EndpointFridgeItem(this);
+    image = EndpointImage(this);
     mealPlanEntry = EndpointMealPlanEntry(this);
     mealRecipe = EndpointMealRecipe(this);
     userAdmin = EndpointUserAdmin(this);
@@ -993,6 +1302,7 @@ class Client extends _isc.ServerpodClientShared {
     foodItem = EndpointFoodItem(this);
     measuringUnitAdmin = EndpointMeasuringUnitAdmin(this);
     measuringUnit = EndpointMeasuringUnit(this);
+    userProfile = EndpointUserProfile(this);
     modules = Modules(this);
   }
 
@@ -1005,6 +1315,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointFamilyTask familyTask;
 
   late final EndpointFridgeItem fridgeItem;
+
+  late final EndpointImage image;
 
   late final EndpointMealPlanEntry mealPlanEntry;
 
@@ -1024,6 +1336,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointMeasuringUnit measuringUnit;
 
+  late final EndpointUserProfile userProfile;
+
   late final Modules modules;
 
   @override
@@ -1033,6 +1347,7 @@ class Client extends _isc.ServerpodClientShared {
     'familyGroup': familyGroup,
     'familyTask': familyTask,
     'fridgeItem': fridgeItem,
+    'image': image,
     'mealPlanEntry': mealPlanEntry,
     'mealRecipe': mealRecipe,
     'userAdmin': userAdmin,
@@ -1042,6 +1357,7 @@ class Client extends _isc.ServerpodClientShared {
     'foodItem': foodItem,
     'measuringUnitAdmin': measuringUnitAdmin,
     'measuringUnit': measuringUnit,
+    'userProfile': userProfile,
   };
 
   @override

@@ -8,13 +8,13 @@ class FamilySpacePickerSheet extends StatelessWidget {
   const FamilySpacePickerSheet({
     super.key,
     required this.spaces,
-    required this.selectedSpace,
+    this.selectedSpace,
     required this.onSelect,
     required this.onCreate,
   });
 
   final List<FamilySpace> spaces;
-  final FamilySpace selectedSpace;
+  final FamilySpace? selectedSpace;
   final ValueChanged<String> onSelect;
   final VoidCallback onCreate;
 
@@ -53,24 +53,36 @@ class FamilySpacePickerSheet extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Danh sách minh họa. Dữ liệu gia đình hiện dùng chung trong demo.',
+              'Chọn không gian gia đình để làm việc cùng các thành viên.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: AppSpacing.sm),
-            for (final space in spaces)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const CircleAvatar(
-                  backgroundColor: AppColors.primaryContainer,
-                  foregroundColor: AppColors.primary,
-                  child: Icon(Icons.groups_outlined),
+            if (spaces.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                child: Center(
+                  child: Text(
+                    'Chưa có nhóm gia đình nào.',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
                 ),
-                title: Text(space.name),
-                trailing: space.id == selectedSpace.id
-                    ? const Icon(Icons.check_circle, color: AppColors.primary)
-                    : null,
-                onTap: () => onSelect(space.id),
-              ),
+              )
+            else
+              for (final space in spaces)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: AppColors.primaryContainer,
+                    foregroundColor: AppColors.primary,
+                    child: Icon(Icons.groups_outlined),
+                  ),
+                  title: Text(space.name),
+                  trailing:
+                      selectedSpace != null && space.id == selectedSpace!.id
+                      ? const Icon(Icons.check_circle, color: AppColors.primary)
+                      : null,
+                  onTap: () => onSelect(space.id),
+                ),
             const SizedBox(height: AppSpacing.xs),
             OutlinedButton.icon(
               onPressed: onCreate,

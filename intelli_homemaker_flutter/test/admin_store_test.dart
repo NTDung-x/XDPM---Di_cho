@@ -1,7 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'dart:typed_data';
+import 'package:intelli_homemaker_client/intelli_homemaker_client.dart';
 import 'package:intelli_homemaker_flutter/features/admin/admin_store.dart';
 
 void main() {
+  test('removing a food image clears the saved image', () async {
+    final store = AdminStore();
+    final item = AdminItem(
+      name: 'Egg',
+      detail: 'Food',
+      extra: 'item',
+      imageBytes: Uint8List.fromList([1]),
+    );
+    await store.update(
+      AdminSection.foods,
+      item,
+      name: item.name,
+      detail: item.detail,
+      extra: item.extra,
+      removeImage: true,
+    );
+    expect(item.imageBytes, isNull);
+  });
   test('catalog CRUD and search update mock data', () {
     final store = AdminStore();
     final initial = store.foods.length;
@@ -25,5 +45,60 @@ void main() {
     final count = store.activeUsers;
     store.toggle(user);
     expect(store.activeUsers, count - 1);
+  });
+
+  test(
+    'food update preserves categoryId and description when changed',
+    () async {
+      final store = AdminStore();
+      final catId = UuidValue.fromString(
+        '018e0000-0000-7000-8000-000000000010',
+      );
+      final item = AdminItem(
+        name: 'Bơ sáp',
+        detail: 'Chưa phân loại',
+        extra: 'Thực phẩm hệ thống',
+      );
+      await store.add(AdminSection.foods, item);
+      await store.update(
+        AdminSection.foods,
+        item,
+        name: 'Bơ Đắk Lắk',
+        detail: 'Trái cây',
+        extra: 'Bơ sáp dẻo',
+        categoryId: catId,
+        description: 'Bơ sáp dẻo',
+        updateCategoryLink: true,
+      );
+      expect(item.name, 'Bơ Đắk Lắk');
+      expect(item.detail, 'Trái cây');
+      expect(item.categoryId, catId);
+      expect(item.description, 'Bơ sáp dẻo');
+    },
+  );
+
+  test('food update preserves categoryId and description when changed', () async {
+    final store = AdminStore();
+    final catId = UuidValue.fromString('018e0000-0000-7000-8000-000000000010');
+    final item = AdminItem(
+      name: 'Bơ sáp',
+      detail: 'Chưa phân loại',
+      extra: 'Thực phẩm hệ thống',
+    );
+    await store.add(AdminSection.foods, item);
+    await store.update(
+      AdminSection.foods,
+      item,
+      name: 'Bơ Đắk Lắk',
+      detail: 'Trái cây',
+      extra: 'Bơ sáp dẻo',
+      categoryId: catId,
+      description: 'Bơ sáp dẻo',
+      updateCategoryLink: true,
+    );
+    expect(item.name, 'Bơ Đắk Lắk');
+    expect(item.detail, 'Trái cây');
+    expect(item.categoryId, catId);
+    expect(item.description, 'Bơ sáp dẻo');
   });
 }

@@ -37,7 +37,7 @@ class UserAdminEndpoint extends Endpoint {
     return _appUsers.getEmailByAuthUserId(session, authUserId);
   }
 
-  /// Cấp / gỡ quyền Admin 
+  /// Cấp / gỡ quyền Admin
   Future<AppUser> setAdminRole(
     Session session,
     UuidValue authUserId,
@@ -65,7 +65,7 @@ class UserAdminEndpoint extends Endpoint {
     );
   }
 
-  /// Xóa tài khoản 
+  /// Xóa tài khoản
   Future<void> deleteUser(Session session, UuidValue authUserId) {
     return _appUsers.deleteUser(
       session,

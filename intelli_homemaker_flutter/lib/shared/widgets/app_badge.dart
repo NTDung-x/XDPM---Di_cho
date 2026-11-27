@@ -18,8 +18,8 @@ class AppBadge extends StatelessWidget {
     this.icon,
     this.backgroundColor,
     this.textColor,
-    this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    this.fontSize = 12,
+    this.padding = const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+    this.fontSize = 13,
   });
 
   final String label;

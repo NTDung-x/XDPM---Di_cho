@@ -5,7 +5,7 @@ class HomeSectionWrapper extends StatelessWidget {
   final String title;
   final String actionLabel;
   final VoidCallback onActionTap;
-  final Widget child; 
+  final Widget child;
 
   const HomeSectionWrapper({
     super.key,
@@ -41,7 +41,10 @@ class HomeSectionWrapper extends StatelessWidget {
               ),
               child: Text(
                 actionLabel,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
