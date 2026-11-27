@@ -13,15 +13,18 @@ class MeasuringUnitAdminEndpoint extends Endpoint {
   Future<MeasuringUnit> create(
     Session session,
     String name, {
-    required UuidValue baseUnitId,
+    UuidValue? baseUnitId,
     double? scaleFactor,
   }) {
+    final id = const Uuid().v7obj();
+    final isBase = baseUnitId == null;
     return _units.create(
       session,
       MeasuringUnit(
+        id: id,
         name: name,
-        baseUnitId: baseUnitId,
-        scaleFactor: scaleFactor,
+        baseUnitId: baseUnitId ?? id,
+        scaleFactor: isBase ? 1 : scaleFactor,
       ),
     );
   }
