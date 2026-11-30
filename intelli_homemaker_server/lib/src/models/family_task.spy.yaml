@@ -10,3 +10,4 @@ fields:
   createBy: AppUser?, relation
   dueDate: DateTime?, defaultPersist=now
   createdAt: DateTime?, defaultPersist=now
+  assignedToName: String?, !persist

@@ -30,30 +30,39 @@ class FamilyTaskEndpoint extends Endpoint {
     final currentUser = await _requireCurrentAppUser(session);
     await _requireMembership(session, task.familyGroupId, currentUser.id!);
 
-    final isAssigneeMember = await _familyGroups.isMember(
-      session,
-      task.familyGroupId,
-      task.assignedToId,
+    final isPersonal = FamilyTaskService.isPersonalDescription(
+      task.description,
     );
-    if (!isAssigneeMember) {
-      throw const ValidationException(
-        'Người được giao việc phải là thành viên trong nhóm gia đình.',
+    final sanitizedTask = isPersonal
+        ? task.copyWith(assignedToId: currentUser.id!)
+        : task;
+
+    if (!isPersonal) {
+      final isAssigneeMember = await _familyGroups.isMember(
+        session,
+        sanitizedTask.familyGroupId,
+        sanitizedTask.assignedToId,
       );
+      if (!isAssigneeMember) {
+        throw const ValidationException(
+          'Người được giao việc phải là thành viên trong nhóm gia đình.',
+        );
+      }
     }
 
     final created = await _tasks.create(
       session,
-      task,
+      sanitizedTask,
       creatorAppUserId: currentUser.id!,
     );
 
-    if (task.dueDate != null) {
+    if (sanitizedTask.dueDate != null) {
       await _notifications.create(
         session,
         ScheduledNotifyInstance(
           description: 'Nhắc việc: ${created.name}',
           targetId: created.assignedToId,
-          scheduledAt: task.dueDate,
+          scheduledAt: sanitizedTask.dueDate,
         ),
       );
     }
@@ -63,7 +72,7 @@ class FamilyTaskEndpoint extends Endpoint {
 
   /// Lấy danh sách công việc của nhóm gia đình [familyGroupId].
   ///
-  /// Người gọi phải là thành viên của nhóm.
+  /// Người gọi phải là thành viên của nhóm. Công việc cá nhân chỉ hiển thị cho người tạo.
   Future<List<FamilyTask>> listByFamily(
     Session session,
     UuidValue familyGroupId, {
@@ -76,6 +85,7 @@ class FamilyTaskEndpoint extends Endpoint {
     return _tasks.listForFamily(
       session,
       familyGroupId,
+      viewerAppUserId: currentUser.id!,
       limit: limit,
       offset: offset,
     );
@@ -92,6 +102,7 @@ class FamilyTaskEndpoint extends Endpoint {
     }
 
     await _requireMembership(session, task.familyGroupId, currentUser.id!);
+    _requirePersonalOwner(task, currentUser.id!);
     return task;
   }
 
@@ -112,12 +123,20 @@ class FamilyTaskEndpoint extends Endpoint {
     }
 
     await _requireMembership(session, existing.familyGroupId, currentUser.id!);
+    _requirePersonalOwner(existing, currentUser.id!);
 
-    if (task.assignedToId != existing.assignedToId) {
+    final isPersonal = FamilyTaskService.isPersonalDescription(
+      task.description,
+    );
+    final sanitizedTask = isPersonal
+        ? task.copyWith(assignedToId: currentUser.id!)
+        : task;
+
+    if (!isPersonal && sanitizedTask.assignedToId != existing.assignedToId) {
       final isNewAssigneeMember = await _familyGroups.isMember(
         session,
         existing.familyGroupId,
-        task.assignedToId,
+        sanitizedTask.assignedToId,
       );
       if (!isNewAssigneeMember) {
         throw const ValidationException(
@@ -126,7 +145,7 @@ class FamilyTaskEndpoint extends Endpoint {
       }
     }
 
-    return _tasks.update(session, task);
+    return _tasks.update(session, sanitizedTask);
   }
 
   /// Xóa công việc theo [taskId].
@@ -140,7 +159,17 @@ class FamilyTaskEndpoint extends Endpoint {
     }
 
     await _requireMembership(session, existing.familyGroupId, currentUser.id!);
+    _requirePersonalOwner(existing, currentUser.id!);
     return _tasks.delete(session, taskId);
+  }
+
+  void _requirePersonalOwner(FamilyTask task, int callerId) {
+    if (FamilyTaskService.isPersonalDescription(task.description) &&
+        task.createById != callerId) {
+      throw const ForbiddenException(
+        'Bạn không có quyền truy cập công việc cá nhân của người khác.',
+      );
+    }
   }
 
   Future<AppUser> _requireCurrentAppUser(Session session) async {

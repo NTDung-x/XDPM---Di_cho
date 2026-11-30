@@ -17,3 +17,8 @@ abstract final class AppRadii {
   static const double lg = 20;
   static const double sheet = 24;
 }
+
+abstract final class AppElevation {
+  static const double card = 2;
+  static const double prominent = 4;
+}

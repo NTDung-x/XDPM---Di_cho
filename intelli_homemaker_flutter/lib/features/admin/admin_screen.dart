@@ -1,13 +1,26 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:intelli_homemaker_client/intelli_homemaker_client.dart'
+    show UuidValue;
+
 import '../../shared/theme/app_theme.dart';
 import '../../shared/widgets/app_button.dart';
 import 'admin_store.dart';
 
-const _titles = ['Tổng quan', 'Người dùng', 'Thực phẩm', 'Công thức'];
+const _titles = [
+  'Tổng quan',
+  'Người dùng',
+  'Thực phẩm',
+  'Danh mục',
+  'Công thức',
+];
 const _icons = [
   Icons.dashboard_outlined,
   Icons.people_outline,
   Icons.kitchen_outlined,
+  Icons.category_outlined,
   Icons.menu_book_outlined,
 ];
 
@@ -26,14 +39,25 @@ class _AdminScreenState extends State<AdminScreen> {
   @override
   void initState() {
     super.initState();
+    store.addListener(_showStoreError);
     store.loadAll();
   }
 
   @override
   void dispose() {
+    store.removeListener(_showStoreError);
     search.dispose();
     store.dispose();
     super.dispose();
+  }
+
+  /// Báo lỗi gọi API (kể cả lỗi tải ảnh lên) để admin biết thao tác chưa xong.
+  void _showStoreError() {
+    final message = store.errorMessage;
+    if (message == null || !mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void navigate(AdminSection value) {
@@ -215,6 +239,7 @@ class _AdminScreenState extends State<AdminScreen> {
               ...[
                 AdminSection.users,
                 AdminSection.foods,
+                AdminSection.categories,
                 AdminSection.recipes,
               ].map(
                 (s) => ListTile(
@@ -232,6 +257,7 @@ class _AdminScreenState extends State<AdminScreen> {
                       '',
                       'Theo dõi trạng thái tài khoản',
                       'Cập nhật danh mục dùng chung',
+                      'Phân loại thực phẩm kèm ảnh',
                       'Quản lý thư viện món ăn',
                     ][s.index],
                   ),
@@ -258,6 +284,7 @@ class _AdminScreenState extends State<AdminScreen> {
     final singular = switch (section) {
       AdminSection.users => 'người dùng',
       AdminSection.foods => 'thực phẩm',
+      AdminSection.categories => 'danh mục',
       AdminSection.recipes => 'công thức',
       _ => '',
     };
@@ -366,6 +393,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     (item) => _ItemRow(
                       item: item,
                       section: section,
+                      imageLoader: _imageLoaderFor(item),
                       onEdit: () => editItem(item),
                       onToggle: () => store.toggle(item),
                       onDelete: () => deleteItem(item),
@@ -379,85 +407,292 @@ class _AdminScreenState extends State<AdminScreen> {
     );
   }
 
+  /// Ảnh để `_ItemRow` hiển thị trong danh sách, hoặc `null` nếu mục này
+  /// không có ảnh (users, recipes...) hoặc chưa có id.
+  Future<Uint8List?> Function()? _imageLoaderFor(AdminItem item) {
+    final id = item.id;
+    if (id == null) return null;
+    return switch (section) {
+      AdminSection.foods => () => store.foodImage(id),
+      AdminSection.categories => () => store.categoryImage(id),
+      _ => null,
+    };
+  }
+
   Future<void> editItem([AdminItem? item]) async {
+    final isFood = section == AdminSection.foods;
+    final isCategory = section == AdminSection.categories;
     final name = TextEditingController(text: item?.name);
     final detail = TextEditingController(text: item?.detail);
-    final extra = TextEditingController(text: item?.extra);
+    final initialFoodDesc =
+        item?.description ??
+        (item == null ||
+                item.extra == 'Thực phẩm hệ thống' ||
+                item.extra == 'Hệ thống'
+            ? ''
+            : item.extra);
+    final extra = TextEditingController(
+      text: isFood ? initialFoodDesc : item?.extra,
+    );
     final form = GlobalKey<FormState>();
     final labels = switch (section) {
       AdminSection.users => ['Họ và tên', 'Email', 'Vai trò'],
-      AdminSection.foods => ['Tên thực phẩm', 'Nhóm thực phẩm', 'Đơn vị'],
+      AdminSection.foods => ['Tên thực phẩm', 'Danh mục', 'Mô tả (tùy chọn)'],
+      AdminSection.categories => ['Tên danh mục', 'Mô tả'],
       _ => ['Tên công thức', 'Loại món', 'Thời gian'],
     };
+
+    final categoryOptions = <({String key, String label, String? uuidStr})>[
+      const (key: '', label: 'Chưa phân loại', uuidStr: null),
+      if (store.categories.isNotEmpty)
+        for (final c in store.categories)
+          (
+            key: c.id?.uuid ?? c.name,
+            label: c.name,
+            uuidStr: c.id?.uuid,
+          )
+      else
+        for (final c in store.categoryItems)
+          (
+            key: c.id?.uuid ?? c.name,
+            label: c.name,
+            uuidStr: c.id?.uuid,
+          ),
+    ];
+
+    var selectedCategoryKey = '';
+    if (isFood && item != null) {
+      final matchById = item.categoryId == null
+          ? null
+          : categoryOptions
+                .where((o) => o.uuidStr == item.categoryId!.uuid)
+                .firstOrNull;
+      if (matchById != null) {
+        selectedCategoryKey = matchById.key;
+      } else {
+        final itemCatName = item.detail.trim().toLowerCase();
+        final matchByName = categoryOptions
+            .where((o) => o.label.trim().toLowerCase() == itemCatName)
+            .firstOrNull;
+        if (matchByName != null) {
+          selectedCategoryKey = matchByName.key;
+        }
+      }
+    }
+
+    const fallbackUnitNames = [
+      'kg',
+      'g',
+      'quả',
+      'hộp',
+      'bó',
+      'chai',
+      'lít',
+      'phần',
+    ];
+    final availableUnits = store.measuringUnits.isNotEmpty
+        ? store.measuringUnits
+              .map((u) => u.name.trim())
+              .where((n) => n.isNotEmpty)
+              .toList()
+        : fallbackUnitNames;
+    var selectedUnitKey = '';
+    if (isFood && item != null) {
+      final rawUnit = item.unitName?.trim() ?? '';
+      if (rawUnit.isNotEmpty) {
+        selectedUnitKey = rawUnit;
+      } else if (availableUnits.contains(item.extra.trim())) {
+        selectedUnitKey = item.extra.trim();
+      }
+    }
+    final unitOptions = <({String key, String label})>[
+      const (key: '', label: 'Chưa chọn đơn vị'),
+      for (final u in <String>{
+        ...availableUnits,
+        if (selectedUnitKey.isNotEmpty) selectedUnitKey,
+      })
+        (key: u, label: u),
+    ];
+
+    final hasImage = isCategory || isFood;
+    Uint8List? pickedImage;
+    var removeImage = false;
+    final existingImage = item == null ? null : _imageLoaderFor(item)?.call();
     final result = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          '${item == null ? 'Thêm' : 'Chỉnh sửa'} ${_titles[section.index].toLowerCase()}',
-        ),
-        content: SizedBox(
-          width: 420,
-          child: Form(
-            key: form,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final entry in [
-                    (name, labels[0]),
-                    (detail, labels[1]),
-                    (extra, labels[2]),
-                  ])
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(
+            '${item == null ? 'Thêm' : 'Chỉnh sửa'} ${_titles[section.index].toLowerCase()}',
+          ),
+          content: SizedBox(
+            width: 420,
+            child: Form(
+              key: form,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: TextFormField(
-                        controller: entry.$1,
-                        decoration: InputDecoration(labelText: entry.$2),
+                        controller: name,
+                        decoration: InputDecoration(labelText: labels[0]),
                         validator: (value) =>
                             value == null || value.trim().isEmpty
-                            ? 'Vui lòng nhập ${entry.$2.toLowerCase()}'
+                            ? 'Vui lòng nhập ${labels[0].toLowerCase()}'
                             : null,
                       ),
                     ),
-                ],
+                    if (isFood) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: selectedCategoryKey,
+                          decoration: InputDecoration(labelText: labels[1]),
+                          items: categoryOptions
+                              .map(
+                                (o) => DropdownMenuItem<String>(
+                                  value: o.key,
+                                  child: Text(o.label),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (value) {
+                            setDialogState(() {
+                              selectedCategoryKey = value ?? '';
+                            });
+                          },
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: selectedUnitKey,
+                          decoration: const InputDecoration(
+                            labelText: 'Đơn vị',
+                          ),
+                          items: unitOptions
+                              .map(
+                                (o) => DropdownMenuItem<String>(
+                                  value: o.key,
+                                  child: Text(o.label),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (value) {
+                            setDialogState(() {
+                              selectedUnitKey = value ?? '';
+                            });
+                          },
+                        ),
+                      ),
+                    ] else
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: TextFormField(
+                          controller: detail,
+                          decoration: InputDecoration(labelText: labels[1]),
+                          validator: (value) {
+                            // Mô tả của danh mục không bắt buộc.
+                            if (isCategory) return null;
+                            return value == null || value.trim().isEmpty
+                                ? 'Vui lòng nhập ${labels[1].toLowerCase()}'
+                                : null;
+                          },
+                        ),
+                      ),
+                    if (labels.length > 2)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: TextFormField(
+                          controller: extra,
+                          decoration: InputDecoration(labelText: labels[2]),
+                          validator: (value) {
+                            if (isFood) return null;
+                            return value == null || value.trim().isEmpty
+                                ? 'Vui lòng nhập ${labels[2].toLowerCase()}'
+                                : null;
+                          },
+                        ),
+                      ),
+                    if (hasImage)
+                      _ImagePickField(
+                        existingImage: existingImage,
+                        onChanged: (bytes) {
+                          pickedImage = bytes;
+                          removeImage = bytes == null;
+                        },
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (form.currentState!.validate()) Navigator.pop(context, true);
+              },
+              child: const Text('Lưu'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (form.currentState!.validate()) Navigator.pop(context, true);
-            },
-            child: const Text('Lưu'),
-          ),
-        ],
       ),
     );
     if (result == true) {
+      final selectedOption = categoryOptions
+          .where((o) => o.key == selectedCategoryKey)
+          .firstOrNull;
+      final selectedCategoryLabel = selectedOption?.label ?? 'Chưa phân loại';
+      final selectedCategoryUuid = selectedOption?.uuidStr == null
+          ? null
+          : UuidValue.fromString(selectedOption!.uuidStr!);
+      final selectedUnitValue = selectedUnitKey.trim().isEmpty
+          ? null
+          : selectedUnitKey.trim();
+      final foodExtra = AdminStore.formatFoodExtra(
+        unitName: selectedUnitValue,
+        description: extra.text.trim(),
+      );
       if (item == null) {
-        store.add(
+        await store.add(
           section,
           AdminItem(
             name: name.text.trim(),
-            detail: detail.text.trim(),
-            extra: extra.text.trim(),
+            detail: isFood ? selectedCategoryLabel : detail.text.trim(),
+            extra: isFood ? foodExtra : extra.text.trim(),
+            imageBytes: pickedImage,
+            categoryId: isFood ? selectedCategoryUuid : null,
+            unitName: isFood ? selectedUnitValue : null,
+            description: isFood ? extra.text.trim() : null,
           ),
         );
       } else {
-        store.update(
+        await store.update(
           section,
           item,
           name: name.text.trim(),
-          detail: detail.text.trim(),
-          extra: extra.text.trim(),
+          detail: isFood ? selectedCategoryLabel : detail.text.trim(),
+          extra: isFood ? foodExtra : extra.text.trim(),
+          imageBytes: pickedImage,
+          removeImage: removeImage,
+          categoryId: isFood ? selectedCategoryUuid : null,
+          unitName: isFood ? selectedUnitValue : null,
+          description: isFood ? extra.text.trim() : null,
+          updateCategoryLink: isFood,
+          updateUnit: isFood,
         );
       }
-      if (mounted) {
+      // Chỉ báo thành công khi server đã trả lời xong và không có lỗi; lỗi
+      // (kể cả lỗi tải ảnh) đã được báo riêng qua _showStoreError.
+      if (mounted && store.errorMessage == null) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Đã lưu thay đổi.')));
@@ -475,7 +710,7 @@ class _AdminScreenState extends State<AdminScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Xóa mục này?'),
-        content: Text('“${item.name}” sẽ bị xóa khỏi dữ liệu demo.'),
+        content: Text('“${item.name}” sẽ bị xóa khỏi danh sách.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -488,13 +723,139 @@ class _AdminScreenState extends State<AdminScreen> {
         ],
       ),
     );
-    if (confirmed == true && mounted) {
-      store.remove(section, item);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Đã xóa.')));
+    if (confirmed == true) {
+      await store.remove(section, item);
+      if (mounted && store.errorMessage == null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Đã xóa.')));
+      }
     }
   }
+}
+
+/// Ô chọn ảnh trong hộp thoại thêm/sửa. Chỉ giữ ảnh trong bộ nhớ và báo lên
+/// [onChanged]; ảnh được đẩy lên server sau khi bản ghi đã có id.
+class _ImagePickField extends StatefulWidget {
+  const _ImagePickField({required this.onChanged, this.existingImage});
+
+  final ValueChanged<Uint8List?> onChanged;
+
+  /// Ảnh đang lưu trên server khi sửa một mục đã có ảnh. Chỉ dùng để xem
+  /// trước; chưa chọn ảnh mới thì [onChanged] vẫn không được gọi, nên không
+  /// tự ý tải lại ảnh y hệt lên server.
+  final Future<Uint8List?>? existingImage;
+
+  @override
+  State<_ImagePickField> createState() => _ImagePickFieldState();
+}
+
+class _ImagePickFieldState extends State<_ImagePickField> {
+  final _picker = ImagePicker();
+  Uint8List? _bytes;
+  String? _fileName;
+  String? _error;
+  bool _loadingExisting = false;
+  bool _changed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existingImage;
+    if (existing != null) {
+      _loadingExisting = true;
+      existing.then((bytes) {
+        if (!mounted) return;
+        setState(() {
+          _loadingExisting = false;
+          // Chỉ dùng làm xem trước; không gọi onChanged vì đây không phải
+          // ảnh admin vừa chọn.
+          if (!_changed && bytes != null) _bytes = bytes;
+        });
+      });
+    }
+  }
+
+  Future<void> _pick() async {
+    final file = await _picker.pickImage(source: ImageSource.gallery);
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    if (bytes.lengthInBytes > AdminStore.maxImageBytes) {
+      setState(() => _error = 'Ảnh tối đa 2MB.');
+      return;
+    }
+    setState(() {
+      _changed = true;
+      _bytes = bytes;
+      _fileName = file.name;
+      _error = null;
+    });
+    widget.onChanged(bytes);
+  }
+
+  void _clear() {
+    setState(() {
+      _changed = true;
+      _bytes = null;
+      _fileName = null;
+      _error = null;
+    });
+    widget.onChanged(null);
+  }
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: SizedBox(
+          width: 56,
+          height: 56,
+          child: _bytes == null
+              ? const ColoredBox(
+                  color: AppColors.primaryContainer,
+                  child: Icon(Icons.image_outlined, color: AppColors.primary),
+                )
+              : Image.memory(_bytes!, fit: BoxFit.cover),
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _loadingExisting
+                  ? 'Đang tải ảnh hiện có...'
+                  : _fileName ??
+                        (_bytes != null
+                            ? 'Ảnh hiện tại (bấm Chọn ảnh để thay)'
+                            : 'Chưa chọn ảnh (PNG, JPEG, GIF, WebP, tối đa 2MB)'),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+            if (_error != null)
+              Text(
+                _error!,
+                style: const TextStyle(color: Colors.red, fontSize: 12),
+              ),
+          ],
+        ),
+      ),
+      TextButton(onPressed: _pick, child: const Text('Chọn ảnh')),
+      if (_bytes != null)
+        IconButton(
+          tooltip: 'Bỏ ảnh',
+          onPressed: _clear,
+          icon: const Icon(Icons.close),
+        ),
+    ],
+  );
 }
 
 class _Sidebar extends StatelessWidget {
@@ -579,10 +940,10 @@ class _Sidebar extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'DỮ LIỆU DEMO\nThay đổi được lưu trong phiên.',
+              'QUẢN TRỊ HỆ THỐNG',
               style: TextStyle(
-                fontSize: 12,
-                height: 1.6,
+                fontSize: 13,
+                height: 1.5,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -694,6 +1055,46 @@ class _StatCard extends StatelessWidget {
   );
 }
 
+/// Ảnh thumbnail cho một dòng danh sách; icon mặc định khi chưa có ảnh,
+/// đang tải, lỗi, hoặc mục này không có khái niệm ảnh.
+class _Thumbnail extends StatelessWidget {
+  const _Thumbnail({required this.icon, required this.loader});
+
+  final IconData icon;
+  final Future<Uint8List?> Function()? loader;
+
+  @override
+  Widget build(BuildContext context) {
+    final load = loader;
+    if (load == null) {
+      return CircleAvatar(
+        backgroundColor: AppColors.primaryContainer,
+        child: Icon(icon, color: AppColors.primary, size: 20),
+      );
+    }
+    return FutureBuilder<Uint8List?>(
+      future: load(),
+      builder: (context, snapshot) {
+        final bytes = snapshot.data;
+        if (bytes == null) {
+          return CircleAvatar(
+            backgroundColor: AppColors.primaryContainer,
+            child: Icon(icon, color: AppColors.primary, size: 20),
+          );
+        }
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Image.memory(bytes, fit: BoxFit.cover),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _ItemRow extends StatelessWidget {
   const _ItemRow({
     required this.item,
@@ -701,29 +1102,32 @@ class _ItemRow extends StatelessWidget {
     required this.onEdit,
     required this.onToggle,
     required this.onDelete,
+    this.imageLoader,
   });
   final AdminItem item;
   final AdminSection section;
   final VoidCallback onEdit, onToggle, onDelete;
+
+  /// Tải ảnh thật từ server để hiển thị thumbnail; `null` nếu mục này không
+  /// có khái niệm ảnh (người dùng, công thức...).
+  final Future<Uint8List?> Function()? imageLoader;
+
   @override
   Widget build(BuildContext context) => Column(
     children: [
       const Divider(height: 1),
       ListTile(
         contentPadding: const EdgeInsets.symmetric(vertical: 8),
-        leading: CircleAvatar(
-          backgroundColor: AppColors.primaryContainer,
-          child: Icon(
-            _icons[section.index],
-            color: AppColors.primary,
-            size: 20,
-          ),
-        ),
+        leading: _Thumbnail(icon: _icons[section.index], loader: imageLoader),
         title: Text(
           item.name,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        subtitle: Text('${item.detail} · ${item.extra}'),
+        subtitle: Text(
+          item.extra.trim().isEmpty
+              ? item.detail
+              : '${item.detail} · ${item.extra}',
+        ),
         trailing: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [

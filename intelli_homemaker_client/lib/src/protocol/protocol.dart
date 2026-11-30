@@ -47,6 +47,7 @@ import 'food_item_instance.dart' as _intjia2q;
 import 'fridge_Item.dart' as _i9vgydk0;
 import 'meal_plan_entry.dart' as _iecttyo8;
 import 'meal_recipe.dart' as _i4hta2am;
+import 'meal_recipe_bookmark.dart' as _ijuwyk0r;
 import 'meal_recipe_step.dart' as _i19tcbi3;
 import 'measuring_unit.dart' as _ildps4zx;
 import 'scheduled_notify_instance.dart' as _i17kiril;
@@ -61,6 +62,7 @@ export 'food_item_instance.dart';
 export 'fridge_Item.dart';
 export 'meal_plan_entry.dart';
 export 'meal_recipe.dart';
+export 'meal_recipe_bookmark.dart';
 export 'meal_recipe_step.dart';
 export 'measuring_unit.dart';
 export 'scheduled_notify_instance.dart';
@@ -133,6 +135,9 @@ class Protocol extends _isc.SerializationManager {
     if (t == _i4hta2am.MealRecipe) {
       return _i4hta2am.MealRecipe.fromJson(data) as T;
     }
+    if (t == _ijuwyk0r.MealRecipeBookmark) {
+      return _ijuwyk0r.MealRecipeBookmark.fromJson(data) as T;
+    }
     if (t == _i19tcbi3.MealRecipeStep) {
       return _i19tcbi3.MealRecipeStep.fromJson(data) as T;
     }
@@ -178,6 +183,10 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_i4hta2am.MealRecipe?>()) {
       return (data != null ? _i4hta2am.MealRecipe.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ijuwyk0r.MealRecipeBookmark?>()) {
+      return (data != null ? _ijuwyk0r.MealRecipeBookmark.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_i19tcbi3.MealRecipeStep?>()) {
       return (data != null ? _i19tcbi3.MealRecipeStep.fromJson(data) : null)
@@ -301,6 +310,7 @@ class Protocol extends _isc.SerializationManager {
       _i9vgydk0.FridgeItem => 'FridgeItem',
       _iecttyo8.MealPlanEntry => 'MealPlanEntry',
       _i4hta2am.MealRecipe => 'MealRecipe',
+      _ijuwyk0r.MealRecipeBookmark => 'MealRecipeBookmark',
       _i19tcbi3.MealRecipeStep => 'MealRecipeStep',
       _ildps4zx.MeasuringUnit => 'MeasuringUnit',
       _i17kiril.ScheduledNotifyInstance => 'ScheduledNotifyInstance',
@@ -343,6 +353,8 @@ class Protocol extends _isc.SerializationManager {
         return 'MealPlanEntry';
       case _i4hta2am.MealRecipe():
         return 'MealRecipe';
+      case _ijuwyk0r.MealRecipeBookmark():
+        return 'MealRecipeBookmark';
       case _i19tcbi3.MealRecipeStep():
         return 'MealRecipeStep';
       case _ildps4zx.MeasuringUnit():
@@ -403,6 +415,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'MealRecipe') {
       return deserialize<_i4hta2am.MealRecipe>(data['data']);
+    }
+    if (dataClassName == 'MealRecipeBookmark') {
+      return deserialize<_ijuwyk0r.MealRecipeBookmark>(data['data']);
     }
     if (dataClassName == 'MealRecipeStep') {
       return deserialize<_i19tcbi3.MealRecipeStep>(data['data']);

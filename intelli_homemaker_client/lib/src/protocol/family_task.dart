@@ -32,6 +32,7 @@ abstract class FamilyTask
     this.createBy,
     this.dueDate,
     this.createdAt,
+    this.assignedToName,
   });
 
   factory FamilyTask({
@@ -47,6 +48,7 @@ abstract class FamilyTask
     _i2j2xfrn.AppUser? createBy,
     DateTime? dueDate,
     DateTime? createdAt,
+    String? assignedToName,
   }) = _FamilyTaskImpl;
 
   factory FamilyTask.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -85,6 +87,7 @@ abstract class FamilyTask
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      assignedToName: jsonSerialization['assignedToName'] as String?,
     );
   }
 
@@ -115,6 +118,8 @@ abstract class FamilyTask
 
   DateTime? createdAt;
 
+  String? assignedToName;
+
   /// Returns a shallow copy of this [FamilyTask]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -131,6 +136,7 @@ abstract class FamilyTask
     _i2j2xfrn.AppUser? createBy,
     DateTime? dueDate,
     DateTime? createdAt,
+    String? assignedToName,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -148,6 +154,7 @@ abstract class FamilyTask
       if (createBy != null) 'createBy': createBy?.toJson(),
       if (dueDate != null) 'dueDate': dueDate?.toJson(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
+      if (assignedToName != null) 'assignedToName': assignedToName,
     };
   }
 
@@ -167,6 +174,7 @@ abstract class FamilyTask
       if (createBy != null) 'createBy': createBy?.toJsonForProtocol(),
       if (dueDate != null) 'dueDate': dueDate?.toJson(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
+      if (assignedToName != null) 'assignedToName': assignedToName,
     };
   }
 
@@ -192,6 +200,7 @@ class _FamilyTaskImpl extends FamilyTask {
     _i2j2xfrn.AppUser? createBy,
     DateTime? dueDate,
     DateTime? createdAt,
+    String? assignedToName,
   }) : super._(
          id: id,
          name: name,
@@ -205,6 +214,7 @@ class _FamilyTaskImpl extends FamilyTask {
          createBy: createBy,
          dueDate: dueDate,
          createdAt: createdAt,
+         assignedToName: assignedToName,
        );
 
   /// Returns a shallow copy of this [FamilyTask]
@@ -224,6 +234,7 @@ class _FamilyTaskImpl extends FamilyTask {
     Object? createBy = _Undefined,
     Object? dueDate = _Undefined,
     Object? createdAt = _Undefined,
+    Object? assignedToName = _Undefined,
   }) {
     return FamilyTask(
       id: id is _isc.UuidValue? ? id : this.id,
@@ -244,6 +255,9 @@ class _FamilyTaskImpl extends FamilyTask {
           : this.createBy?.copyWith(),
       dueDate: dueDate is DateTime? ? dueDate : this.dueDate,
       createdAt: createdAt is DateTime? ? createdAt : this.createdAt,
+      assignedToName: assignedToName is String?
+          ? assignedToName
+          : this.assignedToName,
     );
   }
 }

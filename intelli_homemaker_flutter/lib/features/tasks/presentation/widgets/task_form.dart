@@ -179,9 +179,9 @@ class _TaskFormState extends State<TaskForm> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    isUpdate ? 'Update Task' : 'Add Task',
+                    isUpdate ? 'Sửa công việc' : 'Thêm công việc',
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 21.5,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
@@ -357,7 +357,7 @@ class _TaskFormState extends State<TaskForm> {
                             color: AppColors.onPrimary,
                           ),
                         )
-                      : Text(isUpdate ? 'Save changes' : 'Add task'),
+                      : Text(isUpdate ? 'Lưu thay đổi' : 'Thêm công việc'),
                 ),
               ),
             ],

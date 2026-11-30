@@ -5,7 +5,8 @@ import '../mock/meal_plan_model.dart';
 class AddDishForm extends StatelessWidget {
   final String mealType; // 'Breakfast', 'Lunch', 'Dinner'
   final List<Dish> availableDishes;
-  final List<String> currentPlannedDishIds; // ID các món đã thêm vào bữa này rồi
+  final List<String>
+  currentPlannedDishIds; // ID các món đã thêm vào bữa này rồi
   final Function(Dish) onDishSelected;
   final VoidCallback onClose;
 
@@ -34,13 +35,19 @@ class AddDishForm extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.8),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.8,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 40, height: 4,
-            decoration: BoxDecoration(color: AppColors.outline, borderRadius: BorderRadius.circular(2)),
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.outline,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -48,17 +55,23 @@ class AddDishForm extends StatelessWidget {
             children: [
               Text(
                 'Select dish · $mealType',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
               IconButton(
                 onPressed: onClose,
                 icon: const Icon(Icons.close, size: 20),
-                style: IconButton.styleFrom(backgroundColor: AppColors.surfaceVariant),
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.surfaceVariant,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          
+
           // Danh sách món
           Expanded(
             child: ListView.separated(
@@ -76,7 +89,9 @@ class AddDishForm extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: isAdded ? AppColors.outline.withOpacity(0.5) : AppColors.outline,
+                        color: isAdded
+                            ? AppColors.outline.withOpacity(0.5)
+                            : AppColors.outline,
                       ),
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -87,7 +102,10 @@ class AddDishForm extends StatelessWidget {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(12),
                             child: Image.network(
-                              dish.imageUrl, width: 56, height: 56, fit: BoxFit.cover,
+                              dish.imageUrl,
+                              width: 56,
+                              height: 56,
+                              fit: BoxFit.cover,
                             ),
                           ),
                         ),
@@ -98,17 +116,43 @@ class AddDishForm extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(dish.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                                Text(
+                                  dish.name,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                                 const SizedBox(height: 4),
-                                Text('${dish.mealType} · ${dish.time}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                Text(
+                                  '${dish.mealType} · ${dish.time}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
                         ),
                         if (isAdded)
-                          const Text('Added', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary))
+                          const Text(
+                            'Added',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          )
                         else if (isSuggested)
-                          const Text('Suggested', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                          const Text(
+                            'Suggested',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
                       ],
                     ),
                   ),

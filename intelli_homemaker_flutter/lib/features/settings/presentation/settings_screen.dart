@@ -5,6 +5,13 @@ import '../application/recipes_controller.dart';
 import '../application/settings_controller.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/utils/app_image_cache.dart';
+import '../../../shared/widgets/user_avatar.dart';
+import 'pages/about_screen.dart';
+import 'pages/account_linking_screen.dart';
+import 'pages/change_password_screen.dart';
+import 'pages/delete_account_screen.dart';
+import 'pages/edit_profile_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -13,8 +20,6 @@ class SettingsScreen extends StatefulWidget {
     this.recipesController,
   });
 
-  // Retained for source compatibility; profile and recipe entry points moved
-  // to Personal and Share destinations.
   final SettingsController? settingsController;
   final RecipesController? recipesController;
 
@@ -25,22 +30,14 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _soundEnabled = true;
 
-  void _showNotConnected(String feature) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(feature),
-        content: const Text(
-          'Mục này đang ở chế độ giao diện demo, chưa kết nối dịch vụ tài khoản.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Đóng'),
-          ),
-        ],
-      ),
-    );
+  void _navigateTo(Widget page) {
+    Navigator.of(context)
+        .push<void>(
+          MaterialPageRoute<void>(builder: (_) => page),
+        )
+        .then((_) {
+          if (mounted) setState(() {});
+        });
   }
 
   void _confirmSignOut() {
@@ -64,6 +61,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Navigator.pop(dialogContext);
               try {
                 await defaultAuthClient.signOutDevice();
+                AppImageCache.clear();
               } catch (_) {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -92,58 +90,124 @@ class _SettingsScreenState extends State<SettingsScreen> {
         AppSpacing.xl,
       ),
       children: [
-        _SettingsGroup(
-          title: 'Chung',
-          children: [
-            _SettingsTile(
-              icon: Icons.language_outlined,
-              title: 'Ngôn ngữ',
-              subtitle: 'Tiếng Việt',
-              onTap: () => _showNotConnected('Ngôn ngữ'),
-            ),
-            _SettingsTile(
-              icon: Icons.palette_outlined,
-              title: 'Giao diện',
-              subtitle: 'Theo theme hiện tại',
-              onTap: () => _showNotConnected('Giao diện'),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        _SettingsGroup(
-          title: 'Âm thanh',
-          children: [
-            SwitchListTile.adaptive(
-              secondary: const Icon(Icons.volume_up_outlined),
-              title: const Text('Âm thanh thao tác'),
-              subtitle: const Text(
-                'Tùy chọn demo, chỉ lưu trong phiên hiện tại',
+        // Profile Header Card
+        FutureBuilder(
+          future: isClientReady ? client.userProfile.get() : null,
+          builder: (context, snapshot) {
+            final dynamic profile = snapshot.data;
+            final ctrlProfile = widget.settingsController?.profile;
+            final fullName =
+                (profile?.fullName as String?)?.trim() ?? ctrlProfile?.name;
+            final userName = (profile?.userName as String?)?.trim();
+            final email = (profile?.email as String?)?.trim();
+
+            final displayName = (fullName != null && fullName.isNotEmpty)
+                ? fullName
+                : ((userName != null && userName.isNotEmpty)
+                      ? userName
+                      : (email?.split('@').first ?? 'Người dùng'));
+
+            final parts = displayName
+                .split(' ')
+                .where((p) => p.isNotEmpty)
+                .toList();
+            final avatarText =
+                ctrlProfile?.avatarText ??
+                (parts.length >= 2
+                    ? '${parts.first[0]}${parts.last[0]}'.toUpperCase()
+                    : (displayName.isNotEmpty
+                          ? displayName[0].toUpperCase()
+                          : 'U'));
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                onTap: () => _navigateTo(
+                  EditProfileScreen(
+                    onProfileUpdated: () {
+                      widget.settingsController?.load();
+                      setState(() {});
+                    },
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Row(
+                    children: [
+                      UserAvatar(
+                        isCurrentUser: true,
+                        radius: 28,
+                        fallbackText: avatarText,
+                        backgroundColor: const Color(0xFF75B82A),
+                        foregroundColor: Colors.white,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              displayName,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              email ?? 'Tài khoản người dùng',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Đổi thông tin tên & avatar ›',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.textSecondary,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              value: _soundEnabled,
-              onChanged: (enabled) => setState(() => _soundEnabled = enabled),
-              activeTrackColor: AppColors.primary,
-            ),
-          ],
+            );
+          },
         ),
-        const SizedBox(height: AppSpacing.lg),
+
+        // Group: Tài khoản
         _SettingsGroup(
           title: 'Tài khoản',
           children: [
             _SettingsTile(
               icon: Icons.lock_outline,
               title: 'Đổi mật khẩu',
-              onTap: () => _showNotConnected('Đổi mật khẩu'),
+              subtitle: 'Cập nhật mật khẩu đăng nhập an toàn',
+              onTap: () => _navigateTo(const ChangePasswordScreen()),
             ),
             _SettingsTile(
               icon: Icons.link_outlined,
               title: 'Liên kết tài khoản',
-              onTap: () => _showNotConnected('Liên kết tài khoản'),
+              subtitle: 'Email, Google, Apple ID',
+              onTap: () => _navigateTo(const AccountLinkingScreen()),
             ),
             _SettingsTile(
               icon: Icons.person_remove_outlined,
               title: 'Xóa tài khoản',
+              subtitle: 'Xóa vĩnh viễn tài khoản và dữ liệu',
               titleColor: AppColors.danger,
-              onTap: () => _showNotConnected('Xóa tài khoản'),
+              onTap: () => _navigateTo(const DeleteAccountScreen()),
             ),
             _SettingsTile(
               icon: Icons.logout_rounded,
@@ -154,18 +218,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
+
+        // Group: Âm thanh
         _SettingsGroup(
-          title: 'Hỗ trợ',
+          title: 'Âm thanh',
           children: [
-            _SettingsTile(
-              icon: Icons.support_agent_outlined,
-              title: 'Chăm sóc khách hàng',
-              onTap: () => _showNotConnected('Chăm sóc khách hàng'),
+            SwitchListTile.adaptive(
+              secondary: const Icon(Icons.volume_up_outlined),
+              title: const Text('Âm thanh thao tác'),
+              subtitle: const Text(
+                'Bật hoặc tắt âm thanh khi thực hiện thao tác',
+              ),
+              value: _soundEnabled,
+              onChanged: (enabled) => setState(() => _soundEnabled = enabled),
+              activeTrackColor: AppColors.primary,
             ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+
+        // Group: Thông tin
+        _SettingsGroup(
+          title: 'Thông tin',
+          children: [
             _SettingsTile(
               icon: Icons.info_outline,
               title: 'Về Intelli Homemaker',
-              onTap: () => _showNotConnected('Về Intelli Homemaker'),
+              subtitle: 'Phiên bản 1.0.0, đồ án IT4788',
+              onTap: () => _navigateTo(const AboutScreen()),
             ),
           ],
         ),

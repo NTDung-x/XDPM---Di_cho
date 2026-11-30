@@ -30,7 +30,7 @@ class OnboardingScreen extends StatelessWidget {
                 children: [
                   const _BrandMark(),
                   const SizedBox(height: AppSpacing.lg),
-                  const _IllustrationPlaceholder(),
+                  const _HeroIllustration(),
                   const SizedBox(height: AppSpacing.xl),
                   Text(
                     'Chăm sóc tổ ấm,\ndễ dàng hơn mỗi ngày',
@@ -90,53 +90,61 @@ class _BrandMark extends StatelessWidget {
   );
 }
 
-class _IllustrationPlaceholder extends StatelessWidget {
-  const _IllustrationPlaceholder();
+class _HeroIllustration extends StatelessWidget {
+  const _HeroIllustration();
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Minh họa không gian gia đình',
+    label: 'Bữa ăn gia đình',
     image: true,
     child: AspectRatio(
       aspectRatio: 1.24,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadii.sheet),
-          border: Border.all(color: AppColors.outline),
-        ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadii.sheet),
         child: Stack(
-          alignment: Alignment.center,
+          fit: StackFit.expand,
           children: [
-            Positioned(
-              top: 22,
-              right: 24,
-              child: Icon(
-                Icons.auto_awesome_outlined,
-                color: AppColors.primaryContainer,
-                size: 36,
+            Image.asset(
+              'assets/images/meal_plan/power_bowl.jpg',
+              fit: BoxFit.cover,
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.primary.withValues(alpha: 0.12),
+                    AppColors.textPrimary.withValues(alpha: 0.62),
+                  ],
+                ),
               ),
             ),
-            Container(
-              width: 120,
-              height: 120,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.family_restroom_rounded,
-                color: AppColors.primary,
-                size: 64,
-              ),
-            ),
-            Positioned(
-              bottom: 18,
+            const Positioned(
               left: 20,
-              child: Icon(
-                Icons.restaurant_outlined,
-                color: AppColors.primaryContainer,
-                size: 34,
+              bottom: 18,
+              child: Row(
+                children: [
+                  Icon(Icons.home_rounded, color: Colors.white, size: 22),
+                  SizedBox(width: 8),
+                  Text(
+                    'Ấm áp hơn mỗi ngày',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Positioned(
+              top: 18,
+              right: 18,
+              child: CircleAvatar(
+                radius: 22,
+                backgroundColor: Colors.white,
+                child: Icon(Icons.favorite_rounded, color: AppColors.primary),
               ),
             ),
           ],

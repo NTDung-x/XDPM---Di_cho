@@ -55,9 +55,10 @@ class MockSettingsRepository implements SettingsRepository {
           const Recipe(
             id: 'recipe_1',
             name: 'Lemon Risotto',
-            mealType: 'Dinner',
+            mealType: 'Bữa tối',
             prepTimeMinutes: 25,
             lastUsed: '3 ngày trước',
+            authorName: 'Minh Châu',
             ingredients: [
               'Gạo arborio',
               'Chanh vàng',
@@ -73,9 +74,10 @@ class MockSettingsRepository implements SettingsRepository {
           const Recipe(
             id: 'recipe_2',
             name: 'Berry Yogurt Bowl',
-            mealType: 'Breakfast',
+            mealType: 'Bữa sáng',
             prepTimeMinutes: 5,
             lastUsed: 'Hôm qua',
+            authorName: 'Lan Chi',
             ingredients: [
               'Sữa chua Hy Lạp',
               'Việt quất & dâu tây',
@@ -91,9 +93,10 @@ class MockSettingsRepository implements SettingsRepository {
           const Recipe(
             id: 'recipe_3',
             name: 'Bánh mì nướng bơ trứng',
-            mealType: 'Breakfast',
+            mealType: 'Bữa sáng',
             prepTimeMinutes: 10,
             lastUsed: '5 ngày trước',
+            authorName: 'Hoàng Nam',
             ingredients: [
               'Bánh mì sandwich',
               'Quả bơ chín',

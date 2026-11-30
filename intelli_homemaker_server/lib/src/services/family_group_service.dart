@@ -1,4 +1,5 @@
 import 'package:intelli_homemaker_server/src/generated/protocol.dart';
+import 'package:intelli_homemaker_server/src/helpers/user_profile_lookup.dart';
 import 'package:intelli_homemaker_server/src/services/service_exceptions.dart';
 import 'package:serverpod/serverpod.dart';
 
@@ -70,17 +71,29 @@ class FamilyGroupService {
     return row != null;
   }
 
-  /// Danh sách thành viên kèm [AppUser], theo thứ tự tham gia.
+  /// Danh sách thành viên kèm [AppUser] và thông tin hồ sơ hiển thị, theo thứ tự tham gia.
   Future<List<FamilyGroupAppUser>> listMembers(
     Session session,
     UuidValue groupId,
-  ) {
-    return FamilyGroupAppUser.db.find(
+  ) async {
+    final rows = await FamilyGroupAppUser.db.find(
       session,
       where: (t) => t.familyGroupId.equals(groupId),
       include: FamilyGroupAppUser.include(appUser: AppUser.include()),
       orderBy: (t) => t.createdAt,
     );
+    final infoByUser = await UserProfileLookupHelper.resolveByAppUserIds(
+      session,
+      rows.map((r) => r.appUserId),
+    );
+    return [
+      for (final row in rows)
+        row.copyWith(
+          displayName: infoByUser[row.appUserId]?.displayName,
+          userName: infoByUser[row.appUserId]?.userName,
+          email: infoByUser[row.appUserId]?.email,
+        ),
+    ];
   }
 
   Future<FamilyGroup> rename(
@@ -113,11 +126,21 @@ class FamilyGroupService {
       where: (t) =>
           t.familyGroupId.equals(groupId) & t.appUserId.equals(appUserId),
     );
-    if (existing != null) return existing;
-
-    return FamilyGroupAppUser.db.insertRow(
+    final row =
+        existing ??
+        await FamilyGroupAppUser.db.insertRow(
+          session,
+          FamilyGroupAppUser(familyGroupId: groupId, appUserId: appUserId),
+        );
+    final infoByUser = await UserProfileLookupHelper.resolveByAppUserIds(
       session,
-      FamilyGroupAppUser(familyGroupId: groupId, appUserId: appUserId),
+      [row.appUserId],
+    );
+    final info = infoByUser[row.appUserId];
+    return row.copyWith(
+      displayName: info?.displayName,
+      userName: info?.userName,
+      email: info?.email,
     );
   }
 

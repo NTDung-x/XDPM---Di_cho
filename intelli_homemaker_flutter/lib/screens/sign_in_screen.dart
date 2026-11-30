@@ -6,6 +6,7 @@ import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import '../client.dart';
 import '../shared/theme/app_colors.dart';
 import '../shared/theme/app_tokens.dart';
+import '../shared/utils/app_image_cache.dart';
 import '../shared/widgets/app_button.dart';
 import 'onboarding_screen.dart';
 
@@ -63,8 +64,12 @@ class _SignInScreenState extends State<SignInScreen> {
 
   void _updateSignedInState() {
     if (!mounted) return;
+    final authenticated = _auth.isAuthenticated;
+    if (_isSignedIn && !authenticated) {
+      AppImageCache.clear();
+    }
     setState(() {
-      _isSignedIn = _auth.isAuthenticated;
+      _isSignedIn = authenticated;
     });
   }
 
@@ -188,6 +193,9 @@ class _AuthFlowState extends State<_AuthFlow> {
   final _password = TextEditingController();
   final _confirmPassword = TextEditingController();
   final _code = TextEditingController();
+  final _fullName = TextEditingController();
+  final _userName = TextEditingController();
+  final _passwordFocusNode = FocusNode();
   bool _loading = false;
   bool _showPassword = false;
   String? _error;
@@ -202,6 +210,9 @@ class _AuthFlowState extends State<_AuthFlow> {
     _password.dispose();
     _confirmPassword.dispose();
     _code.dispose();
+    _fullName.dispose();
+    _userName.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -232,6 +243,10 @@ class _AuthFlowState extends State<_AuthFlow> {
   }
 
   void _handleBack() {
+    if (_page == _AuthPage.register && _step == 3) {
+      Navigator.of(context).pop(true);
+      return;
+    }
     if (_step > 0) {
       setState(() {
         _step--;
@@ -273,7 +288,6 @@ class _AuthFlowState extends State<_AuthFlow> {
 
   Future<void> _submit() async {
     if (_loading || !(_formKey.currentState?.validate() ?? false)) return;
-    FocusScope.of(context).unfocus();
     setState(() {
       _loading = true;
       _error = null;
@@ -301,6 +315,11 @@ class _AuthFlowState extends State<_AuthFlow> {
           _error = 'Email hoặc mật khẩu chưa chính xác. Vui lòng kiểm tra lại.';
         }
       });
+      _passwordFocusNode.requestFocus();
+      _password.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _password.text.length,
+      );
     } on AuthUserBlockedException catch (_) {
       if (!mounted) return;
       setState(() {
@@ -357,12 +376,33 @@ class _AuthFlowState extends State<_AuthFlow> {
         _step = 2;
         _success = null;
       });
-    } else {
+    } else if (_step == 2) {
       final authSuccess = await client.emailIdp.finishRegistration(
         registrationToken: _flowToken!,
         password: _password.text,
       );
       await client.auth.updateSignedInUser(authSuccess);
+      if (mounted) {
+        setState(() {
+          _step = 3;
+          _success =
+              'Tạo tài khoản thành công! Hãy điền thông tin để hoàn tất hồ sơ.';
+          _error = null;
+        });
+      }
+    } else {
+      final fullName = _fullName.text.trim();
+      final userName = _userName.text.trim();
+      try {
+        if (fullName.isNotEmpty) {
+          await client.userProfile.changeFullName(fullName);
+        }
+        if (userName.isNotEmpty) {
+          await client.userProfile.changeUserName(userName);
+        }
+      } catch (_) {
+        // Không chặn người dùng nếu cập nhật tên gặp lỗi mạng tạm thời
+      }
       if (_page == _AuthPage.register && mounted) {
         Navigator.of(context).pop(true);
       }
@@ -399,13 +439,16 @@ class _AuthFlowState extends State<_AuthFlow> {
 
   String get _title => switch (_page) {
     _AuthPage.signIn => 'Chào mừng trở lại',
-    _AuthPage.register => 'Tạo tài khoản',
+    _AuthPage.register => _step == 3 ? 'Thông tin cá nhân' : 'Tạo tài khoản',
     _AuthPage.reset => 'Quên mật khẩu',
   };
 
   String get _subtitle => switch (_page) {
     _AuthPage.signIn => 'Đăng nhập để tiếp tục quản lý tổ ấm của bạn.',
-    _AuthPage.register => 'Xác minh email để tạo tài khoản Intelli Homemaker.',
+    _AuthPage.register =>
+      _step == 3
+          ? 'Thiết lập họ tên và tên hiển thị để các thành viên dễ nhận diện bạn.'
+          : 'Xác minh email để tạo tài khoản Intelli Homemaker.',
     _AuthPage.reset => 'Làm theo các bước để đặt lại mật khẩu an toàn.',
   };
 
@@ -415,12 +458,19 @@ class _AuthFlowState extends State<_AuthFlow> {
       'Gửi mã xác minh',
       'Xác minh mã',
       'Tạo tài khoản',
+      'Hoàn tất',
     ][_step],
     _AuthPage.reset => [
       'Gửi hướng dẫn',
       'Xác minh mã',
       'Đặt lại mật khẩu',
     ][_step],
+  };
+
+  String get _heroAsset => switch (_page) {
+    _AuthPage.signIn => 'assets/images/meal_plan/pasta.jpg',
+    _AuthPage.register => 'assets/images/meal_plan/pancakes.jpg',
+    _AuthPage.reset => 'assets/images/meal_plan/power_bowl.jpg',
   };
 
   @override
@@ -430,6 +480,7 @@ class _AuthFlowState extends State<_AuthFlow> {
     final showCode = _page != _AuthPage.signIn && _step == 1;
     final showPassword =
         _page == _AuthPage.signIn || (_page != _AuthPage.signIn && _step == 2);
+    final showProfile = _page == _AuthPage.register && _step == 3;
 
     return PopScope<bool>(
       canPop:
@@ -463,16 +514,53 @@ class _AuthFlowState extends State<_AuthFlow> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Icon(
-                          Icons.home_rounded,
-                          color: AppColors.primary,
-                          size: 48,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          'Intelli Homemaker',
-                          textAlign: TextAlign.center,
-                          style: textTheme.titleLarge,
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadii.sheet),
+                          child: SizedBox(
+                            height: 116,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.asset(_heroAsset, fit: BoxFit.cover),
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        AppColors.primary.withValues(
+                                          alpha: 0.08,
+                                        ),
+                                        AppColors.textPrimary.withValues(
+                                          alpha: 0.58,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
+                                  left: AppSpacing.md,
+                                  bottom: AppSpacing.sm,
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.home_rounded,
+                                        color: Colors.white,
+                                        size: 21,
+                                      ),
+                                      const SizedBox(width: AppSpacing.xs),
+                                      Text(
+                                        'Intelli Homemaker',
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         Text(
@@ -488,6 +576,28 @@ class _AuthFlowState extends State<_AuthFlow> {
                             color: AppColors.textSecondary,
                           ),
                         ),
+                        if (_page != _AuthPage.signIn) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            'Bước ${_step + 1} / ${_page == _AuthPage.register ? 4 : 3}',
+                            textAlign: TextAlign.center,
+                            style: textTheme.labelLarge?.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(AppRadii.sm),
+                            child: LinearProgressIndicator(
+                              value:
+                                  (_step + 1) /
+                                  (_page == _AuthPage.register ? 4 : 3),
+                              minHeight: 5,
+                              backgroundColor: AppColors.primaryContainer,
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: AppSpacing.lg),
                         Card(
                           child: Padding(
@@ -516,6 +626,11 @@ class _AuthFlowState extends State<_AuthFlow> {
                                         ? TextInputAction.next
                                         : TextInputAction.done,
                                     autofillHints: const [AutofillHints.email],
+                                    onChanged: (_) {
+                                      if (_error != null) {
+                                        setState(() => _error = null);
+                                      }
+                                    },
                                     decoration: const InputDecoration(
                                       labelText: 'Email',
                                       hintText: 'ten@email.com',
@@ -531,6 +646,11 @@ class _AuthFlowState extends State<_AuthFlow> {
                                     enabled: !_loading,
                                     keyboardType: TextInputType.number,
                                     textInputAction: TextInputAction.done,
+                                    onChanged: (_) {
+                                      if (_error != null) {
+                                        setState(() => _error = null);
+                                      }
+                                    },
                                     decoration: const InputDecoration(
                                       labelText: 'Mã xác minh',
                                       prefixIcon: Icon(
@@ -544,6 +664,7 @@ class _AuthFlowState extends State<_AuthFlow> {
                                 if (showPassword) ...[
                                   TextFormField(
                                     controller: _password,
+                                    focusNode: _passwordFocusNode,
                                     enabled: !_loading,
                                     obscureText: !_showPassword,
                                     autofillHints: _page == _AuthPage.signIn
@@ -552,6 +673,11 @@ class _AuthFlowState extends State<_AuthFlow> {
                                     textInputAction: _page == _AuthPage.signIn
                                         ? TextInputAction.done
                                         : TextInputAction.next,
+                                    onChanged: (_) {
+                                      if (_error != null) {
+                                        setState(() => _error = null);
+                                      }
+                                    },
                                     decoration: InputDecoration(
                                       labelText: _page == _AuthPage.signIn
                                           ? 'Mật khẩu'
@@ -596,13 +722,55 @@ class _AuthFlowState extends State<_AuthFlow> {
                                   ],
                                   const SizedBox(height: AppSpacing.md),
                                 ],
+                                if (showProfile) ...[
+                                  TextFormField(
+                                    controller: _fullName,
+                                    enabled: !_loading,
+                                    textInputAction: TextInputAction.next,
+                                    textCapitalization:
+                                        TextCapitalization.words,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Họ và tên',
+                                      hintText: 'Ví dụ: Nguyễn Văn An',
+                                      prefixIcon: Icon(Icons.badge_outlined),
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  TextFormField(
+                                    controller: _userName,
+                                    enabled: !_loading,
+                                    textInputAction: TextInputAction.done,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Tên hiển thị / Biệt danh',
+                                      hintText: 'Ví dụ: an_nguyen',
+                                      prefixIcon: Icon(Icons.person_outline),
+                                      helperText:
+                                          'Tên hiển thị trong nhóm gia đình',
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                ],
                                 AppButton(
                                   label: _buttonLabel,
                                   onPressed: _loading ? null : _submit,
                                   isLoading: _loading,
                                 ),
                                 const SizedBox(height: AppSpacing.md),
-                                if (_page == _AuthPage.signIn) ...[
+                                if (_page == _AuthPage.register &&
+                                    _step == 3) ...[
+                                  TextButton(
+                                    onPressed: _loading
+                                        ? null
+                                        : () {
+                                            if (mounted) {
+                                              Navigator.of(context).pop(true);
+                                            }
+                                          },
+                                    child: const Text(
+                                      'Bỏ qua bước này, để sau',
+                                    ),
+                                  ),
+                                ] else if (_page == _AuthPage.signIn) ...[
                                   Align(
                                     alignment: Alignment.centerRight,
                                     child: TextButton(
@@ -621,7 +789,9 @@ class _AuthFlowState extends State<_AuthFlow> {
                                     ),
                                   ),
                                 ] else ...[
-                                  if (_step > 0)
+                                  if (_step > 0 &&
+                                      !(_page == _AuthPage.register &&
+                                          _step == 3))
                                     TextButton(
                                       onPressed: _loading
                                           ? null
@@ -632,8 +802,9 @@ class _AuthFlowState extends State<_AuthFlow> {
                                             }),
                                       child: const Text('Quay lại bước trước'),
                                     ),
-                                  if (_page == _AuthPage.register ||
-                                      _page == _AuthPage.reset)
+                                  if ((_page == _AuthPage.register ||
+                                          _page == _AuthPage.reset) &&
+                                      _step == 0)
                                     TextButton(
                                       onPressed: _loading ? null : _handleBack,
                                       child: const Text('Quay lại đăng nhập'),

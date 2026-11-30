@@ -363,5 +363,86 @@ void main() {
         throwsA(isA<ForbiddenException>()),
       );
     });
+
+    test(
+      'personal tasks are hidden from other members and blocked on get/update/delete',
+      () async {
+        final alice = await signedInAs(sessionBuilder);
+        final bob = await signedInAs(sessionBuilder);
+        final group = await endpoints.familyGroup.create(
+          alice.session,
+          'Gia đình E',
+        );
+        await endpoints.familyGroup.listMine(bob.session);
+        final aliceAppUser = await getAppUser(alice);
+        final bobAppUser = await getAppUser(bob);
+
+        final session = sessionBuilder.build();
+        await FamilyGroupAppUser.db.insertRow(
+          session,
+          FamilyGroupAppUser(
+            familyGroupId: group.id!,
+            appUserId: bobAppUser.id!,
+          ),
+        );
+
+        final personal = await endpoints.familyTask.create(
+          alice.session,
+          FamilyTask(
+            name: 'Mua quà riêng',
+            description: '[PERSONAL] ',
+            items: [],
+            familyGroupId: group.id!,
+            // Kể cả client gửi assignedToId là bob, server phải gán về alice
+            assignedToId: bobAppUser.id!,
+            createById: aliceAppUser.id!,
+          ),
+        );
+        expect(personal.assignedToId, aliceAppUser.id);
+
+        final shared = await endpoints.familyTask.create(
+          alice.session,
+          FamilyTask(
+            name: 'Quét nhà',
+            items: [],
+            familyGroupId: group.id!,
+            assignedToId: bobAppUser.id!,
+            createById: aliceAppUser.id!,
+          ),
+        );
+
+        final aliceList = await endpoints.familyTask.listByFamily(
+          alice.session,
+          group.id!,
+        );
+        expect(
+          aliceList.map((t) => t.id),
+          containsAll([personal.id, shared.id]),
+        );
+
+        final bobList = await endpoints.familyTask.listByFamily(
+          bob.session,
+          group.id!,
+        );
+        expect(bobList.map((t) => t.id), contains(shared.id));
+        expect(bobList.map((t) => t.id), isNot(contains(personal.id)));
+
+        await expectLater(
+          endpoints.familyTask.getById(bob.session, personal.id!),
+          throwsA(isA<ForbiddenException>()),
+        );
+        await expectLater(
+          endpoints.familyTask.update(
+            bob.session,
+            personal.copyWith(name: 'Đổi lén'),
+          ),
+          throwsA(isA<ForbiddenException>()),
+        );
+        await expectLater(
+          endpoints.familyTask.delete(bob.session, personal.id!),
+          throwsA(isA<ForbiddenException>()),
+        );
+      },
+    );
   });
 }

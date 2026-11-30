@@ -3,6 +3,60 @@ import '../../../../shared/theme/app_theme.dart';
 import '../../../../shared/widgets/app_badge.dart';
 import '../../domain/home_summary.dart';
 
+class TaskSummaryCard extends StatelessWidget {
+  const TaskSummaryCard({
+    super.key,
+    required this.task,
+    this.onTap,
+  });
+
+  final TaskSummaryItem task;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.check_circle_outline_rounded,
+                size: 24,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  task.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              if (task.assigneeName != null &&
+                  task.assigneeName!.trim().isNotEmpty) ...[
+                const SizedBox(width: AppSpacing.xs),
+                AppBadge(
+                  label: task.assigneeName!.trim(),
+                  variant: AppBadgeVariant.neutral,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class ExpiringFoodSummaryCard extends StatelessWidget {
   const ExpiringFoodSummaryCard({super.key, required this.item});
 
@@ -26,7 +80,7 @@ class ExpiringFoodSummaryCard extends StatelessWidget {
           children: [
             const Icon(
               Icons.restaurant_outlined,
-              size: 20,
+              size: 24,
               color: AppColors.primary,
             ),
             const SizedBox(width: AppSpacing.sm),

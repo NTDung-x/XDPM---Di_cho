@@ -18,7 +18,7 @@ class TaskDeleteDialog extends StatelessWidget {
     return DeleteConfirmDialog(
       itemName: taskTitle,
       message:
-          'Are you sure you want to delete "$taskTitle"? This action cannot be undone.',
+          'Bạn có chắc muốn xóa "$taskTitle"? Hành động này không thể hoàn tác.',
       onCancel: onCancel,
       onConfirm: onConfirm,
     );

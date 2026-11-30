@@ -1,5 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+
 import '../../../../shared/theme/app_colors.dart';
+import '../../../../shared/utils/app_image_cache.dart';
+import '../../../../shared/utils/app_image_picker.dart';
 import '../../domain/recipe.dart';
 import '../../domain/recipe_draft.dart';
 
@@ -25,17 +30,41 @@ class _RecipeFormState extends State<RecipeForm> {
   late TextEditingController _instructionsController;
   late TextEditingController _prepTimeController;
   late String _mealType;
+  bool _shareWithFamily = false;
+  bool _isPublic = false;
   bool _isSubmitting = false;
   String? _errorMessage;
 
+  Uint8List? _imageBytes;
+  bool _imageChanged = false;
+  bool _removeImage = false;
+
   final List<String> _mealTypes = [
-    'Breakfast',
-    'Lunch',
-    'Dinner',
     'Bữa sáng',
     'Bữa trưa',
     'Bữa tối',
+    'Ăn vặt',
   ];
+
+  static String _normalizeMealTypeLabel(String? raw) {
+    switch (raw?.trim().toLowerCase()) {
+      case 'breakfast':
+      case 'bữa sáng':
+        return 'Bữa sáng';
+      case 'lunch':
+      case 'bữa trưa':
+        return 'Bữa trưa';
+      case 'dinner':
+      case 'bữa tối':
+        return 'Bữa tối';
+      case 'snack':
+      case 'ăn vặt':
+        return 'Ăn vặt';
+      default:
+        final trimmed = raw?.trim();
+        return (trimmed == null || trimmed.isEmpty) ? 'Bữa tối' : trimmed;
+    }
+  }
 
   @override
   void initState() {
@@ -53,9 +82,21 @@ class _RecipeFormState extends State<RecipeForm> {
           ? recipe!.prepTimeMinutes.toString()
           : '20',
     );
-    _mealType = recipe?.mealType ?? 'Dinner';
+    _mealType = _normalizeMealTypeLabel(recipe?.mealType);
     if (!_mealTypes.contains(_mealType)) {
       _mealTypes.insert(0, _mealType);
+    }
+    _shareWithFamily = recipe?.familyGroupId != null;
+    _isPublic = recipe?.isPublic ?? false;
+
+    if (recipe != null) {
+      AppImageCache.getMealRecipeImage(recipe.id).then((bytes) {
+        if (bytes != null && mounted && !_imageChanged) {
+          setState(() {
+            _imageBytes = bytes;
+          });
+        }
+      });
     }
   }
 
@@ -102,7 +143,11 @@ class _RecipeFormState extends State<RecipeForm> {
         ingredients: ingredients,
         instructions: instructions,
         imageAsset: widget.initialRecipe?.imageAsset,
+        imageBytes: _imageChanged && !_removeImage ? _imageBytes : null,
+        removeImage: _removeImage,
         lastUsed: widget.initialRecipe?.lastUsed ?? 'Vừa lưu',
+        shareWithFamily: _shareWithFamily,
+        isPublic: _isPublic,
       );
       await widget.onSave(draft);
     } catch (e) {
@@ -150,9 +195,9 @@ class _RecipeFormState extends State<RecipeForm> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    isUpdate ? 'Edit Recipe' : 'Add Recipe',
+                    isUpdate ? 'Sửa công thức' : 'Thêm công thức',
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 21.5,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
@@ -207,6 +252,98 @@ class _RecipeFormState extends State<RecipeForm> {
                 decoration: const InputDecoration(
                   hintText: 'Ví dụ: Lemon risotto',
                 ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Ảnh món ăn',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+              ),
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: () async {
+                  final bytes = await showImagePickerDialog(
+                    context,
+                    title: 'Chọn ảnh món ăn',
+                  );
+                  if (bytes != null && mounted) {
+                    setState(() {
+                      _imageBytes = bytes;
+                      _imageChanged = true;
+                      _removeImage = false;
+                    });
+                  }
+                },
+                child: _imageBytes != null
+                    ? Stack(
+                        alignment: Alignment.topRight,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Image.memory(
+                              _imageBytes!,
+                              height: 140,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: CircleAvatar(
+                              radius: 16,
+                              backgroundColor: Colors.black54,
+                              child: IconButton(
+                                padding: EdgeInsets.zero,
+                                iconSize: 18,
+                                icon: const Icon(
+                                  Icons.close,
+                                  color: Colors.white,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _imageBytes = null;
+                                    _imageChanged = true;
+                                    _removeImage = true;
+                                  });
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Container(
+                        height: 90,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryContainer.withValues(
+                            alpha: 0.3,
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: AppColors.primary.withValues(alpha: 0.5),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: const Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.add_photo_alternate_outlined,
+                              color: AppColors.primary,
+                              size: 28,
+                            ),
+                            SizedBox(height: 6),
+                            Text(
+                              'Tải ảnh món ăn lên',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
               ),
               const SizedBox(height: 16),
               Row(
@@ -288,7 +425,36 @@ class _RecipeFormState extends State<RecipeForm> {
                   hintText: 'Đảo gạo trên chảo\nThêm nước dùng\nTrộn phô mai',
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
+              Material(
+                color: Colors.transparent,
+                child: Column(
+                  children: [
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Chia sẻ với gia đình'),
+                      subtitle: const Text(
+                        'Thành viên trong nhóm gia đình hiện tại đều xem được',
+                      ),
+                      value: _shareWithFamily,
+                      activeTrackColor: AppColors.primary,
+                      onChanged: (value) =>
+                          setState(() => _shareWithFamily = value),
+                    ),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Công khai cho cộng đồng'),
+                      subtitle: const Text(
+                        'Hiển thị trong mục Khám phá công thức',
+                      ),
+                      value: _isPublic,
+                      activeTrackColor: AppColors.primary,
+                      onChanged: (value) => setState(() => _isPublic = value),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 height: 48,
@@ -303,7 +469,7 @@ class _RecipeFormState extends State<RecipeForm> {
                             color: AppColors.onPrimary,
                           ),
                         )
-                      : Text(isUpdate ? 'Save changes' : 'Save recipe'),
+                      : Text(isUpdate ? 'Lưu thay đổi' : 'Lưu công thức'),
                 ),
               ),
             ],

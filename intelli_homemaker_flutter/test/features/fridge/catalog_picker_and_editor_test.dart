@@ -36,7 +36,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Chọn thực phẩm'), findsOneWidget);
-        expect(find.text('Tìm trong danh mục admin'), findsOneWidget);
+        expect(find.text('Tìm trong danh mục thực phẩm'), findsOneWidget);
 
         // Existing item should show already in fridge tag
         expect(find.text('Đã có trong tủ lạnh'), findsWidgets);
@@ -185,7 +185,10 @@ void main() {
         await tester.pumpAndSettle();
 
         // Enter note
-        await tester.enterText(find.byType(TextField), 'Ghi chú thử nghiệm');
+        await tester.enterText(
+          find.byType(TextField).last,
+          'Ghi chú thử nghiệm',
+        );
         await tester.pumpAndSettle();
 
         // Save
@@ -223,8 +226,12 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Only one editable TextField in sheet (note)
-        expect(find.byType(TextField), findsOneWidget);
+        // Only quantity & note fields are editable (food name/category are read-only)
+        expect(
+          find.byType(TextField),
+          findsNWidgets(existingItem.quantity != null ? 2 : 1),
+        );
+        expect(find.widgetWithText(TextField, existingItem.name), findsNothing);
         // No delete button
         expect(find.textContaining('Xóa'), findsNothing);
       },

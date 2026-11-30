@@ -105,7 +105,7 @@ class TasksScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Tasks'),
+            title: const Text('Công việc'),
           ),
           floatingActionButton: FloatingActionButton(
             heroTag: 'tasks_add_fab',
@@ -159,14 +159,14 @@ class TasksScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 20),
                         TaskSection(
-                          sectionTitle: 'TO BUY',
+                          sectionTitle: 'Cần làm',
                           tasks: controller.toBuyTasks,
                           onToggleTask: (task) => _toggleTask(context, task),
                           onEditTask: (task) => _openEditTask(context, task),
                           onDeleteTask: (task) => _confirmDelete(context, task),
                         ),
                         TaskSection(
-                          sectionTitle: 'DONE',
+                          sectionTitle: 'Đã hoàn thành',
                           tasks: controller.doneTasks,
                           onToggleTask: (task) => _toggleTask(context, task),
                           onEditTask: (task) => _openEditTask(context, task),

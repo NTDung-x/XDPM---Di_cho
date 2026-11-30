@@ -22,7 +22,7 @@ class PersonalNotificationsScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Chưa có thông báo cá nhân trong bản demo.',
+              'Chưa có thông báo mới.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium,
             ),

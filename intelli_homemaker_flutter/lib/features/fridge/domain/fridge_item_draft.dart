@@ -7,10 +7,12 @@ class FridgeItemDraft {
     this.quantity,
     this.expiryDate,
     this.note = '',
+    this.unitName,
   });
 
   final String foodId;
   final double? quantity;
   final DateTime? expiryDate;
   final String note;
+  final String? unitName;
 }

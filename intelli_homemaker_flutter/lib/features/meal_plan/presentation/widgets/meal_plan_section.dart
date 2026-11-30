@@ -30,21 +30,24 @@ class MealPlanSection extends StatelessWidget {
             Text(
               mealType.title,
               style: const TextStyle(
-                fontSize: 18,
+                fontSize: 19,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
               ),
             ),
             TextButton.icon(
               onPressed: onAddPressed,
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const Icon(Icons.add_rounded, size: 20),
               label: const Text(
                 'Thêm món',
-                style: TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
               ),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
               ),
             ),
           ],
@@ -71,7 +74,7 @@ class MealPlanSection extends StatelessWidget {
                   'Chưa có món nào được lên kế hoạch',
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 14,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
