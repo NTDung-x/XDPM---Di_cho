@@ -35,6 +35,8 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => RecipeForm(
+        loadIngredientOptions: widget.recipesController.loadIngredientOptions,
+        requireCatalogSelection: widget.recipesController.isUsingServerpod,
         onClose: () => Navigator.pop(sheetContext),
         onSave: (draft) async {
           try {

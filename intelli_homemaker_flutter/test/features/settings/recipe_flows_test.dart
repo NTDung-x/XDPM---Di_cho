@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intelli_homemaker_flutter/app/app_theme.dart';
+import 'package:intelli_homemaker_flutter/features/fridge/domain/food_catalog_item.dart';
 import 'package:intelli_homemaker_flutter/features/settings/application/recipes_controller.dart';
 import 'package:intelli_homemaker_flutter/features/settings/data/mock_settings_repository.dart';
+import 'package:intelli_homemaker_flutter/features/settings/domain/recipe_draft.dart';
 import 'package:intelli_homemaker_flutter/features/settings/presentation/widgets/recipe_card.dart';
+import 'package:intelli_homemaker_flutter/features/settings/presentation/widgets/recipe_form.dart';
 import 'package:intelli_homemaker_flutter/features/share/presentation/recipe_library_screen.dart';
 
 Widget createRecipeLibraryApp({
@@ -220,5 +223,87 @@ void main() {
       expect(find.text('Khám phá công thức'), findsOneWidget);
       expect(find.text('Tìm công thức cộng đồng'), findsOneWidget);
     });
+
+    testWidgets(
+      'RecipeForm builds structured ingredients from catalog with quantity and unit',
+      (tester) async {
+        RecipeDraft? savedDraft;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: RecipeForm(
+                requireCatalogSelection: true,
+                loadIngredientOptions: () async => (
+                  foods: const [
+                    FoodCatalogItem(
+                      id: 'food_egg',
+                      name: 'Trứng gà',
+                      categoryName: 'Trứng & sữa',
+                      unitName: 'quả',
+                      tracksQuantity: true,
+                      iconKey: 'egg',
+                    ),
+                    FoodCatalogItem(
+                      id: 'food_beef',
+                      name: 'Thịt bò',
+                      categoryName: 'Thịt',
+                      unitName: 'kg',
+                      tracksQuantity: true,
+                      iconKey: 'chicken',
+                    ),
+                  ],
+                  units: const ['quả', 'kg', 'g'],
+                ),
+                onClose: () {},
+                onSave: (draft) async {
+                  savedDraft = draft;
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.byType(TextFormField).first,
+          'Trứng chiên',
+        );
+        await tester.scrollUntilVisible(
+          find.text('Thêm nguyên liệu'),
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text('Thêm nguyên liệu'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Chọn nguyên liệu từ danh mục'), findsOneWidget);
+        await tester.tap(find.text('Trứng gà'));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Số lượng'),
+          '2,5',
+        );
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('Lưu công thức'),
+          150,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text('Lưu công thức'));
+        await tester.pumpAndSettle();
+
+        expect(savedDraft, isNotNull);
+        expect(savedDraft!.structuredIngredients.length, 1);
+        final ing = savedDraft!.structuredIngredients.first;
+        expect(ing.foodItemId, 'food_egg');
+        expect(ing.name, 'Trứng gà');
+        expect(ing.quantity, 2.5);
+        expect(ing.unitName, 'quả');
+        expect(savedDraft!.ingredients, ['2.5 quả Trứng gà']);
+      },
+    );
   });
 }
