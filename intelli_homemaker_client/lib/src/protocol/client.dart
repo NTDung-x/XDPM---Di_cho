@@ -1113,7 +1113,7 @@ class EndpointMeasuringUnitAdmin extends _isc.EndpointRef {
 
   _ida.Future<_iwlxyl1a.MeasuringUnit> create(
     String name, {
-    required _isc.UuidValue baseUnitId,
+    _isc.UuidValue? baseUnitId,
     double? scaleFactor,
   }) => caller.callServerEndpoint<_iwlxyl1a.MeasuringUnit>(
     'measuringUnitAdmin',

@@ -1933,8 +1933,8 @@ class Endpoints extends _is.EndpointDispatch {
             ),
             'baseUnitId': _is.ParameterDescription(
               name: 'baseUnitId',
-              type: _is.getType<_is.UuidValue>(),
-              nullable: false,
+              type: _is.getType<_is.UuidValue?>(),
+              nullable: true,
             ),
             'scaleFactor': _is.ParameterDescription(
               name: 'scaleFactor',

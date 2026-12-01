@@ -160,7 +160,7 @@ class ServerpodFridgeRepository implements FridgeRepository {
   }) async {
     if (_cachedUnits == null || _cachedUnits!.isEmpty) {
       try {
-        _cachedUnits = await _client.measuringUnit.list(limit: 50);
+        _cachedUnits = await _client.measuringUnit.list(limit: 100);
       } catch (_) {
         _cachedUnits = const [];
       }
@@ -170,7 +170,18 @@ class ServerpodFridgeRepository implements FridgeRepository {
       if (unitName != null && unitName.trim().isNotEmpty) {
         final target = unitName.trim().toLowerCase();
         for (final u in _cachedUnits!) {
-          if (u.name.toLowerCase() == target) {
+          if (u.name.trim().toLowerCase() == target) {
+            return u.id!;
+          }
+        }
+        const aliases = <String, List<String>>{
+          'kg': ['kilogram', 'kilo'],
+          'g': ['gram', 'gr'],
+          'lít': ['l', 'lit', 'liter', 'litre'],
+        };
+        final altTargets = aliases[target] ?? const [];
+        for (final u in _cachedUnits!) {
+          if (altTargets.contains(u.name.trim().toLowerCase())) {
             return u.id!;
           }
         }

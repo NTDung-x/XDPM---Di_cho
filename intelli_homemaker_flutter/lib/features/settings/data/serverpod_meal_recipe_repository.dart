@@ -1,7 +1,9 @@
 import 'package:intelli_homemaker_client/intelli_homemaker_client.dart';
 import '../../../client.dart' as app_client;
+import '../../../shared/utils/catalog_fetch_helper.dart';
 import '../domain/recipe.dart';
 import '../domain/recipe_draft.dart';
+import '../domain/recipe_ingredient.dart';
 import 'meal_recipe_repository.dart';
 
 class ServerpodMealRecipeRepository implements MealRecipeRepository {
@@ -31,7 +33,16 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
   }
 
   static String _formatIngredient(FoodItemInstance instance) =>
-      '${instance.quantity > 0 ? '${instance.quantity} ' : ''}${instance.foodItem?.name ?? 'Nguyên liệu'}';
+      _mapIngredient(instance).displayLabel;
+
+  static RecipeIngredient _mapIngredient(FoodItemInstance instance) =>
+      RecipeIngredient(
+        foodItemId: instance.foodItem?.id?.uuid,
+        name: instance.foodItem?.name ?? 'Nguyên liệu',
+        quantity: instance.quantity > 0 ? instance.quantity : 1.0,
+        measuringUnitId: instance.measuringUnit?.id?.uuid,
+        unitName: instance.measuringUnit?.name,
+      );
 
   static ({double quantity, String name}) parseIngredientEntry(String raw) {
     final trimmed = raw.trim();
@@ -41,6 +52,92 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
       return (quantity: qty > 0 ? qty : 1.0, name: match.group(2)!.trim());
     }
     return (quantity: 1.0, name: trimmed);
+  }
+
+  Future<List<FoodItemInstance>> _resolveInstancesFromStructured(
+    List<RecipeIngredient> structured,
+  ) async {
+    final foodPool = await fetchAllFoodItems(_client);
+    List<MeasuringUnit> unitPool = const [];
+    try {
+      unitPool = await _client.measuringUnit.list(limit: 100);
+    } catch (_) {}
+
+    final foodById = <String, FoodItem>{
+      for (final f in foodPool)
+        if (f.id != null) f.id!.uuid: f,
+    };
+    final foodByName = <String, FoodItem>{
+      for (final f in foodPool) f.name.trim().toLowerCase(): f,
+    };
+    final unitById = <String, MeasuringUnit>{
+      for (final u in unitPool)
+        if (u.id != null) u.id!.uuid: u,
+    };
+    final unitByName = <String, MeasuringUnit>{
+      for (final u in unitPool) u.name.trim().toLowerCase(): u,
+    };
+
+    final instances = <FoodItemInstance>[];
+    for (final item in structured) {
+      final cleanName = item.name.trim();
+      if (cleanName.isEmpty) continue;
+
+      FoodItem? resolvedFood = item.foodItemId != null
+          ? foodById[item.foodItemId!]
+          : null;
+      resolvedFood ??= foodByName[cleanName.toLowerCase()];
+      resolvedFood ??= foodPool
+          .where((f) => f.name.toLowerCase().contains(cleanName.toLowerCase()))
+          .firstOrNull;
+      if (resolvedFood == null) {
+        try {
+          final matches = await _client.foodItem.search(
+            query: cleanName,
+            limit: 10,
+          );
+          if (matches.isNotEmpty) {
+            resolvedFood =
+                matches
+                    .where(
+                      (f) =>
+                          f.name.trim().toLowerCase() ==
+                          cleanName.toLowerCase(),
+                    )
+                    .firstOrNull ??
+                matches.first;
+          }
+        } catch (_) {}
+      }
+      if (resolvedFood == null) {
+        throw StateError(
+          'Không tìm thấy thực phẩm "$cleanName" trong danh mục.',
+        );
+      }
+
+      MeasuringUnit? resolvedUnit = item.measuringUnitId != null
+          ? unitById[item.measuringUnitId!]
+          : null;
+      final cleanUnitName = item.unitName?.trim().toLowerCase();
+      if (resolvedUnit == null &&
+          cleanUnitName != null &&
+          cleanUnitName.isNotEmpty) {
+        resolvedUnit = unitByName[cleanUnitName];
+      }
+
+      instances.add(
+        FoodItemInstance(
+          foodItem: resolvedFood,
+          quantity: item.quantity > 0 ? item.quantity : 1.0,
+          measuringUnit: resolvedUnit,
+        ),
+      );
+    }
+
+    if (instances.isEmpty) {
+      throw StateError('Công thức cần ít nhất một nguyên liệu.');
+    }
+    return instances;
   }
 
   Future<List<FoodItemInstance>> _resolveIngredientsForNames(
@@ -60,7 +157,7 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
       }
     }
 
-    final foodPool = await _client.foodItem.search(limit: 100);
+    final foodPool = await fetchAllFoodItems(_client);
     final instances = <FoodItemInstance>[];
 
     for (final rawLine in names) {
@@ -137,7 +234,11 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
   @override
   Future<Recipe> createRecipe(RecipeDraft draft) async {
     final normalized = draft.normalized();
-    final instances = await _resolveIngredientsForNames(normalized.ingredients);
+    final instances = normalized.structuredIngredients.isNotEmpty
+        ? await _resolveInstancesFromStructured(
+            normalized.structuredIngredients,
+          )
+        : await _resolveIngredientsForNames(normalized.ingredients);
     final steps = normalized.instructions.isNotEmpty
         ? normalized.instructions
               .map((s) => MealRecipeStep(description: s))
@@ -167,20 +268,35 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
     final existing = await _client.mealRecipe.getById(
       UuidValue.fromString(recipe.id),
     );
-    final existingFormatted = existing.ingredients
-        .map(_formatIngredient)
-        .toList();
-    final ingredientsChanged =
-        recipe.ingredients.length != existingFormatted.length ||
-        Iterable<int>.generate(recipe.ingredients.length).any(
-          (i) => recipe.ingredients[i].trim() != existingFormatted[i].trim(),
-        );
-    final ingredients = ingredientsChanged && recipe.ingredients.isNotEmpty
-        ? await _resolveIngredientsForNames(
-            recipe.ingredients,
-            existingInstances: existing.ingredients,
-          )
-        : existing.ingredients;
+    final List<FoodItemInstance> ingredients;
+    if (recipe.structuredIngredients.isNotEmpty) {
+      final existingStructured = existing.ingredients
+          .map(_mapIngredient)
+          .toList();
+      final structuredChanged =
+          recipe.structuredIngredients.length != existingStructured.length ||
+          Iterable<int>.generate(recipe.structuredIngredients.length).any(
+            (i) => recipe.structuredIngredients[i] != existingStructured[i],
+          );
+      ingredients = structuredChanged
+          ? await _resolveInstancesFromStructured(recipe.structuredIngredients)
+          : existing.ingredients;
+    } else {
+      final existingFormatted = existing.ingredients
+          .map(_formatIngredient)
+          .toList();
+      final ingredientsChanged =
+          recipe.ingredients.length != existingFormatted.length ||
+          Iterable<int>.generate(recipe.ingredients.length).any(
+            (i) => recipe.ingredients[i].trim() != existingFormatted[i].trim(),
+          );
+      ingredients = ingredientsChanged && recipe.ingredients.isNotEmpty
+          ? await _resolveIngredientsForNames(
+              recipe.ingredients,
+              existingInstances: existing.ingredients,
+            )
+          : existing.ingredients;
+    }
     final UuidValue? familyGroupId;
     if (recipe.familyGroupId != null && recipe.familyGroupId!.isNotEmpty) {
       familyGroupId = UuidValue.fromString(recipe.familyGroupId!);
@@ -271,7 +387,8 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
   Recipe _mapRecipe(MealRecipe r) {
     final id = r.id?.uuid ?? '';
     final shortId = id.length > 8 ? id.substring(0, 8) : id;
-    final ingredientsList = r.ingredients.map(_formatIngredient).toList();
+    final structuredList = r.ingredients.map(_mapIngredient).toList();
+    final ingredientsList = structuredList.map((e) => e.displayLabel).toList();
     final stepsList = r.step.map((s) => s.description ?? '').toList();
 
     final resolvedCreator = (r.creatorName?.trim().isNotEmpty ?? false)
@@ -288,6 +405,7 @@ class ServerpodMealRecipeRepository implements MealRecipeRepository {
       familyGroupId: r.familyGroupId?.uuid,
       isPublic: r.isPublic,
       ingredients: ingredientsList,
+      structuredIngredients: structuredList,
       instructions: stepsList,
       lastUsed: r.createdAt?.toIso8601String().substring(0, 10),
     );

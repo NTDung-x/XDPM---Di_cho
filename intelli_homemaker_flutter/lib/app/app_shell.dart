@@ -95,6 +95,7 @@ class _AppShellState extends State<AppShell> {
     _recipesController = RecipesController(
       repository: widget.settingsRepository,
       mealRecipeRepository: widget.mealRecipeRepository,
+      foodCatalogRepository: widget.foodCatalogRepository,
       activeFamilyIdProvider: widget.familyRepository != null
           ? () => _familySpacesController.selectedSpaceId
           : null,

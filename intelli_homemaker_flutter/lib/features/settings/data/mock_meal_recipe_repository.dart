@@ -61,6 +61,7 @@ class MockMealRecipeRepository implements MealRecipeRepository {
       familyGroupId: normalized.shareWithFamily ? 'mock_family' : null,
       isPublic: normalized.isPublic,
       ingredients: normalized.ingredients,
+      structuredIngredients: normalized.structuredIngredients,
       instructions: normalized.instructions,
     );
     _recipes.insert(0, recipe);

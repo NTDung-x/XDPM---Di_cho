@@ -2919,7 +2919,7 @@ class _MeasuringUnitAdminEndpoint {
   _ida.Future<_iimgs5v6.MeasuringUnit> create(
     _ist.TestSessionBuilder sessionBuilder,
     String name, {
-    required _is.UuidValue baseUnitId,
+    _is.UuidValue? baseUnitId,
     double? scaleFactor,
   }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
