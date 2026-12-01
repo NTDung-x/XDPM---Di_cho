@@ -19,11 +19,26 @@ class HomeStatsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        _buildStatCard('Tasks open', tasksCount, Icons.checklist_rtl_outlined, 1), // Tasks
+        _buildStatCard(
+          'Tasks open',
+          tasksCount,
+          Icons.checklist_rtl_outlined,
+          1,
+        ), // Tasks
         const SizedBox(width: 10),
-        _buildStatCard('Expiring soon', expiringCount, Icons.kitchen_outlined, 2), // Fridge
+        _buildStatCard(
+          'Expiring soon',
+          expiringCount,
+          Icons.kitchen_outlined,
+          2,
+        ), // Fridge
         const SizedBox(width: 10),
-        _buildStatCard('Meals today', mealsCount, Icons.calendar_month_outlined, 3), // Plan
+        _buildStatCard(
+          'Meals today',
+          mealsCount,
+          Icons.calendar_month_outlined,
+          3,
+        ), // Plan
       ],
     );
   }
@@ -39,10 +54,10 @@ class HomeStatsRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: AppColors.textPrimary.withOpacity(0.04), 
-                blurRadius: 2, 
+                color: AppColors.textPrimary.withOpacity(0.04),
+                blurRadius: 2,
                 offset: const Offset(0, 1),
-              )
+              ),
             ],
           ),
           child: Column(
@@ -51,13 +66,21 @@ class HomeStatsRow extends StatelessWidget {
               Icon(icon, color: AppColors.primary, size: 18),
               const SizedBox(height: 12),
               Text(
-                count.toString(), 
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, height: 1.0),
+                count.toString(),
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  height: 1.0,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
-                label, 
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+                label,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ],
           ),

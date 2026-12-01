@@ -30,6 +30,10 @@ linter:
 formatter:
   trailing_commas: preserve
 analyzer:
+  errors:
+    # Flutter mới đánh dấu material.dart, withOpacity, value... là deprecated
+    # hàng loạt. Ẩn để tránh nhiễu; xóa dòng này khi chuyển sang material_ui.
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - android/**

@@ -45,7 +45,10 @@ class TaskSection extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 24),
-            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: const Center(
               child: Text(
                 'Nothing here. Tap + to add a task.',
@@ -55,12 +58,16 @@ class TaskSection extends StatelessWidget {
           )
         else
           Column(
-            children: tasks.map((task) => TaskCard(
-              task: task,
-              onToggle: () => onToggleTask(task),
-              onEdit: () => onEditTask(task),
-              onDelete: () => onDeleteTask(task),
-            )).toList(),
+            children: tasks
+                .map(
+                  (task) => TaskCard(
+                    task: task,
+                    onToggle: () => onToggleTask(task),
+                    onEdit: () => onEditTask(task),
+                    onDelete: () => onDeleteTask(task),
+                  ),
+                )
+                .toList(),
           ),
       ],
     );

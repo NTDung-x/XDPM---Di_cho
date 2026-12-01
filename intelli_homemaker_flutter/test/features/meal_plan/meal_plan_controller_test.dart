@@ -172,26 +172,30 @@ void main() {
       },
     );
 
-    test('repository exception sets errorMessage and retry recovers', () async {
-      final controller = MealPlanController(
-        repository: repository,
-        initialDate: today,
-      );
-      await controller.load();
+    test(
+      'repository exception sets actionErrorMessage without wiping day plan',
+      () async {
+        final controller = MealPlanController(
+          repository: repository,
+          initialDate: today,
+        );
+        await controller.load();
 
-      repository.shouldThrow = true;
-      final added = await controller.addDish(MealType.dinner, 'dish_2');
-      expect(added, isFalse);
-      expect(controller.errorMessage, isNotNull);
-      // Selected plan is preserved on failure
-      expect(controller.selectedDayPlan.length, 1);
+        repository.shouldThrow = true;
+        final added = await controller.addDish(MealType.dinner, 'dish_2');
+        expect(added, isFalse);
+        expect(controller.actionErrorMessage, isNotNull);
+        expect(controller.errorMessage, isNull);
+        // Selected plan is preserved on failure
+        expect(controller.selectedDayPlan.length, 1);
 
-      repository.shouldThrow = false;
-      await controller.retry();
-      expect(controller.errorMessage, isNull);
-      expect(controller.selectedDayPlan.length, 1);
+        repository.shouldThrow = false;
+        await controller.retry();
+        expect(controller.errorMessage, isNull);
+        expect(controller.selectedDayPlan.length, 1);
 
-      controller.dispose();
-    });
+        controller.dispose();
+      },
+    );
   });
 }

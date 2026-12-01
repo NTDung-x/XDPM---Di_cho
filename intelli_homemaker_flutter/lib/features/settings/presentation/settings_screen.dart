@@ -1,289 +1,313 @@
 import 'package:flutter/material.dart';
-import '../../../../shared/theme/app_colors.dart';
-import '../../../../screens/component/share_delete_dialog.dart';
+
+import '../../../client.dart';
 import '../application/recipes_controller.dart';
 import '../application/settings_controller.dart';
-import '../domain/family_member.dart';
-import '../domain/recipe.dart';
-import 'recipe_detail_screen.dart';
-import 'widgets/family_member_form.dart';
-import 'widgets/family_member_list.dart';
-import 'widgets/profile_card.dart';
-import 'widgets/recipe_card.dart';
-import 'widgets/recipe_form.dart';
+import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/utils/app_image_cache.dart';
+import '../../../shared/widgets/user_avatar.dart';
+import 'pages/about_screen.dart';
+import 'pages/account_linking_screen.dart';
+import 'pages/change_password_screen.dart';
+import 'pages/delete_account_screen.dart';
+import 'pages/edit_profile_screen.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
-    required this.settingsController,
-    required this.recipesController,
+    this.settingsController,
+    this.recipesController,
   });
 
-  final SettingsController settingsController;
-  final RecipesController recipesController;
+  final SettingsController? settingsController;
+  final RecipesController? recipesController;
 
-  void _openAddMember(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (bottomSheetContext) => FamilyMemberForm(
-        onClose: () => Navigator.pop(bottomSheetContext),
-        onSave: (draft) async {
-          await settingsController.addMember(draft);
-          if (bottomSheetContext.mounted) {
-            Navigator.pop(bottomSheetContext);
-          }
-        },
-      ),
-    );
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _soundEnabled = true;
+
+  void _navigateTo(Widget page) {
+    Navigator.of(context)
+        .push<void>(
+          MaterialPageRoute<void>(builder: (_) => page),
+        )
+        .then((_) {
+          if (mounted) setState(() {});
+        });
   }
 
-  void _openMemberSettings(BuildContext context, FamilyMember member) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (bottomSheetContext) => FamilyMemberForm(
-        initialMember: member,
-        onClose: () => Navigator.pop(bottomSheetContext),
-        onSave: (draft) async {
-          final updated = member.copyWith(
-            familyRole: draft.familyRole,
-            systemRole: draft.systemRole,
-          );
-          await settingsController.updateMember(updated);
-          if (bottomSheetContext.mounted) {
-            Navigator.pop(bottomSheetContext);
-          }
-        },
-        onDelete: member.isCurrentUser
-            ? null
-            : () {
-                Navigator.pop(bottomSheetContext);
-                _confirmDeleteMember(context, member);
-              },
-      ),
-    );
-  }
-
-  void _confirmDeleteMember(BuildContext context, FamilyMember member) {
+  void _confirmSignOut() {
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => DeleteConfirmDialog(
-        itemName: member.name,
-        message:
-            'Bạn có chắc chắn muốn xóa "${member.name}" khỏi gia đình không?',
-        onCancel: () => Navigator.pop(dialogContext),
-        onConfirm: () async {
-          Navigator.pop(dialogContext);
-          try {
-            await settingsController.removeMember(member.id);
-          } catch (e) {
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Không thể xóa thành viên: $e')),
-              );
-            }
-          }
-        },
-      ),
-    );
-  }
-
-  void _openAddRecipe(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (bottomSheetContext) => RecipeForm(
-        onClose: () => Navigator.pop(bottomSheetContext),
-        onSave: (draft) async {
-          await recipesController.addRecipe(draft);
-          if (bottomSheetContext.mounted) {
-            Navigator.pop(bottomSheetContext);
-          }
-        },
-      ),
-    );
-  }
-
-  void _openRecipeDetail(BuildContext context, Recipe recipe) {
-    recipesController.selectRecipe(recipe.id);
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (ctx) => RecipeDetailScreen(
-          recipe: recipe,
-          recipesController: recipesController,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Đăng xuất'),
+        content: const Text(
+          'Bạn có chắc chắn muốn đăng xuất khỏi thiết bị này không?',
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.danger,
+            ),
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              try {
+                await defaultAuthClient.signOutDevice();
+                AppImageCache.clear();
+              } catch (_) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Không thể đăng xuất. Vui lòng thử lại.'),
+                    ),
+                  );
+                }
+              }
+            },
+            child: const Text('Đăng xuất'),
+          ),
+        ],
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: Listenable.merge([settingsController, recipesController]),
-      builder: (context, _) {
-        final isSettingsLoading =
-            settingsController.isLoading && settingsController.profile == null;
-        final hasSettingsError =
-            settingsController.errorMessage != null &&
-            settingsController.profile == null;
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Cài đặt')),
+    body: ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.xl,
+      ),
+      children: [
+        // Profile Header Card
+        FutureBuilder(
+          future: isClientReady ? client.userProfile.get() : null,
+          builder: (context, snapshot) {
+            final dynamic profile = snapshot.data;
+            final ctrlProfile = widget.settingsController?.profile;
+            final fullName =
+                (profile?.fullName as String?)?.trim() ?? ctrlProfile?.name;
+            final userName = (profile?.userName as String?)?.trim();
+            final email = (profile?.email as String?)?.trim();
 
-        return Scaffold(
-          appBar: AppBar(
-            title: const Text('Overview & Family'),
-          ),
-          body: SafeArea(
-            child: hasSettingsError
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
-                            size: 48,
-                            color: AppColors.danger,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            settingsController.errorMessage!,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          ElevatedButton(
-                            onPressed: () {
-                              settingsController.retry();
-                              recipesController.retry();
-                            },
-                            child: const Text('Thử lại'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : isSettingsLoading
-                ? const Center(child: CircularProgressIndicator())
-                : RefreshIndicator(
-                    onRefresh: () async {
-                      await Future.wait([
-                        settingsController.retry(),
-                        recipesController.retry(),
-                      ]);
+            final displayName = (fullName != null && fullName.isNotEmpty)
+                ? fullName
+                : ((userName != null && userName.isNotEmpty)
+                      ? userName
+                      : (email?.split('@').first ?? 'Người dùng'));
+
+            final parts = displayName
+                .split(' ')
+                .where((p) => p.isNotEmpty)
+                .toList();
+            final avatarText =
+                ctrlProfile?.avatarText ??
+                (parts.length >= 2
+                    ? '${parts.first[0]}${parts.last[0]}'.toUpperCase()
+                    : (displayName.isNotEmpty
+                          ? displayName[0].toUpperCase()
+                          : 'U'));
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                onTap: () => _navigateTo(
+                  EditProfileScreen(
+                    onProfileUpdated: () {
+                      widget.settingsController?.load();
+                      setState(() {});
                     },
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                      children: [
-                        if (settingsController.profile != null)
-                          ProfileCard(profile: settingsController.profile!),
-                        const SizedBox(height: 24),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Family Members · ${settingsController.familyMembers.length}',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: () => _openAddMember(context),
-                              tooltip: 'Thêm thành viên',
-                              icon: const Icon(
-                                Icons.add_circle_outline,
-                                color: AppColors.primary,
-                              ),
-                              style: IconButton.styleFrom(
-                                minimumSize: const Size(48, 48),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        FamilyMemberList(
-                          members: settingsController.familyMembers,
-                          onSettingsTap: (member) =>
-                              _openMemberSettings(context, member),
-                        ),
-                        const SizedBox(height: 24),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Recipes · ${recipesController.recipes.length}',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: () => _openAddRecipe(context),
-                              tooltip: 'Thêm công thức',
-                              icon: const Icon(
-                                Icons.add_circle_outline,
-                                color: AppColors.primary,
-                              ),
-                              style: IconButton.styleFrom(
-                                minimumSize: const Size(48, 48),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        if (recipesController.recipes.isEmpty)
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(vertical: 24),
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: const Center(
-                              child: Text(
-                                'Chưa có công thức nào. Chạm + để thêm mới.',
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          )
-                        else
-                          GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate:
-                                const SliverGridDelegateWithMaxCrossAxisExtent(
-                                  maxCrossAxisExtent: 240,
-                                  childAspectRatio: 0.82,
-                                  crossAxisSpacing: 12,
-                                  mainAxisSpacing: 12,
-                                ),
-                            itemCount: recipesController.recipes.length,
-                            itemBuilder: (context, index) {
-                              final recipe = recipesController.recipes[index];
-                              return RecipeCard(
-                                recipe: recipe,
-                                onTap: () => _openRecipeDetail(context, recipe),
-                              );
-                            },
-                          ),
-                      ],
-                    ),
                   ),
-          ),
-        );
-      },
-    );
-  }
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Row(
+                    children: [
+                      UserAvatar(
+                        isCurrentUser: true,
+                        radius: 28,
+                        fallbackText: avatarText,
+                        backgroundColor: const Color(0xFF75B82A),
+                        foregroundColor: Colors.white,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              displayName,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              email ?? 'Tài khoản người dùng',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Đổi thông tin tên & avatar ›',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.textSecondary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+
+        // Group: Tài khoản
+        _SettingsGroup(
+          title: 'Tài khoản',
+          children: [
+            _SettingsTile(
+              icon: Icons.lock_outline,
+              title: 'Đổi mật khẩu',
+              subtitle: 'Cập nhật mật khẩu đăng nhập an toàn',
+              onTap: () => _navigateTo(const ChangePasswordScreen()),
+            ),
+            _SettingsTile(
+              icon: Icons.link_outlined,
+              title: 'Liên kết tài khoản',
+              subtitle: 'Email, Google, Apple ID',
+              onTap: () => _navigateTo(const AccountLinkingScreen()),
+            ),
+            _SettingsTile(
+              icon: Icons.person_remove_outlined,
+              title: 'Xóa tài khoản',
+              subtitle: 'Xóa vĩnh viễn tài khoản và dữ liệu',
+              titleColor: AppColors.danger,
+              onTap: () => _navigateTo(const DeleteAccountScreen()),
+            ),
+            _SettingsTile(
+              icon: Icons.logout_rounded,
+              title: 'Đăng xuất',
+              titleColor: AppColors.danger,
+              onTap: _confirmSignOut,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+
+        // Group: Âm thanh
+        _SettingsGroup(
+          title: 'Âm thanh',
+          children: [
+            SwitchListTile.adaptive(
+              secondary: const Icon(Icons.volume_up_outlined),
+              title: const Text('Âm thanh thao tác'),
+              subtitle: const Text(
+                'Bật hoặc tắt âm thanh khi thực hiện thao tác',
+              ),
+              value: _soundEnabled,
+              onChanged: (enabled) => setState(() => _soundEnabled = enabled),
+              activeTrackColor: AppColors.primary,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+
+        // Group: Thông tin
+        _SettingsGroup(
+          title: 'Thông tin',
+          children: [
+            _SettingsTile(
+              icon: Icons.info_outline,
+              title: 'Về Intelli Homemaker',
+              subtitle: 'Phiên bản 1.0.0, đồ án IT4788',
+              onTap: () => _navigateTo(const AboutScreen()),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(
+          left: AppSpacing.xs,
+          bottom: AppSpacing.xs,
+        ),
+        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+      ),
+      Card(
+        child: Column(
+          children: [
+            for (var index = 0; index < children.length; index++) ...[
+              children[index],
+              if (index < children.length - 1)
+                const Divider(height: 1, indent: 56),
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _SettingsTile extends StatelessWidget {
+  const _SettingsTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.titleColor,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Color? titleColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    minTileHeight: 56,
+    leading: Icon(icon, color: titleColor ?? AppColors.textSecondary),
+    title: Text(title, style: TextStyle(color: titleColor)),
+    subtitle: subtitle == null ? null : Text(subtitle!),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: onTap,
+  );
 }

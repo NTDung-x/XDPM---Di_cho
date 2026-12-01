@@ -35,7 +35,7 @@ class DeleteConfirmDialog extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Delete this item?',
+              'Xác nhận xóa?',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -48,13 +48,13 @@ class DeleteConfirmDialog extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 14.5,
                 color: AppColors.textSecondary,
                 height: 1.5,
               ),
             ),
             const SizedBox(height: 24),
-            
+
             Row(
               children: [
                 Expanded(
@@ -64,7 +64,7 @@ class DeleteConfirmDialog extends StatelessWidget {
                       foregroundColor: AppColors.textPrimary,
                       side: const BorderSide(color: AppColors.outline),
                     ),
-                    child: const Text('Cancel'),
+                    child: const Text('Hủy'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -75,7 +75,7 @@ class DeleteConfirmDialog extends StatelessWidget {
                       backgroundColor: const Color(0xFFEF4444),
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text('Delete'),
+                    child: const Text('Xóa'),
                   ),
                 ),
               ],

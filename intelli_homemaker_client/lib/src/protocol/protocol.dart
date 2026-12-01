@@ -11,6 +11,28 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:intelli_homemaker_client/src/protocol/app_user.dart'
+    as _ik066mrt;
+import 'package:intelli_homemaker_client/src/protocol/category.dart'
+    as _i84vwr39;
+import 'package:intelli_homemaker_client/src/protocol/family_group.dart'
+    as _ia8mvgin;
+import 'package:intelli_homemaker_client/src/protocol/family_group_app_user.dart'
+    as _ialmqlwy;
+import 'package:intelli_homemaker_client/src/protocol/family_task.dart'
+    as _ijd0lc37;
+import 'package:intelli_homemaker_client/src/protocol/food_item.dart'
+    as _ixm5jmpo;
+import 'package:intelli_homemaker_client/src/protocol/fridge_food_monthly_stat.dart'
+    as _i6zhq424;
+import 'package:intelli_homemaker_client/src/protocol/fridge_Item.dart'
+    as _ifbb5uaf;
+import 'package:intelli_homemaker_client/src/protocol/meal_plan_entry.dart'
+    as _ilmf0lor;
+import 'package:intelli_homemaker_client/src/protocol/meal_recipe.dart'
+    as _i4di53mu;
+import 'package:intelli_homemaker_client/src/protocol/measuring_unit.dart'
+    as _iwlxyl1a;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -24,9 +46,13 @@ import 'family_group_app_user.dart' as _iivfykzx;
 import 'family_task.dart' as _iqf3em2w;
 import 'food_item.dart' as _iqti4kgg;
 import 'food_item_instance.dart' as _intjia2q;
+import 'fridge_food_monthly_stat.dart' as _i9t4qv5h;
 import 'fridge_Item.dart' as _i9vgydk0;
+import 'fridge_stat_entry.dart' as _ien4nokt;
+import 'fridge_transaction.dart' as _ix7hnkha;
 import 'meal_plan_entry.dart' as _iecttyo8;
 import 'meal_recipe.dart' as _i4hta2am;
+import 'meal_recipe_bookmark.dart' as _ijuwyk0r;
 import 'meal_recipe_step.dart' as _i19tcbi3;
 import 'measuring_unit.dart' as _ildps4zx;
 import 'scheduled_notify_instance.dart' as _i17kiril;
@@ -39,8 +65,12 @@ export 'family_task.dart';
 export 'food_item.dart';
 export 'food_item_instance.dart';
 export 'fridge_Item.dart';
+export 'fridge_food_monthly_stat.dart';
+export 'fridge_stat_entry.dart';
+export 'fridge_transaction.dart';
 export 'meal_plan_entry.dart';
 export 'meal_recipe.dart';
+export 'meal_recipe_bookmark.dart';
 export 'meal_recipe_step.dart';
 export 'measuring_unit.dart';
 export 'scheduled_notify_instance.dart';
@@ -107,11 +137,23 @@ class Protocol extends _isc.SerializationManager {
     if (t == _i9vgydk0.FridgeItem) {
       return _i9vgydk0.FridgeItem.fromJson(data) as T;
     }
+    if (t == _i9t4qv5h.FridgeFoodMonthlyStat) {
+      return _i9t4qv5h.FridgeFoodMonthlyStat.fromJson(data) as T;
+    }
+    if (t == _ien4nokt.FridgeStatEntry) {
+      return _ien4nokt.FridgeStatEntry.fromJson(data) as T;
+    }
+    if (t == _ix7hnkha.FridgeTransaction) {
+      return _ix7hnkha.FridgeTransaction.fromJson(data) as T;
+    }
     if (t == _iecttyo8.MealPlanEntry) {
       return _iecttyo8.MealPlanEntry.fromJson(data) as T;
     }
     if (t == _i4hta2am.MealRecipe) {
       return _i4hta2am.MealRecipe.fromJson(data) as T;
+    }
+    if (t == _ijuwyk0r.MealRecipeBookmark) {
+      return _ijuwyk0r.MealRecipeBookmark.fromJson(data) as T;
     }
     if (t == _i19tcbi3.MealRecipeStep) {
       return _i19tcbi3.MealRecipeStep.fromJson(data) as T;
@@ -152,12 +194,30 @@ class Protocol extends _isc.SerializationManager {
     if (t == _isc.getType<_i9vgydk0.FridgeItem?>()) {
       return (data != null ? _i9vgydk0.FridgeItem.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_i9t4qv5h.FridgeFoodMonthlyStat?>()) {
+      return (data != null
+              ? _i9t4qv5h.FridgeFoodMonthlyStat.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_ien4nokt.FridgeStatEntry?>()) {
+      return (data != null ? _ien4nokt.FridgeStatEntry.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ix7hnkha.FridgeTransaction?>()) {
+      return (data != null ? _ix7hnkha.FridgeTransaction.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_iecttyo8.MealPlanEntry?>()) {
       return (data != null ? _iecttyo8.MealPlanEntry.fromJson(data) : null)
           as T;
     }
     if (t == _isc.getType<_i4hta2am.MealRecipe?>()) {
       return (data != null ? _i4hta2am.MealRecipe.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ijuwyk0r.MealRecipeBookmark?>()) {
+      return (data != null ? _ijuwyk0r.MealRecipeBookmark.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_i19tcbi3.MealRecipeStep?>()) {
       return (data != null ? _i19tcbi3.MealRecipeStep.fromJson(data) : null)
@@ -176,6 +236,12 @@ class Protocol extends _isc.SerializationManager {
     if (t == List<_intjia2q.FoodItemInstance>) {
       return (data as List)
               .map((e) => deserialize<_intjia2q.FoodItemInstance>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ien4nokt.FridgeStatEntry>) {
+      return (data as List)
+              .map((e) => deserialize<_ien4nokt.FridgeStatEntry>(e))
               .toList()
           as T;
     }
@@ -199,6 +265,72 @@ class Protocol extends _isc.SerializationManager {
               .toList()
           as T;
     }
+    if (t == List<_ia8mvgin.FamilyGroup>) {
+      return (data as List)
+              .map((e) => deserialize<_ia8mvgin.FamilyGroup>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ialmqlwy.FamilyGroupAppUser>) {
+      return (data as List)
+              .map((e) => deserialize<_ialmqlwy.FamilyGroupAppUser>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ijd0lc37.FamilyTask>) {
+      return (data as List)
+              .map((e) => deserialize<_ijd0lc37.FamilyTask>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ifbb5uaf.FridgeItem>) {
+      return (data as List)
+              .map((e) => deserialize<_ifbb5uaf.FridgeItem>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i6zhq424.FridgeFoodMonthlyStat>) {
+      return (data as List)
+              .map((e) => deserialize<_i6zhq424.FridgeFoodMonthlyStat>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ilmf0lor.MealPlanEntry>) {
+      return (data as List)
+              .map((e) => deserialize<_ilmf0lor.MealPlanEntry>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i4di53mu.MealRecipe>) {
+      return (data as List)
+              .map((e) => deserialize<_i4di53mu.MealRecipe>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ik066mrt.AppUser>) {
+      return (data as List)
+              .map((e) => deserialize<_ik066mrt.AppUser>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i84vwr39.Category>) {
+      return (data as List)
+              .map((e) => deserialize<_i84vwr39.Category>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ixm5jmpo.FoodItem>) {
+      return (data as List)
+              .map((e) => deserialize<_ixm5jmpo.FoodItem>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iwlxyl1a.MeasuringUnit>) {
+      return (data as List)
+              .map((e) => deserialize<_iwlxyl1a.MeasuringUnit>(e))
+              .toList()
+          as T;
+    }
     try {
       return _iaic.Protocol().deserialize<T>(data, t);
     } on _isc.DeserializationTypeNotFoundException catch (_) {}
@@ -219,8 +351,12 @@ class Protocol extends _isc.SerializationManager {
       _iqti4kgg.FoodItem => 'FoodItem',
       _intjia2q.FoodItemInstance => 'FoodItemInstance',
       _i9vgydk0.FridgeItem => 'FridgeItem',
+      _i9t4qv5h.FridgeFoodMonthlyStat => 'FridgeFoodMonthlyStat',
+      _ien4nokt.FridgeStatEntry => 'FridgeStatEntry',
+      _ix7hnkha.FridgeTransaction => 'FridgeTransaction',
       _iecttyo8.MealPlanEntry => 'MealPlanEntry',
       _i4hta2am.MealRecipe => 'MealRecipe',
+      _ijuwyk0r.MealRecipeBookmark => 'MealRecipeBookmark',
       _i19tcbi3.MealRecipeStep => 'MealRecipeStep',
       _ildps4zx.MeasuringUnit => 'MeasuringUnit',
       _i17kiril.ScheduledNotifyInstance => 'ScheduledNotifyInstance',
@@ -259,10 +395,18 @@ class Protocol extends _isc.SerializationManager {
         return 'FoodItemInstance';
       case _i9vgydk0.FridgeItem():
         return 'FridgeItem';
+      case _i9t4qv5h.FridgeFoodMonthlyStat():
+        return 'FridgeFoodMonthlyStat';
+      case _ien4nokt.FridgeStatEntry():
+        return 'FridgeStatEntry';
+      case _ix7hnkha.FridgeTransaction():
+        return 'FridgeTransaction';
       case _iecttyo8.MealPlanEntry():
         return 'MealPlanEntry';
       case _i4hta2am.MealRecipe():
         return 'MealRecipe';
+      case _ijuwyk0r.MealRecipeBookmark():
+        return 'MealRecipeBookmark';
       case _i19tcbi3.MealRecipeStep():
         return 'MealRecipeStep';
       case _ildps4zx.MeasuringUnit():
@@ -318,11 +462,23 @@ class Protocol extends _isc.SerializationManager {
     if (dataClassName == 'FridgeItem') {
       return deserialize<_i9vgydk0.FridgeItem>(data['data']);
     }
+    if (dataClassName == 'FridgeFoodMonthlyStat') {
+      return deserialize<_i9t4qv5h.FridgeFoodMonthlyStat>(data['data']);
+    }
+    if (dataClassName == 'FridgeStatEntry') {
+      return deserialize<_ien4nokt.FridgeStatEntry>(data['data']);
+    }
+    if (dataClassName == 'FridgeTransaction') {
+      return deserialize<_ix7hnkha.FridgeTransaction>(data['data']);
+    }
     if (dataClassName == 'MealPlanEntry') {
       return deserialize<_iecttyo8.MealPlanEntry>(data['data']);
     }
     if (dataClassName == 'MealRecipe') {
       return deserialize<_i4hta2am.MealRecipe>(data['data']);
+    }
+    if (dataClassName == 'MealRecipeBookmark') {
+      return deserialize<_ijuwyk0r.MealRecipeBookmark>(data['data']);
     }
     if (dataClassName == 'MealRecipeStep') {
       return deserialize<_i19tcbi3.MealRecipeStep>(data['data']);

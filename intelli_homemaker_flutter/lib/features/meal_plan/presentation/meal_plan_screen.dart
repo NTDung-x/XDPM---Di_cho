@@ -17,6 +17,12 @@ class MealPlanScreen extends StatefulWidget {
 }
 
 class _MealPlanScreenState extends State<MealPlanScreen> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.refreshAvailableDishes();
+  }
+
   List<MealDish> _getDishesForMealType(MealType type) {
     final plannedDishIds = widget.controller.selectedDayPlan
         .where((m) => m.mealType == type)
@@ -33,12 +39,25 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
           );
       if (dish != null) {
         result.add(dish);
+      } else {
+        final shortId = id.length > 6 ? id.substring(0, 6) : id;
+        result.add(
+          MealDish(
+            id: id,
+            name: 'Món đã chọn (#$shortId)',
+            suggestedMealType: type,
+            preparationMinutes: 20,
+          ),
+        );
       }
     }
     return result;
   }
 
-  void _openAddModal(MealType mealType) {
+  Future<void> _openAddModal(MealType mealType) async {
+    await widget.controller.refreshAvailableDishes();
+    if (!mounted) return;
+
     final plannedDishIds = widget.controller.selectedDayPlan
         .where((m) => m.mealType == mealType)
         .map((m) => m.dishId)
@@ -56,8 +75,11 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
           Navigator.pop(ctx);
           final success = await widget.controller.addDish(mealType, dish.id);
           if (!success && mounted) {
+            final msg =
+                widget.controller.actionErrorMessage ??
+                'Món này đã có trong bữa ăn.';
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Món này đã có trong bữa ăn.')),
+              SnackBar(content: Text(msg)),
             );
           }
         },

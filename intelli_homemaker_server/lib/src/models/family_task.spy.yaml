@@ -2,6 +2,7 @@ class: FamilyTask
 table: family_task
 fields:
   id: UuidValue?, defaultPersist=random_v7
+  scheduledNotifyInstance: ScheduledNotifyInstance?, relation
   name: String?, defaultPersist=''
   description: String?, defaultPersist=''
   items: List<FoodItemInstance>
@@ -10,3 +11,5 @@ fields:
   createBy: AppUser?, relation
   dueDate: DateTime?, defaultPersist=now
   createdAt: DateTime?, defaultPersist=now
+
+  assignedToName: String?, !persist

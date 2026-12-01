@@ -21,7 +21,7 @@ class TaskSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (tasks.isEmpty && sectionTitle == 'DONE') {
+    if (tasks.isEmpty && sectionTitle == 'Đã hoàn thành') {
       return const SizedBox.shrink();
     }
 

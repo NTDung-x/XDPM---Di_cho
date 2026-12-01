@@ -4,7 +4,7 @@ import 'settings_family_list.dart';
 
 class MemberForm extends StatefulWidget {
   final FamilyMemberData? initialMember;
-  final bool isAdmin; 
+  final bool isAdmin;
   final VoidCallback onClose;
   final Function(String username, String familyRole, String systemRole) onSave;
   final VoidCallback? onDelete;
@@ -27,13 +27,20 @@ class _MemberFormState extends State<MemberForm> {
   late String _familyRole;
   late String _systemRole;
 
-  final List<String> _familyRoles = ['Mother', 'Father', 'Son', 'Daughter', 'Grandparent', 'Other'];
+  final List<String> _familyRoles = [
+    'Mother',
+    'Father',
+    'Son',
+    'Daughter',
+    'Grandparent',
+    'Other',
+  ];
 
   @override
   void initState() {
     super.initState();
     _usernameController = TextEditingController(
-      text: widget.initialMember != null ? 'mock_username' : '', 
+      text: widget.initialMember != null ? 'mock_username' : '',
     );
     _familyRole = widget.initialMember?.familyRole ?? 'Son';
     _systemRole = widget.initialMember?.systemRole ?? 'Member';
@@ -48,7 +55,8 @@ class _MemberFormState extends State<MemberForm> {
   @override
   Widget build(BuildContext context) {
     final isNew = widget.initialMember == null;
-    final canDelete = widget.isAdmin && !isNew && !(widget.initialMember?.isMe ?? false);
+    final canDelete =
+        widget.isAdmin && !isNew && !(widget.initialMember?.isMe ?? false);
 
     return Container(
       decoration: const BoxDecoration(
@@ -57,59 +65,94 @@ class _MemberFormState extends State<MemberForm> {
       ),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       child: SingleChildScrollView(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             Center(
               child: Container(
-                width: 40, height: 4,
-                decoration: BoxDecoration(color: AppColors.outline, borderRadius: BorderRadius.circular(2)),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.outline,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(isNew ? 'Add Family Member' : 'Update Member', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                Text(
+                  isNew ? 'Add Family Member' : 'Update Member',
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
                 IconButton(
                   onPressed: widget.onClose,
                   icon: const Icon(Icons.close, size: 20),
-                  style: IconButton.styleFrom(backgroundColor: AppColors.surfaceVariant),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.surfaceVariant,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 20),
 
-            const Text('Username', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            const Text(
+              'Username',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            ),
             const SizedBox(height: 8),
             TextFormField(
               controller: _usernameController,
               enabled: isNew, // Chỉ cho sửa username khi tạo mới
               decoration: InputDecoration(
                 hintText: 'Search by username',
-                prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary, size: 20),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  color: AppColors.textSecondary,
+                  size: 20,
+                ),
                 filled: true,
                 fillColor: isNew ? AppColors.surface : AppColors.surfaceVariant,
               ),
             ),
             const SizedBox(height: 16),
 
-            const Text('Family role', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            const Text(
+              'Family role',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               value: _familyRole,
-              items: _familyRoles.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-              onChanged: (val) { if (val != null) setState(() => _familyRole = val); },
+              items: _familyRoles
+                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                  .toList(),
+              onChanged: (val) {
+                if (val != null) setState(() => _familyRole = val);
+              },
             ),
             const SizedBox(height: 16),
 
-            const Text('System role', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            const Text(
+              'System role',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            ),
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceVariant,
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Row(
                 children: ['Member', 'Admin'].map((role) {
                   final isActive = _systemRole == role;
@@ -120,13 +163,27 @@ class _MemberFormState extends State<MemberForm> {
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: isActive ? AppColors.surface : Colors.transparent,
+                          color: isActive
+                              ? AppColors.surface
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
-                          boxShadow: isActive ? [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 2)] : [],
+                          boxShadow: isActive
+                              ? [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.05),
+                                    blurRadius: 2,
+                                  ),
+                                ]
+                              : [],
                         ),
                         child: Text(
                           role,
-                          style: TextStyle(fontWeight: FontWeight.w600, color: isActive ? AppColors.textPrimary : AppColors.textSecondary),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: isActive
+                                ? AppColors.textPrimary
+                                : AppColors.textSecondary,
+                          ),
                         ),
                       ),
                     ),
@@ -139,7 +196,11 @@ class _MemberFormState extends State<MemberForm> {
             ElevatedButton(
               onPressed: () {
                 if (_usernameController.text.trim().isEmpty) return;
-                widget.onSave(_usernameController.text.trim(), _familyRole, _systemRole);
+                widget.onSave(
+                  _usernameController.text.trim(),
+                  _familyRole,
+                  _systemRole,
+                );
               },
               child: Text(isNew ? 'Add member' : 'Save changes'),
             ),
@@ -155,7 +216,7 @@ class _MemberFormState extends State<MemberForm> {
                 icon: const Icon(Icons.delete_outline, size: 18),
                 label: const Text('Remove member'),
               ),
-            ]
+            ],
           ],
         ),
       ),

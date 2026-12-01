@@ -33,16 +33,14 @@ database:
   port: 5432
   name: postgres
   user: postgres
-  # host: aws-0-ap-south-1.pooler.supabase.com
-  # port: 5432
-  # name: postgres
-  # user: postgres.pjajlmrjgqtcyeozootl
   #requireSsl: true # defaults to false
   #isUnixSocket: true # defaults to false
   #maxConnectionCount: 10 # Defaults to 10, a negative or null value removes the limit
 
 
-maxRequestSize: 524288 # The maximum size of requests allowed in bytes
+# Ảnh tối đa 2MB (ImageService.maxImageBytes). Ảnh gửi dạng base64 trong JSON
+# nên request lớn hơn ~33% so với ảnh; đặt 4MiB để đủ chỗ.
+maxRequestSize: 4194304 # The maximum size of requests allowed in bytes
 
 sessionLogs:
   persistentEnabled: true

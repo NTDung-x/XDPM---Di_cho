@@ -1,22 +1,24 @@
 import 'package:flutter/material.dart';
 import '../features/fridge/application/fridge_controller.dart';
+import '../features/fridge/data/food_catalog_repository.dart';
 import '../features/fridge/data/fridge_repository.dart';
-import '../features/fridge/presentation/fridge_screen.dart';
-import '../features/fridge/presentation/reminders_screen.dart';
+import '../features/family/application/family_spaces_controller.dart';
+import '../features/family/data/family_repository.dart';
+import '../features/family/presentation/family_screen.dart';
 import '../features/home/application/home_controller.dart';
 import '../features/home/data/home_repository.dart';
 import '../features/home/data/mock_home_repository.dart';
-import '../features/home/presentation/home_screen.dart';
 import '../features/meal_plan/application/meal_plan_controller.dart';
 import '../features/meal_plan/data/meal_plan_repository.dart';
-import '../features/meal_plan/presentation/meal_plan_screen.dart';
+import '../features/personal/presentation/personal_screen.dart';
+import '../features/share/presentation/recipe_library_screen.dart';
 import '../features/settings/application/recipes_controller.dart';
 import '../features/settings/application/settings_controller.dart';
+import '../features/settings/data/meal_recipe_repository.dart';
 import '../features/settings/data/settings_repository.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/tasks/application/tasks_controller.dart';
 import '../features/tasks/data/task_repository.dart';
-import '../features/tasks/presentation/tasks_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -25,15 +27,23 @@ class AppShell extends StatefulWidget {
     required this.mealPlanRepository,
     required this.taskRepository,
     required this.settingsRepository,
+    this.familyRepository,
+    this.foodCatalogRepository,
+    this.mealRecipeRepository,
     this.homeRepository,
-    this.initialIndex = 2,
+    this.onActiveFamilyChanged,
+    this.initialIndex = 0,
   });
 
   final FridgeRepository fridgeRepository;
   final MealPlanRepository mealPlanRepository;
   final TaskRepository taskRepository;
   final SettingsRepository settingsRepository;
+  final FamilyRepository? familyRepository;
+  final FoodCatalogRepository? foodCatalogRepository;
+  final MealRecipeRepository? mealRecipeRepository;
   final HomeRepository? homeRepository;
+  final void Function(String? familyId)? onActiveFamilyChanged;
   final int initialIndex;
 
   @override
@@ -47,14 +57,26 @@ class _AppShellState extends State<AppShell> {
   late final SettingsController _settingsController;
   late final RecipesController _recipesController;
   late final HomeController _homeController;
+  late final FamilySpacesController _familySpacesController;
   late int _currentIndex;
+  String? _lastSpaceId;
 
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex;
+    _currentIndex = widget.initialIndex >= 0 && widget.initialIndex < 4
+        ? widget.initialIndex
+        : 0;
+    _familySpacesController = FamilySpacesController(
+      repository: widget.familyRepository,
+    );
+    _familySpacesController.addListener(_onFamilySpaceChanged);
+    _familySpacesController.load();
 
-    _fridgeController = FridgeController(repository: widget.fridgeRepository);
+    _fridgeController = FridgeController(
+      repository: widget.fridgeRepository,
+      catalogRepository: widget.foodCatalogRepository,
+    );
     _fridgeController.load();
 
     _mealPlanController = MealPlanController(
@@ -72,6 +94,11 @@ class _AppShellState extends State<AppShell> {
 
     _recipesController = RecipesController(
       repository: widget.settingsRepository,
+      mealRecipeRepository: widget.mealRecipeRepository,
+      foodCatalogRepository: widget.foodCatalogRepository,
+      activeFamilyIdProvider: widget.familyRepository != null
+          ? () => _familySpacesController.selectedSpaceId
+          : null,
     );
     _recipesController.load();
 
@@ -88,35 +115,41 @@ class _AppShellState extends State<AppShell> {
     _homeController.load();
   }
 
+  void _onFamilySpaceChanged() {
+    final currentId = _familySpacesController.selectedSpaceId;
+    if (currentId != _lastSpaceId) {
+      _lastSpaceId = currentId;
+      widget.onActiveFamilyChanged?.call(currentId);
+      _fridgeController.load();
+      _mealPlanController.load();
+      _tasksController.load();
+      _recipesController.setFamilyId(currentId);
+      _recipesController.load();
+      _homeController.load();
+    }
+  }
+
   @override
   void dispose() {
+    _familySpacesController.removeListener(_onFamilySpaceChanged);
     _fridgeController.dispose();
     _mealPlanController.dispose();
     _tasksController.dispose();
     _settingsController.dispose();
     _recipesController.dispose();
     _homeController.dispose();
+    _familySpacesController.dispose();
     super.dispose();
   }
 
-  void _openReminders() {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (context) => RemindersScreen(
-          controller: _fridgeController,
-          onNavigateToFridge: () {
-            Navigator.of(context).pop();
-          },
-        ),
-      ),
-    );
-  }
-
   void _onSelectTab(int index) {
-    if (index >= 0 && index <= 4) {
+    if (index >= 0 && index <= 3) {
       setState(() {
         _currentIndex = index;
       });
+      if (index == 0) {
+        _homeController.load();
+      }
     }
   }
 
@@ -126,26 +159,22 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _currentIndex,
         children: [
-          HomeScreen(
-            controller: _homeController,
-            onOpenTasks: () => _onSelectTab(1),
-            onOpenFridge: () => _onSelectTab(2),
-            onOpenPlan: () => _onSelectTab(3),
-          ),
-          TasksScreen(
-            controller: _tasksController,
-          ),
-          FridgeScreen(
-            controller: _fridgeController,
-            onOpenReminders: _openReminders,
-          ),
-          MealPlanScreen(
-            controller: _mealPlanController,
-          ),
-          SettingsScreen(
+          PersonalScreen(
+            homeController: _homeController,
+            fridgeController: _fridgeController,
+            mealPlanController: _mealPlanController,
             settingsController: _settingsController,
-            recipesController: _recipesController,
+            tasksController: _tasksController,
           ),
+          FamilyScreen(
+            familySpacesController: _familySpacesController,
+            fridgeController: _fridgeController,
+            mealPlanController: _mealPlanController,
+            tasksController: _tasksController,
+            settingsController: _settingsController,
+          ),
+          RecipeLibraryScreen(recipesController: _recipesController),
+          const SettingsScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -153,24 +182,19 @@ class _AppShellState extends State<AppShell> {
         onDestinationSelected: _onSelectTab,
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Trang chủ',
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Cá nhân',
           ),
           NavigationDestination(
-            icon: Icon(Icons.check_box_outlined),
-            selectedIcon: Icon(Icons.check_box),
-            label: 'Công việc',
+            icon: Icon(Icons.groups_outlined),
+            selectedIcon: Icon(Icons.groups),
+            label: 'Gia đình',
           ),
           NavigationDestination(
-            icon: Icon(Icons.kitchen_outlined),
-            selectedIcon: Icon(Icons.kitchen),
-            label: 'Tủ lạnh',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_today_outlined),
-            selectedIcon: Icon(Icons.calendar_today),
-            label: 'Kế hoạch',
+            icon: Icon(Icons.share_outlined),
+            selectedIcon: Icon(Icons.share),
+            label: 'Chia sẻ',
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),

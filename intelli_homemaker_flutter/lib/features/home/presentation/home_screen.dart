@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../../shared/theme/app_colors.dart';
+import '../../../../shared/widgets/user_avatar.dart';
 import '../application/home_controller.dart';
-import 'widgets/home_greeting_card.dart';
 import 'widgets/home_section_wrapper.dart';
-import 'widgets/home_stats_row.dart';
 import 'widgets/home_summary_cards.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -13,12 +12,14 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenTasks,
     required this.onOpenFridge,
     required this.onOpenPlan,
+    this.topContent,
   });
 
   final HomeController controller;
   final VoidCallback onOpenTasks;
   final VoidCallback onOpenFridge;
   final VoidCallback onOpenPlan;
+  final Widget? topContent;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -89,6 +90,22 @@ class _HomeScreenState extends State<HomeScreen> {
         }
 
         return Scaffold(
+          appBar: AppBar(
+            title: Text(
+              summary.userName.isNotEmpty
+                  ? 'Xin chào, ${summary.userName}'
+                  : 'Cá nhân',
+            ),
+            actions: const [
+              Padding(
+                padding: EdgeInsets.only(right: 16),
+                child: UserAvatar(
+                  isCurrentUser: true,
+                  radius: 18,
+                ),
+              ),
+            ],
+          ),
           body: SafeArea(
             child: RefreshIndicator(
               onRefresh: () => controller.load(),
@@ -106,6 +123,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          if (widget.topContent != null) ...[
+                            widget.topContent!,
+                          ],
                           if (controller.errorMessage != null)
                             Container(
                               margin: const EdgeInsets.only(bottom: 12),
@@ -141,22 +161,40 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ],
                               ),
                             ),
-                          HomeGreetingCard(
-                            userName: summary.userName,
-                            expiringItemsCount: summary.expiringFoodCount,
+                          HomeSectionWrapper(
+                            title: 'Công việc',
+                            icon: Icons.checklist_rounded,
+                            actionLabel: 'Xem tất cả',
+                            onActionTap: widget.onOpenTasks,
+                            child: summary.openTasks.isEmpty
+                                ? const Card(
+                                    child: Padding(
+                                      padding: EdgeInsets.all(16),
+                                      child: SizedBox(
+                                        width: double.infinity,
+                                        child: Text(
+                                          'Không có công việc nào cần làm.',
+                                          style: TextStyle(
+                                            color: AppColors.textSecondary,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : Column(
+                                    children: summary.openTasks.map((task) {
+                                      return TaskSummaryCard(
+                                        task: task,
+                                        onTap: widget.onOpenTasks,
+                                      );
+                                    }).toList(),
+                                  ),
                           ),
-                          const SizedBox(height: 16),
-                          HomeStatsRow(
-                            tasksCount: summary.openTaskCount,
-                            expiringCount: summary.expiringFoodCount,
-                            mealsCount: summary.mealsTodayCount,
-                            onOpenTasks: widget.onOpenTasks,
-                            onOpenFridge: widget.onOpenFridge,
-                            onOpenPlan: widget.onOpenPlan,
-                          ),
-                          const SizedBox(height: 24),
                           HomeSectionWrapper(
                             title: 'Cần dùng sớm',
+                            icon: Icons.kitchen_rounded,
+                            accentColor: AppColors.warning,
                             actionLabel: 'Xem tủ lạnh',
                             onActionTap: widget.onOpenFridge,
                             child: summary.useSoonItems.isEmpty
@@ -185,6 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           HomeSectionWrapper(
                             title: 'Bữa ăn hôm nay',
+                            icon: Icons.restaurant_rounded,
                             actionLabel: 'Xem kế hoạch',
                             onActionTap: widget.onOpenPlan,
                             child: summary.upNextMeals.isEmpty

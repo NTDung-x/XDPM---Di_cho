@@ -11,8 +11,13 @@ class RecipeDetailData {
   final List<String> steps;
 
   RecipeDetailData({
-    required this.title, required this.imageUrl, required this.mealType, 
-    required this.time, required this.lastUsed, required this.ingredients, required this.steps
+    required this.title,
+    required this.imageUrl,
+    required this.mealType,
+    required this.time,
+    required this.lastUsed,
+    required this.ingredients,
+    required this.steps,
   });
 }
 
@@ -20,7 +25,11 @@ class RecipeDetailDialog extends StatelessWidget {
   final RecipeDetailData recipe;
   final VoidCallback onClose;
 
-  const RecipeDetailDialog({super.key, required this.recipe, required this.onClose});
+  const RecipeDetailDialog({
+    super.key,
+    required this.recipe,
+    required this.onClose,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -44,13 +53,19 @@ class RecipeDetailDialog extends StatelessWidget {
                     Expanded(
                       child: Text(
                         recipe.title,
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                     IconButton(
                       onPressed: onClose,
                       icon: const Icon(Icons.close, size: 20),
-                      style: IconButton.styleFrom(backgroundColor: AppColors.surfaceVariant),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.surfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -60,7 +75,12 @@ class RecipeDetailDialog extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
-                  child: Image.network(recipe.imageUrl, height: 200, width: double.infinity, fit: BoxFit.cover),
+                  child: Image.network(
+                    recipe.imageUrl,
+                    height: 200,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               // Tags: Meal Type, Time, Last used
@@ -79,23 +99,54 @@ class RecipeDetailDialog extends StatelessWidget {
               // Ingredients
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
-                child: Text('Ingredients', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                child: Text(
+                  'Ingredients',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 child: Wrap(
-                  spacing: 8, runSpacing: 8,
-                  children: recipe.ingredients.map((ing) => Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(16)),
-                    child: Text(ing, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                  )).toList(),
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: recipe.ingredients
+                      .map(
+                        (ing) => Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceVariant,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text(
+                            ing,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
                 ),
               ),
               // Instructions
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
-                child: Text('Instructions', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                child: Text(
+                  'Instructions',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -109,11 +160,28 @@ class RecipeDetailDialog extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           CircleAvatar(
-                            radius: 12, backgroundColor: AppColors.primary,
-                            child: Text('$stepNum', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+                            radius: 12,
+                            backgroundColor: AppColors.primary,
+                            child: Text(
+                              '$stepNum',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
                           const SizedBox(width: 12),
-                          Expanded(child: Text(text, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.5))),
+                          Expanded(
+                            child: Text(
+                              text,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textSecondary,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     );
@@ -131,13 +199,16 @@ class RecipeDetailDialog extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: isPrimary ? AppColors.primaryContainer : AppColors.surfaceVariant,
+        color: isPrimary
+            ? AppColors.primaryContainer
+            : AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 12, fontWeight: FontWeight.w600,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
           color: isPrimary ? AppColors.primary : AppColors.textSecondary,
         ),
       ),

@@ -16,11 +16,14 @@ import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'app_user.dart' as _i2j2xfrn;
 import 'family_group.dart' as _i7t9z3g1;
 import 'food_item_instance.dart' as _intjia2q;
+import 'scheduled_notify_instance.dart' as _i17kiril;
 
 abstract class FamilyTask
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   FamilyTask._({
     this.id,
+    required this.scheduledNotifyInstanceId,
+    this.scheduledNotifyInstance,
     this.name,
     this.description,
     required this.items,
@@ -32,10 +35,13 @@ abstract class FamilyTask
     this.createBy,
     this.dueDate,
     this.createdAt,
+    this.assignedToName,
   });
 
   factory FamilyTask({
     _isc.UuidValue? id,
+    required _isc.UuidValue scheduledNotifyInstanceId,
+    _i17kiril.ScheduledNotifyInstance? scheduledNotifyInstance,
     String? name,
     String? description,
     required List<_intjia2q.FoodItemInstance> items,
@@ -47,6 +53,7 @@ abstract class FamilyTask
     _i2j2xfrn.AppUser? createBy,
     DateTime? dueDate,
     DateTime? createdAt,
+    String? assignedToName,
   }) = _FamilyTaskImpl;
 
   factory FamilyTask.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -54,6 +61,15 @@ abstract class FamilyTask
       id: jsonSerialization['id'] == null
           ? null
           : _isc.UuidValueJsonExtension.fromJson(jsonSerialization['id']),
+      scheduledNotifyInstanceId: _isc.UuidValueJsonExtension.fromJson(
+        jsonSerialization['scheduledNotifyInstanceId'],
+      ),
+      scheduledNotifyInstance:
+          jsonSerialization['scheduledNotifyInstance'] == null
+          ? null
+          : _ihwr3b3k.Protocol().deserialize<_i17kiril.ScheduledNotifyInstance>(
+              jsonSerialization['scheduledNotifyInstance'],
+            ),
       name: jsonSerialization['name'] as String?,
       description: jsonSerialization['description'] as String?,
       items: _ihwr3b3k.Protocol().deserialize<List<_intjia2q.FoodItemInstance>>(
@@ -85,6 +101,7 @@ abstract class FamilyTask
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
+      assignedToName: jsonSerialization['assignedToName'] as String?,
     );
   }
 
@@ -92,6 +109,10 @@ abstract class FamilyTask
   /// database or if it has been fetched from the database. Otherwise,
   /// the id will be null.
   _isc.UuidValue? id;
+
+  _isc.UuidValue scheduledNotifyInstanceId;
+
+  _i17kiril.ScheduledNotifyInstance? scheduledNotifyInstance;
 
   String? name;
 
@@ -115,11 +136,15 @@ abstract class FamilyTask
 
   DateTime? createdAt;
 
+  String? assignedToName;
+
   /// Returns a shallow copy of this [FamilyTask]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
   FamilyTask copyWith({
     _isc.UuidValue? id,
+    _isc.UuidValue? scheduledNotifyInstanceId,
+    _i17kiril.ScheduledNotifyInstance? scheduledNotifyInstance,
     String? name,
     String? description,
     List<_intjia2q.FoodItemInstance>? items,
@@ -131,12 +156,16 @@ abstract class FamilyTask
     _i2j2xfrn.AppUser? createBy,
     DateTime? dueDate,
     DateTime? createdAt,
+    String? assignedToName,
   });
   @override
   Map<String, dynamic> toJson() {
     return {
       '__className__': 'FamilyTask',
       if (id != null) 'id': id?.toJson(),
+      'scheduledNotifyInstanceId': scheduledNotifyInstanceId.toJson(),
+      if (scheduledNotifyInstance != null)
+        'scheduledNotifyInstance': scheduledNotifyInstance?.toJson(),
       if (name != null) 'name': name,
       if (description != null) 'description': description,
       'items': items.toJson(valueToJson: (v) => v.toJson()),
@@ -148,6 +177,7 @@ abstract class FamilyTask
       if (createBy != null) 'createBy': createBy?.toJson(),
       if (dueDate != null) 'dueDate': dueDate?.toJson(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
+      if (assignedToName != null) 'assignedToName': assignedToName,
     };
   }
 
@@ -156,6 +186,9 @@ abstract class FamilyTask
     return {
       '__className__': 'FamilyTask',
       if (id != null) 'id': id?.toJson(),
+      'scheduledNotifyInstanceId': scheduledNotifyInstanceId.toJson(),
+      if (scheduledNotifyInstance != null)
+        'scheduledNotifyInstance': scheduledNotifyInstance?.toJsonForProtocol(),
       if (name != null) 'name': name,
       if (description != null) 'description': description,
       'items': items.toJson(valueToJson: (v) => v.toJsonForProtocol()),
@@ -167,6 +200,7 @@ abstract class FamilyTask
       if (createBy != null) 'createBy': createBy?.toJsonForProtocol(),
       if (dueDate != null) 'dueDate': dueDate?.toJson(),
       if (createdAt != null) 'createdAt': createdAt?.toJson(),
+      if (assignedToName != null) 'assignedToName': assignedToName,
     };
   }
 
@@ -181,6 +215,8 @@ class _Undefined {}
 class _FamilyTaskImpl extends FamilyTask {
   _FamilyTaskImpl({
     _isc.UuidValue? id,
+    required _isc.UuidValue scheduledNotifyInstanceId,
+    _i17kiril.ScheduledNotifyInstance? scheduledNotifyInstance,
     String? name,
     String? description,
     required List<_intjia2q.FoodItemInstance> items,
@@ -192,8 +228,11 @@ class _FamilyTaskImpl extends FamilyTask {
     _i2j2xfrn.AppUser? createBy,
     DateTime? dueDate,
     DateTime? createdAt,
+    String? assignedToName,
   }) : super._(
          id: id,
+         scheduledNotifyInstanceId: scheduledNotifyInstanceId,
+         scheduledNotifyInstance: scheduledNotifyInstance,
          name: name,
          description: description,
          items: items,
@@ -205,6 +244,7 @@ class _FamilyTaskImpl extends FamilyTask {
          createBy: createBy,
          dueDate: dueDate,
          createdAt: createdAt,
+         assignedToName: assignedToName,
        );
 
   /// Returns a shallow copy of this [FamilyTask]
@@ -213,6 +253,8 @@ class _FamilyTaskImpl extends FamilyTask {
   @override
   FamilyTask copyWith({
     Object? id = _Undefined,
+    _isc.UuidValue? scheduledNotifyInstanceId,
+    Object? scheduledNotifyInstance = _Undefined,
     Object? name = _Undefined,
     Object? description = _Undefined,
     List<_intjia2q.FoodItemInstance>? items,
@@ -224,9 +266,16 @@ class _FamilyTaskImpl extends FamilyTask {
     Object? createBy = _Undefined,
     Object? dueDate = _Undefined,
     Object? createdAt = _Undefined,
+    Object? assignedToName = _Undefined,
   }) {
     return FamilyTask(
       id: id is _isc.UuidValue? ? id : this.id,
+      scheduledNotifyInstanceId:
+          scheduledNotifyInstanceId ?? this.scheduledNotifyInstanceId,
+      scheduledNotifyInstance:
+          scheduledNotifyInstance is _i17kiril.ScheduledNotifyInstance?
+          ? scheduledNotifyInstance
+          : this.scheduledNotifyInstance?.copyWith(),
       name: name is String? ? name : this.name,
       description: description is String? ? description : this.description,
       items: items ?? this.items.map((e0) => e0.copyWith()).toList(),
@@ -244,6 +293,9 @@ class _FamilyTaskImpl extends FamilyTask {
           : this.createBy?.copyWith(),
       dueDate: dueDate is DateTime? ? dueDate : this.dueDate,
       createdAt: createdAt is DateTime? ? createdAt : this.createdAt,
+      assignedToName: assignedToName is String?
+          ? assignedToName
+          : this.assignedToName,
     );
   }
 }

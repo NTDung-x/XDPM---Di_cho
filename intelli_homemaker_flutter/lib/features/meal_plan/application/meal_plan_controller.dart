@@ -33,7 +33,18 @@ class MealPlanController extends ChangeNotifier {
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
+  String? _actionErrorMessage;
+  String? get actionErrorMessage => _actionErrorMessage;
+
   int _dateSelectionVersion = 0;
+
+  Future<void> refreshAvailableDishes() async {
+    try {
+      final dishes = await repository.getAvailableDishes();
+      _availableDishes = dishes;
+      notifyListeners();
+    } catch (_) {}
+  }
 
   Future<void> load() async {
     _isLoading = true;
@@ -119,7 +130,7 @@ class MealPlanController extends ChangeNotifier {
   }
 
   Future<bool> addDish(MealType mealType, String dishId) async {
-    _errorMessage = null;
+    _actionErrorMessage = null;
     try {
       final success = await repository.addDish(
         date: _selectedDate,
@@ -136,16 +147,19 @@ class MealPlanController extends ChangeNotifier {
         notifyListeners();
         return true;
       }
+      _actionErrorMessage = 'Món này đã có trong bữa ăn.';
+      notifyListeners();
       return false;
     } catch (e) {
-      _errorMessage = 'Không thể thêm món vào kế hoạch. Vui lòng thử lại.';
+      _actionErrorMessage =
+          'Không thể thêm món vào kế hoạch. Vui lòng thử lại.';
       notifyListeners();
       return false;
     }
   }
 
   Future<void> removeDish(MealType mealType, String dishId) async {
-    _errorMessage = null;
+    _actionErrorMessage = null;
     try {
       await repository.removeDish(
         date: _selectedDate,
@@ -160,7 +174,8 @@ class MealPlanController extends ChangeNotifier {
       }
       notifyListeners();
     } catch (e) {
-      _errorMessage = 'Không thể xóa món khỏi kế hoạch. Vui lòng thử lại.';
+      _actionErrorMessage =
+          'Không thể xóa món khỏi kế hoạch. Vui lòng thử lại.';
       notifyListeners();
     }
   }

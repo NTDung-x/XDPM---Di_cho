@@ -73,29 +73,29 @@ void main() {
     });
 
     testWidgets(
-      'renders personal tasks by default with TO BUY and DONE sections',
+      'renders personal tasks by default with Cần làm and Đã hoàn thành sections',
       (tester) async {
         await controller.load();
         await tester.pumpWidget(createTasksScreen(controller));
         await tester.pumpAndSettle();
 
-        expect(find.text('Personal'), findsOneWidget);
-        expect(find.text('Family Group'), findsOneWidget);
-        expect(find.textContaining('TO BUY'), findsOneWidget);
-        expect(find.textContaining('DONE'), findsOneWidget);
+        expect(find.text('Cá nhân'), findsOneWidget);
+        expect(find.text('Gia đình'), findsOneWidget);
+        expect(find.textContaining('Cần làm'), findsOneWidget);
+        expect(find.textContaining('Đã hoàn thành'), findsOneWidget);
         expect(find.text('Mua sữa tươi không đường'), findsOneWidget);
         expect(find.text('Mua cà phê hạt'), findsOneWidget);
       },
     );
 
-    testWidgets('switches to Family Group and updates task list', (
+    testWidgets('switches to Gia đình and updates task list', (
       tester,
     ) async {
       await controller.load();
       await tester.pumpWidget(createTasksScreen(controller));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Family Group'));
+      await tester.tap(find.text('Gia đình'));
       await tester.pumpAndSettle();
 
       expect(controller.selectedScope, TaskScope.family);
@@ -132,18 +132,21 @@ void main() {
       await tester.tap(addFab);
       await tester.pumpAndSettle();
 
-      expect(find.text('Add Task'), findsOneWidget);
+      expect(find.text('Thêm công việc'), findsWidgets);
 
       // Enter name
       await tester.enterText(find.byType(TextFormField).first, 'Mua táo đỏ');
       await tester.pumpAndSettle();
 
       // Submit form
-      await tester.tap(find.text('Add task'));
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Thêm công việc'));
       await tester.pumpAndSettle();
 
       // Form closed and item in list
-      expect(find.text('Add Task'), findsNothing);
+      expect(
+        find.widgetWithText(ElevatedButton, 'Thêm công việc'),
+        findsNothing,
+      );
       expect(find.text('Mua táo đỏ'), findsOneWidget);
     });
 
@@ -159,15 +162,15 @@ void main() {
         await tester.tap(moreButton);
         await tester.pumpAndSettle();
 
-        // Tap Delete in menu
-        await tester.tap(find.text('Delete'));
+        // Tap Xóa in menu
+        await tester.tap(find.text('Xóa'));
         await tester.pumpAndSettle();
 
         // Confirmation dialog shown
-        expect(find.text('Delete this item?'), findsOneWidget);
+        expect(find.text('Xác nhận xóa?'), findsOneWidget);
 
         // Confirm delete
-        await tester.tap(find.widgetWithText(ElevatedButton, 'Delete'));
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Xóa'));
         await tester.pumpAndSettle();
 
         expect(find.text('Mua sữa tươi không đường'), findsNothing);
@@ -194,7 +197,7 @@ void main() {
       await tester.tap(find.text('Thử lại'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Personal'), findsOneWidget);
+      expect(find.text('Cá nhân'), findsOneWidget);
       expect(find.text('Mua sữa tươi không đường'), findsOneWidget);
 
       errorController.dispose();

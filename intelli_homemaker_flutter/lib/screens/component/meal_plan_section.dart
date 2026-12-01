@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import '../../shared/theme/app_colors.dart'; 
+import '../../shared/theme/app_colors.dart';
 import '../mock/meal_plan_model.dart';
 import 'meal_plan_dish_card.dart';
 import 'meal_plan_add_form.dart';
 
 class MealAreaSection extends StatelessWidget {
-  final String title; 
-  final List<Dish> plannedDishes; 
-  final List<Dish> allAvailableDishes; 
+  final String title;
+  final List<Dish> plannedDishes;
+  final List<Dish> allAvailableDishes;
   final Function(Dish) onRemoveDish;
   final Function(Dish) onAddDish;
   final Function(Dish) onDishTap;
@@ -25,7 +25,7 @@ class MealAreaSection extends StatelessWidget {
   void _openAddDishModal(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true, 
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => AddDishForm(
         mealType: title,
@@ -48,26 +48,40 @@ class MealAreaSection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
             TextButton.icon(
               onPressed: () => _openAddDishModal(context),
               icon: const Icon(Icons.add, size: 16),
-              label: const Text('Add Dish', style: TextStyle(fontWeight: FontWeight.w600)),
+              label: const Text(
+                'Add Dish',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               style: TextButton.styleFrom(foregroundColor: AppColors.primary),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        
+
         if (plannedDishes.isEmpty)
           _buildEmptyState(context)
         else
           Column(
-            children: plannedDishes.map((dish) => DishCard(
-              dish: dish,
-              onRemove: () => onRemoveDish(dish),
-              onTap: () => onDishTap(dish),
-            )).toList(),
+            children: plannedDishes
+                .map(
+                  (dish) => DishCard(
+                    dish: dish,
+                    onRemove: () => onRemoveDish(dish),
+                    onTap: () => onDishTap(dish),
+                  ),
+                )
+                .toList(),
           ),
         const SizedBox(height: 16),
       ],
@@ -86,7 +100,13 @@ class MealAreaSection extends StatelessWidget {
           border: Border.all(color: AppColors.primaryContainer, width: 2),
         ),
         child: const Center(
-          child: Text('Nothing planned yet', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+          child: Text(
+            'Nothing planned yet',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ),
       ),
     );

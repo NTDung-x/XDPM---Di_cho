@@ -29,8 +29,8 @@ class TaskSwitch extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _buildTab(TaskScope.family, 'Family Group'),
-          _buildTab(TaskScope.personal, 'Personal'),
+          _buildTab(TaskScope.family, 'Gia đình'),
+          _buildTab(TaskScope.personal, 'Cá nhân'),
         ],
       ),
     );
@@ -56,7 +56,7 @@ class TaskSwitch extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 14.5,
                 fontWeight: FontWeight.w600,
                 color: isActive ? AppColors.onPrimary : AppColors.textSecondary,
               ),

@@ -130,11 +130,11 @@ class _MainLayoutState extends State<MainLayout> {
             onTap: () => _onTabTapped(4),
             child: const CircleAvatar(
               radius: 18,
-              backgroundColor: AppColors.primary, 
+              backgroundColor: AppColors.primary,
               child: Text(
-                'MC', 
+                'MC',
                 style: TextStyle(
-                  color: AppColors.onPrimary, 
+                  color: AppColors.onPrimary,
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
                 ),
@@ -148,7 +148,10 @@ class _MainLayoutState extends State<MainLayout> {
           ? PreferredSize(
               preferredSize: const Size.fromHeight(60),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
                 child: TextField(
                   controller: _searchController,
                   autofocus: true,

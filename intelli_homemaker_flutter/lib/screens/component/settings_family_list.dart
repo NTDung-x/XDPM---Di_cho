@@ -10,8 +10,12 @@ class FamilyMemberData {
   final bool isMe;
 
   FamilyMemberData({
-    required this.id, required this.name, required this.avatarText,
-    required this.familyRole, required this.systemRole, this.isMe = false,
+    required this.id,
+    required this.name,
+    required this.avatarText,
+    required this.familyRole,
+    required this.systemRole,
+    this.isMe = false,
   });
 }
 
@@ -34,7 +38,8 @@ class FamilyMemberList extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: AppColors.textPrimary.withOpacity(0.04),
-            blurRadius: 2, offset: const Offset(0, 1),
+            blurRadius: 2,
+            offset: const Offset(0, 1),
           ),
         ],
       ),
@@ -42,26 +47,56 @@ class FamilyMemberList extends StatelessWidget {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: members.length,
-        separatorBuilder: (context, index) => const Divider(height: 1, color: AppColors.outline),
+        separatorBuilder: (context, index) =>
+            const Divider(height: 1, color: AppColors.outline),
         itemBuilder: (context, index) {
           final member = members[index];
           return ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 8,
+            ),
             leading: CircleAvatar(
-              radius: 22, backgroundColor: AppColors.primary,
-              child: Text(member.avatarText, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+              radius: 22,
+              backgroundColor: AppColors.primary,
+              child: Text(
+                member.avatarText,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
             ),
             title: Row(
               children: [
-                Text(member.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                Text(
+                  member.name,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
                 if (member.isMe)
                   const Padding(
                     padding: EdgeInsets.only(left: 6),
-                    child: Text('(you)', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                    child: Text(
+                      '(you)',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ),
               ],
             ),
-            subtitle: Text('${member.familyRole} · ${member.systemRole}', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+            subtitle: Text(
+              '${member.familyRole} · ${member.systemRole}',
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            ),
             trailing: IconButton(
               onPressed: () => onSettingsTap(member),
               icon: const Icon(Icons.settings_outlined, size: 20),

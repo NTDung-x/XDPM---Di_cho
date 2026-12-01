@@ -22,16 +22,36 @@ class TaskSettingsDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.edit_outlined, color: AppColors.textSecondary, size: 20),
-              title: const Text('Update', style: TextStyle(fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+              leading: const Icon(
+                Icons.edit_outlined,
+                color: AppColors.textSecondary,
+                size: 20,
+              ),
+              title: const Text(
+                'Update',
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textPrimary,
+                ),
+              ),
               onTap: () {
                 Navigator.pop(context);
                 onEdit();
               },
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline, color: AppColors.danger, size: 20),
-              title: const Text('Delete', style: TextStyle(fontWeight: FontWeight.w500, color: AppColors.danger)),
+              leading: const Icon(
+                Icons.delete_outline,
+                color: AppColors.danger,
+                size: 20,
+              ),
+              title: const Text(
+                'Delete',
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.danger,
+                ),
+              ),
               onTap: () {
                 Navigator.pop(context);
                 onDelete();

@@ -1,6 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
-import '../../../../shared/theme/app_colors.dart';
+
 import '../../../../screens/component/share_delete_dialog.dart';
+import '../../../../shared/theme/app_colors.dart';
+import '../../../../shared/utils/app_image_cache.dart';
 import '../application/recipes_controller.dart';
 import '../domain/recipe.dart';
 import 'widgets/recipe_form.dart';
@@ -22,6 +26,8 @@ class RecipeDetailScreen extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (bottomSheetContext) => RecipeForm(
         initialRecipe: currentRecipe,
+        loadIngredientOptions: recipesController.loadIngredientOptions,
+        requireCatalogSelection: recipesController.isUsingServerpod,
         onClose: () => Navigator.pop(bottomSheetContext),
         onSave: (draft) async {
           final updated = currentRecipe.copyWith(
@@ -30,12 +36,43 @@ class RecipeDetailScreen extends StatelessWidget {
             prepTimeMinutes: draft.prepTimeMinutes,
             servings: draft.servings,
             ingredients: draft.ingredients,
+            structuredIngredients: draft.structuredIngredients,
             instructions: draft.instructions,
             lastUsed: draft.lastUsed,
+            familyGroupId: draft.shareWithFamily
+                ? (currentRecipe.familyGroupId ??
+                      recipesController.activeFamilyId)
+                : null,
+            clearFamilyGroupId: !draft.shareWithFamily,
+            isPublic: draft.isPublic,
           );
-          await recipesController.updateRecipe(updated);
-          if (bottomSheetContext.mounted) {
-            Navigator.pop(bottomSheetContext);
+          try {
+            await recipesController.updateRecipe(
+              updated,
+              imageBytes: draft.imageBytes,
+              removeImage: draft.removeImage,
+            );
+            if (bottomSheetContext.mounted) {
+              Navigator.pop(bottomSheetContext);
+            }
+          } on RecipeImageSyncException catch (e) {
+            if (bottomSheetContext.mounted) {
+              Navigator.pop(bottomSheetContext);
+            }
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(e.message)),
+              );
+            }
+          } catch (e) {
+            final msg = e is UnsupportedError
+                ? (e.message ?? 'Server chưa hỗ trợ cập nhật công thức.')
+                : 'Không thể cập nhật công thức: $e';
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(msg)),
+              );
+            }
           }
         },
       ),
@@ -58,9 +95,12 @@ class RecipeDetailScreen extends StatelessWidget {
               Navigator.pop(context);
             }
           } catch (e) {
+            final msg = e is UnsupportedError
+                ? (e.message ?? 'Server chưa hỗ trợ xóa công thức.')
+                : 'Không thể xóa công thức: $e';
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Không thể xóa công thức: $e')),
+                SnackBar(content: Text(msg)),
               );
             }
           }
@@ -92,7 +132,7 @@ class RecipeDetailScreen extends StatelessWidget {
                 onPressed: () => _openEditRecipe(context, currentRecipe),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+                icon: const Icon(Icons.delete_outline),
                 tooltip: 'Xóa công thức',
                 onPressed: () => _confirmDelete(context, currentRecipe),
               ),
@@ -106,22 +146,16 @@ class RecipeDetailScreen extends StatelessWidget {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: currentRecipe.imageAsset != null
-                        ? Image.asset(
-                            currentRecipe.imageAsset!,
-                            height: 200,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (ctx, err, stack) =>
-                                _buildPlaceholder(),
-                          )
-                        : _buildPlaceholder(),
+                    child: _buildRecipeImage(currentRecipe),
                   ),
                   const SizedBox(height: 16),
                   Wrap(
                     spacing: 8,
+                    runSpacing: 8,
                     children: [
                       _buildTag(currentRecipe.mealType, isPrimary: true),
+                      if (currentRecipe.authorName?.trim().isNotEmpty ?? false)
+                        _buildTag('Của ${currentRecipe.authorName!.trim()}'),
                       if (currentRecipe.prepTimeMinutes != null)
                         _buildTag('${currentRecipe.prepTimeMinutes} phút'),
                       if (currentRecipe.lastUsed != null)
@@ -130,9 +164,9 @@ class RecipeDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   const Text(
-                    'Ingredients',
+                    'Nguyên liệu',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 19,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
@@ -171,7 +205,7 @@ class RecipeDetailScreen extends StatelessWidget {
                     ),
                   const SizedBox(height: 24),
                   const Text(
-                    'Instructions',
+                    'Cách làm',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -213,7 +247,7 @@ class RecipeDetailScreen extends StatelessWidget {
                                 child: Text(
                                   text,
                                   style: const TextStyle(
-                                    fontSize: 14,
+                                    fontSize: 15,
                                     color: AppColors.textSecondary,
                                     height: 1.5,
                                   ),
@@ -229,6 +263,33 @@ class RecipeDetailScreen extends StatelessWidget {
             ),
           ),
         );
+      },
+    );
+  }
+
+  Widget _buildRecipeImage(Recipe recipe) {
+    return FutureBuilder<Uint8List?>(
+      future: AppImageCache.getMealRecipeImage(recipe.id),
+      builder: (context, snapshot) {
+        if (snapshot.hasData && snapshot.data != null) {
+          return Image.memory(
+            snapshot.data!,
+            height: 200,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (ctx, err, stack) => _buildPlaceholder(),
+          );
+        }
+        if (recipe.imageAsset != null) {
+          return Image.asset(
+            recipe.imageAsset!,
+            height: 200,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (ctx, err, stack) => _buildPlaceholder(),
+          );
+        }
+        return _buildPlaceholder();
       },
     );
   }
@@ -256,7 +317,7 @@ class RecipeDetailScreen extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
           color: isPrimary ? AppColors.primary : AppColors.textSecondary,
         ),

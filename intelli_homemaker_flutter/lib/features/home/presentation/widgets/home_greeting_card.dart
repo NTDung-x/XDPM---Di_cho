@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../shared/theme/app_theme.dart';
+import '../../../../shared/widgets/user_avatar.dart';
 
 class HomeGreetingCard extends StatelessWidget {
   const HomeGreetingCard({
@@ -37,10 +38,24 @@ class HomeGreetingCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.auto_awesome,
-                    color: Colors.white70,
-                    size: 20,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Icon(
+                        Icons.auto_awesome,
+                        color: Colors.white70,
+                        size: 20,
+                      ),
+                      UserAvatar(
+                        isCurrentUser: true,
+                        radius: 20,
+                        fallbackText: userName.isNotEmpty
+                            ? userName[0].toUpperCase()
+                            : 'U',
+                        backgroundColor: Colors.white.withValues(alpha: 0.2),
+                        foregroundColor: Colors.white,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(

@@ -7,7 +7,14 @@ class TaskForm extends StatefulWidget {
   final TaskItem? initialTask;
   final List<Assignee> availableAssignees;
   final VoidCallback onClose;
-  final Function(String name, String qty, String unit, DateTime due, Assignee assignee) onSave;
+  final Function(
+    String name,
+    String qty,
+    String unit,
+    DateTime due,
+    Assignee assignee,
+  )
+  onSave;
 
   const TaskForm({
     super.key,
@@ -33,11 +40,19 @@ class _TaskFormState extends State<TaskForm> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.initialTask?.name ?? '');
-    _qtyController = TextEditingController(text: widget.initialTask != null ? widget.initialTask!.quantity.toString() : '1');
+    _nameController = TextEditingController(
+      text: widget.initialTask?.name ?? '',
+    );
+    _qtyController = TextEditingController(
+      text: widget.initialTask != null
+          ? widget.initialTask!.quantity.toString()
+          : '1',
+    );
     _selectedUnit = widget.initialTask?.unit ?? 'pcs';
-    _selectedDate = widget.initialTask?.dueDate ?? DateTime.now().add(const Duration(days: 1));
-    
+    _selectedDate =
+        widget.initialTask?.dueDate ??
+        DateTime.now().add(const Duration(days: 1));
+
     // Gán Assignee ban đầu, nếu không có thì lấy người đầu tiên trong list
     if (widget.initialTask != null) {
       _selectedAssignee = widget.availableAssignees.firstWhere(
@@ -90,32 +105,50 @@ class _TaskFormState extends State<TaskForm> {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
 
       child: SingleChildScrollView(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             Center(
               child: Container(
-                width: 40, height: 4,
-                decoration: BoxDecoration(color: AppColors.outline, borderRadius: BorderRadius.circular(2)),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.outline,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(isUpdate ? 'Update Task' : 'Add Task', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                Text(
+                  isUpdate ? 'Update Task' : 'Add Task',
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
                 IconButton(
                   onPressed: widget.onClose,
                   icon: const Icon(Icons.close, size: 20),
-                  style: IconButton.styleFrom(backgroundColor: AppColors.surfaceVariant),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.surfaceVariant,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 20),
-            
-            const Text('Item name', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+
+            const Text(
+              'Item name',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            ),
             const SizedBox(height: 8),
             TextFormField(
               controller: _nameController,
@@ -123,7 +156,7 @@ class _TaskFormState extends State<TaskForm> {
               decoration: const InputDecoration(hintText: 'e.g. Greek yogurt'),
             ),
             const SizedBox(height: 16),
-            
+
             Row(
               children: [
                 Expanded(
@@ -131,9 +164,18 @@ class _TaskFormState extends State<TaskForm> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Quantity', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                      const Text(
+                        'Quantity',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                       const SizedBox(height: 8),
-                      TextFormField(controller: _qtyController, keyboardType: TextInputType.number),
+                      TextFormField(
+                        controller: _qtyController,
+                        keyboardType: TextInputType.number,
+                      ),
                     ],
                   ),
                 ),
@@ -143,12 +185,24 @@ class _TaskFormState extends State<TaskForm> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Unit', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                      const Text(
+                        'Unit',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<String>(
                         value: _selectedUnit,
-                        items: _units.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-                        onChanged: (val) { if (val != null) setState(() => _selectedUnit = val); },
+                        items: _units
+                            .map(
+                              (e) => DropdownMenuItem(value: e, child: Text(e)),
+                            )
+                            .toList(),
+                        onChanged: (val) {
+                          if (val != null) setState(() => _selectedUnit = val);
+                        },
                       ),
                     ],
                   ),
@@ -156,8 +210,11 @@ class _TaskFormState extends State<TaskForm> {
               ],
             ),
             const SizedBox(height: 16),
-            
-            const Text('Due date', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+
+            const Text(
+              'Due date',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            ),
             const SizedBox(height: 8),
             TextFormField(
               key: ValueKey(_formattedDate),
@@ -165,29 +222,40 @@ class _TaskFormState extends State<TaskForm> {
               readOnly: true,
               onTap: _pickDate,
               decoration: const InputDecoration(
-                suffixIcon: Icon(Icons.calendar_today_outlined, size: 20, color: AppColors.textPrimary),
+                suffixIcon: Icon(
+                  Icons.calendar_today_outlined,
+                  size: 20,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(height: 16),
 
-            const Text('Assignee', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            const Text(
+              'Assignee',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            ),
             const SizedBox(height: 8),
             AssigneeDropdown(
               selectedAssignee: _selectedAssignee,
               assignees: widget.availableAssignees,
-              onChanged: (val) { if (val != null) setState(() => _selectedAssignee = val); },
+              onChanged: (val) {
+                if (val != null) setState(() => _selectedAssignee = val);
+              },
             ),
             const SizedBox(height: 24),
-            
+
             ElevatedButton(
               onPressed: () {
-                if (_nameController.text.trim().isEmpty || _selectedAssignee == null) return;
+                if (_nameController.text.trim().isEmpty ||
+                    _selectedAssignee == null)
+                  return;
                 widget.onSave(
-                  _nameController.text.trim(), 
-                  _qtyController.text.trim(), 
-                  _selectedUnit, 
-                  _selectedDate, 
-                  _selectedAssignee!
+                  _nameController.text.trim(),
+                  _qtyController.text.trim(),
+                  _selectedUnit,
+                  _selectedDate,
+                  _selectedAssignee!,
                 );
               },
               child: Text(isUpdate ? 'Save changes' : 'Add task'),
