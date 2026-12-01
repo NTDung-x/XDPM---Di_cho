@@ -349,6 +349,12 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnDefault: 'random_v7',
         ),
         _isp.ColumnDefinition(
+          name: 'scheduledNotifyInstanceId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
           name: 'name',
           columnType: _isp.ColumnType.text,
           isNullable: true,
@@ -404,6 +410,16 @@ class Protocol extends _is.DatabaseSerializationManager {
       foreignKeys: [
         _isp.ForeignKeyDefinition(
           constraintName: 'family_task_fk_0',
+          columns: ['scheduledNotifyInstanceId'],
+          referenceTable: 'scheduled_notify_instance',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'family_task_fk_1',
           columns: ['familyGroupId'],
           referenceTable: 'family_group',
           referenceTableSchema: 'public',
@@ -413,7 +429,7 @@ class Protocol extends _is.DatabaseSerializationManager {
           matchType: null,
         ),
         _isp.ForeignKeyDefinition(
-          constraintName: 'family_task_fk_1',
+          constraintName: 'family_task_fk_2',
           columns: ['assignedToId'],
           referenceTable: 'app_user',
           referenceTableSchema: 'public',
@@ -423,7 +439,7 @@ class Protocol extends _is.DatabaseSerializationManager {
           matchType: null,
         ),
         _isp.ForeignKeyDefinition(
-          constraintName: 'family_task_fk_2',
+          constraintName: 'family_task_fk_3',
           columns: ['createById'],
           referenceTable: 'app_user',
           referenceTableSchema: 'public',
