@@ -85,5 +85,19 @@ void main() {
         throwsA(isA<NotFoundException>()),
       );
     });
+
+    test(
+      'when admin omits baseUnitId then creates self-referenced base unit',
+      () async {
+        final boss = await admin();
+        final created = await endpoints.measuringUnitAdmin.create(
+          boss.session,
+          'phần',
+        );
+        expect(created.id, isNotNull);
+        expect(created.baseUnitId, equals(created.id));
+        expect(created.scaleFactor, equals(1));
+      },
+    );
   });
 }

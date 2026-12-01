@@ -5,6 +5,7 @@ import '../domain/family_member_draft.dart';
 import '../domain/profile.dart';
 import '../domain/recipe.dart';
 import '../domain/recipe_draft.dart';
+import '../domain/recipe_ingredient.dart';
 import 'meal_recipe_repository.dart';
 import 'settings_repository.dart';
 
@@ -134,8 +135,24 @@ class ServerpodSettingsRepository implements SettingsRepository {
             mealType: 'Món chính',
             ingredients: r.ingredients
                 .map(
-                  (i) =>
-                      '${i.quantity} ${i.measuringUnit?.name ?? ""} ${i.foodItem?.name ?? ""}',
+                  (i) => RecipeIngredient(
+                    foodItemId: i.foodItem?.id?.uuid,
+                    name: i.foodItem?.name ?? 'Nguyên liệu',
+                    quantity: i.quantity,
+                    measuringUnitId: i.measuringUnit?.id?.uuid,
+                    unitName: i.measuringUnit?.name,
+                  ).displayLabel,
+                )
+                .toList(),
+            structuredIngredients: r.ingredients
+                .map(
+                  (i) => RecipeIngredient(
+                    foodItemId: i.foodItem?.id?.uuid,
+                    name: i.foodItem?.name ?? 'Nguyên liệu',
+                    quantity: i.quantity,
+                    measuringUnitId: i.measuringUnit?.id?.uuid,
+                    unitName: i.measuringUnit?.name,
+                  ),
                 )
                 .toList(),
             instructions: r.step.map((s) => s.description ?? '').toList(),
@@ -155,8 +172,24 @@ class ServerpodSettingsRepository implements SettingsRepository {
       mealType: 'Món chính',
       ingredients: r.ingredients
           .map(
-            (i) =>
-                '${i.quantity} ${i.measuringUnit?.name ?? ""} ${i.foodItem?.name ?? ""}',
+            (i) => RecipeIngredient(
+              foodItemId: i.foodItem?.id?.uuid,
+              name: i.foodItem?.name ?? 'Nguyên liệu',
+              quantity: i.quantity,
+              measuringUnitId: i.measuringUnit?.id?.uuid,
+              unitName: i.measuringUnit?.name,
+            ).displayLabel,
+          )
+          .toList(),
+      structuredIngredients: r.ingredients
+          .map(
+            (i) => RecipeIngredient(
+              foodItemId: i.foodItem?.id?.uuid,
+              name: i.foodItem?.name ?? 'Nguyên liệu',
+              quantity: i.quantity,
+              measuringUnitId: i.measuringUnit?.id?.uuid,
+              unitName: i.measuringUnit?.name,
+            ),
           )
           .toList(),
       instructions: r.step.map((s) => s.description ?? '').toList(),

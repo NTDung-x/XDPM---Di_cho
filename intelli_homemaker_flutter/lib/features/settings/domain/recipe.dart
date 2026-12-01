@@ -1,3 +1,5 @@
+import 'recipe_ingredient.dart';
+
 class Recipe {
   const Recipe({
     required this.id,
@@ -11,6 +13,7 @@ class Recipe {
     this.familyGroupId,
     this.isPublic = false,
     this.ingredients = const [],
+    this.structuredIngredients = const [],
     this.instructions = const [],
   });
 
@@ -25,6 +28,7 @@ class Recipe {
   final String? familyGroupId;
   final bool isPublic;
   final List<String> ingredients;
+  final List<RecipeIngredient> structuredIngredients;
   final List<String> instructions;
 
   Recipe copyWith({
@@ -40,6 +44,7 @@ class Recipe {
     bool clearFamilyGroupId = false,
     bool? isPublic,
     List<String>? ingredients,
+    List<RecipeIngredient>? structuredIngredients,
     List<String>? instructions,
   }) {
     return Recipe(
@@ -56,6 +61,8 @@ class Recipe {
           : (familyGroupId ?? this.familyGroupId),
       isPublic: isPublic ?? this.isPublic,
       ingredients: ingredients ?? this.ingredients,
+      structuredIngredients:
+          structuredIngredients ?? this.structuredIngredients,
       instructions: instructions ?? this.instructions,
     );
   }

@@ -26,6 +26,8 @@ class RecipeDetailScreen extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (bottomSheetContext) => RecipeForm(
         initialRecipe: currentRecipe,
+        loadIngredientOptions: recipesController.loadIngredientOptions,
+        requireCatalogSelection: recipesController.isUsingServerpod,
         onClose: () => Navigator.pop(bottomSheetContext),
         onSave: (draft) async {
           final updated = currentRecipe.copyWith(
@@ -34,6 +36,7 @@ class RecipeDetailScreen extends StatelessWidget {
             prepTimeMinutes: draft.prepTimeMinutes,
             servings: draft.servings,
             ingredients: draft.ingredients,
+            structuredIngredients: draft.structuredIngredients,
             instructions: draft.instructions,
             lastUsed: draft.lastUsed,
             familyGroupId: draft.shareWithFamily

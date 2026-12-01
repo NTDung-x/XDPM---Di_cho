@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intelli_homemaker_flutter/features/fridge/data/mock_food_catalog_repository.dart';
 import 'package:intelli_homemaker_flutter/features/settings/application/recipes_controller.dart';
 import 'package:intelli_homemaker_flutter/features/settings/data/meal_recipe_repository.dart';
 import 'package:intelli_homemaker_flutter/features/settings/data/mock_meal_recipe_repository.dart';
@@ -7,6 +8,7 @@ import 'package:intelli_homemaker_flutter/features/settings/data/mock_settings_r
 import 'package:intelli_homemaker_flutter/features/settings/data/serverpod_meal_recipe_repository.dart';
 import 'package:intelli_homemaker_flutter/features/settings/domain/recipe.dart';
 import 'package:intelli_homemaker_flutter/features/settings/domain/recipe_draft.dart';
+import 'package:intelli_homemaker_flutter/features/settings/domain/recipe_ingredient.dart';
 
 class RecordingMealRecipeRepository extends MockMealRecipeRepository {
   String? lastFamilyId;
@@ -394,6 +396,54 @@ void main() {
           throwsA(isA<RecipeImageSyncException>()),
         );
 
+        ctrl.dispose();
+      },
+    );
+
+    test(
+      'RecipeIngredient formats/parses decimal quantity and syncs RecipeDraft.normalized()',
+      () {
+        expect(RecipeIngredient.parseQuantity('1,5'), 1.5);
+        expect(RecipeIngredient.parseQuantity('0'), isNull);
+
+        const ing = RecipeIngredient(
+          foodItemId: 'food_1',
+          name: 'Trứng gà',
+          quantity: 2.0,
+          unitName: 'quả',
+        );
+        expect(ing.displayLabel, '2 quả Trứng gà');
+
+        const decIng = RecipeIngredient(
+          foodItemId: 'food_2',
+          name: 'Thịt bò',
+          quantity: 0.5,
+          unitName: 'kg',
+        );
+        expect(decIng.displayLabel, '0.5 kg Thịt bò');
+
+        final normalized = const RecipeDraft(
+          name: 'Trứng hấp thịt',
+          mealType: 'Bữa tối',
+          structuredIngredients: [ing, decIng],
+        ).normalized();
+
+        expect(normalized.structuredIngredients.length, 2);
+        expect(normalized.ingredients, ['2 quả Trứng gà', '0.5 kg Thịt bò']);
+      },
+    );
+
+    test(
+      'RecipesController.loadIngredientOptions loads catalog foods and measuring units',
+      () async {
+        final ctrl = RecipesController(
+          repository: settingsRepo,
+          mealRecipeRepository: mealRecipeRepo,
+          foodCatalogRepository: MockFoodCatalogRepository(),
+        );
+        final options = await ctrl.loadIngredientOptions();
+        expect(options.foods, isNotEmpty);
+        expect(options.units, isNotEmpty);
         ctrl.dispose();
       },
     );

@@ -3,6 +3,8 @@ import 'package:intelli_homemaker_client/intelli_homemaker_client.dart';
 
 import '../../../client.dart';
 import '../../../shared/utils/app_image_cache.dart';
+import '../../fridge/data/food_catalog_repository.dart';
+import '../../fridge/domain/food_catalog_item.dart';
 import '../data/meal_recipe_repository.dart';
 import '../data/settings_repository.dart';
 import '../domain/recipe.dart';
@@ -23,6 +25,7 @@ class RecipesController extends ChangeNotifier {
   RecipesController({
     required this.repository,
     this.mealRecipeRepository,
+    this.foodCatalogRepository,
     this.activeFamilyIdProvider,
     Future<void> Function(String recipeId, Uint8List bytes)? uploadRecipeImage,
     Future<void> Function(String recipeId)? deleteRecipeImage,
@@ -31,6 +34,7 @@ class RecipesController extends ChangeNotifier {
 
   final SettingsRepository repository;
   final MealRecipeRepository? mealRecipeRepository;
+  final FoodCatalogRepository? foodCatalogRepository;
   final String? Function()? activeFamilyIdProvider;
   final Future<void> Function(String recipeId, Uint8List bytes)?
   _uploadRecipeImage;
@@ -106,6 +110,42 @@ class RecipesController extends ChangeNotifier {
   }
 
   Future<void> retry() => load();
+
+  static const List<String> _fallbackUnits = [
+    'phần',
+    'kg',
+    'g',
+    'quả',
+    'hộp',
+    'chai',
+    'bó',
+    'lít',
+  ];
+
+  /// Tải danh sách thực phẩm trong danh mục và đơn vị đo phục vụ form tạo/sửa công thức.
+  Future<({List<FoodCatalogItem> foods, List<String> units})>
+  loadIngredientOptions() async {
+    if (foodCatalogRepository == null) {
+      return (foods: const <FoodCatalogItem>[], units: _fallbackUnits);
+    }
+    try {
+      final results = await Future.wait([
+        foodCatalogRepository!.searchCatalog(),
+        foodCatalogRepository!.listMeasuringUnits(),
+      ]);
+      final foods = results[0] as List<FoodCatalogItem>;
+      final units = (results[1] as List<String>)
+          .map((u) => u.trim())
+          .where((u) => u.isNotEmpty)
+          .toList();
+      return (
+        foods: foods,
+        units: units.isNotEmpty ? units : _fallbackUnits,
+      );
+    } catch (_) {
+      return (foods: const <FoodCatalogItem>[], units: _fallbackUnits);
+    }
+  }
 
   Future<void> selectRecipe(String recipeId) async {
     _isLoading = true;
