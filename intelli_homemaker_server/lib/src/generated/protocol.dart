@@ -23,6 +23,8 @@ import 'package:intelli_homemaker_server/src/generated/family_task.dart'
     as _in30pp4x;
 import 'package:intelli_homemaker_server/src/generated/food_item.dart'
     as _i75wpk44;
+import 'package:intelli_homemaker_server/src/generated/fridge_food_monthly_stat.dart'
+    as _ik8tle4g;
 import 'package:intelli_homemaker_server/src/generated/fridge_Item.dart'
     as _iopgzxz2;
 import 'package:intelli_homemaker_server/src/generated/meal_plan_entry.dart'
@@ -45,7 +47,10 @@ import 'family_group_app_user.dart' as _iivfykzx;
 import 'family_task.dart' as _iqf3em2w;
 import 'food_item.dart' as _iqti4kgg;
 import 'food_item_instance.dart' as _intjia2q;
+import 'fridge_food_monthly_stat.dart' as _i9t4qv5h;
 import 'fridge_Item.dart' as _i9vgydk0;
+import 'fridge_stat_entry.dart' as _ien4nokt;
+import 'fridge_transaction.dart' as _ix7hnkha;
 import 'meal_plan_entry.dart' as _iecttyo8;
 import 'meal_recipe.dart' as _i4hta2am;
 import 'meal_recipe_bookmark.dart' as _ijuwyk0r;
@@ -61,6 +66,9 @@ export 'family_task.dart';
 export 'food_item.dart';
 export 'food_item_instance.dart';
 export 'fridge_Item.dart';
+export 'fridge_food_monthly_stat.dart';
+export 'fridge_stat_entry.dart';
+export 'fridge_transaction.dart';
 export 'meal_plan_entry.dart';
 export 'meal_recipe.dart';
 export 'meal_recipe_bookmark.dart';
@@ -554,6 +562,86 @@ class Protocol extends _is.DatabaseSerializationManager {
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'fridge_transaction',
+      dartName: 'FridgeTransaction',
+      schema: 'public',
+      module: 'intelli_homemaker',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'familyId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'foodItemId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'measuringUnitId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'quantityChange',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'fridge_transaction_fk_0',
+          columns: ['familyId'],
+          referenceTable: 'family_group',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'fridge_transaction_fk_1',
+          columns: ['foodItemId'],
+          referenceTable: 'food_item',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'fridge_transaction_fk_2',
+          columns: ['measuringUnitId'],
+          referenceTable: 'measuring_unit',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.noAction,
+          matchType: null,
+        ),
+      ],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'meal_plan_entry',
       dartName: 'MealPlanEntry',
       schema: 'public',
@@ -987,6 +1075,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _i9vgydk0.FridgeItem) {
       return _i9vgydk0.FridgeItem.fromJson(data) as T;
     }
+    if (t == _i9t4qv5h.FridgeFoodMonthlyStat) {
+      return _i9t4qv5h.FridgeFoodMonthlyStat.fromJson(data) as T;
+    }
+    if (t == _ien4nokt.FridgeStatEntry) {
+      return _ien4nokt.FridgeStatEntry.fromJson(data) as T;
+    }
+    if (t == _ix7hnkha.FridgeTransaction) {
+      return _ix7hnkha.FridgeTransaction.fromJson(data) as T;
+    }
     if (t == _iecttyo8.MealPlanEntry) {
       return _iecttyo8.MealPlanEntry.fromJson(data) as T;
     }
@@ -1035,6 +1132,20 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<_i9vgydk0.FridgeItem?>()) {
       return (data != null ? _i9vgydk0.FridgeItem.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_i9t4qv5h.FridgeFoodMonthlyStat?>()) {
+      return (data != null
+              ? _i9t4qv5h.FridgeFoodMonthlyStat.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_ien4nokt.FridgeStatEntry?>()) {
+      return (data != null ? _ien4nokt.FridgeStatEntry.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_ix7hnkha.FridgeTransaction?>()) {
+      return (data != null ? _ix7hnkha.FridgeTransaction.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_iecttyo8.MealPlanEntry?>()) {
       return (data != null ? _iecttyo8.MealPlanEntry.fromJson(data) : null)
           as T;
@@ -1063,6 +1174,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_intjia2q.FoodItemInstance>) {
       return (data as List)
               .map((e) => deserialize<_intjia2q.FoodItemInstance>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ien4nokt.FridgeStatEntry>) {
+      return (data as List)
+              .map((e) => deserialize<_ien4nokt.FridgeStatEntry>(e))
               .toList()
           as T;
     }
@@ -1107,6 +1224,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<_iopgzxz2.FridgeItem>) {
       return (data as List)
               .map((e) => deserialize<_iopgzxz2.FridgeItem>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ik8tle4g.FridgeFoodMonthlyStat>) {
+      return (data as List)
+              .map((e) => deserialize<_ik8tle4g.FridgeFoodMonthlyStat>(e))
               .toList()
           as T;
     }
@@ -1169,6 +1292,9 @@ class Protocol extends _is.DatabaseSerializationManager {
       _iqti4kgg.FoodItem => 'FoodItem',
       _intjia2q.FoodItemInstance => 'FoodItemInstance',
       _i9vgydk0.FridgeItem => 'FridgeItem',
+      _i9t4qv5h.FridgeFoodMonthlyStat => 'FridgeFoodMonthlyStat',
+      _ien4nokt.FridgeStatEntry => 'FridgeStatEntry',
+      _ix7hnkha.FridgeTransaction => 'FridgeTransaction',
       _iecttyo8.MealPlanEntry => 'MealPlanEntry',
       _i4hta2am.MealRecipe => 'MealRecipe',
       _ijuwyk0r.MealRecipeBookmark => 'MealRecipeBookmark',
@@ -1210,6 +1336,12 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'FoodItemInstance';
       case _i9vgydk0.FridgeItem():
         return 'FridgeItem';
+      case _i9t4qv5h.FridgeFoodMonthlyStat():
+        return 'FridgeFoodMonthlyStat';
+      case _ien4nokt.FridgeStatEntry():
+        return 'FridgeStatEntry';
+      case _ix7hnkha.FridgeTransaction():
+        return 'FridgeTransaction';
       case _iecttyo8.MealPlanEntry():
         return 'MealPlanEntry';
       case _i4hta2am.MealRecipe():
@@ -1274,6 +1406,15 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'FridgeItem') {
       return deserialize<_i9vgydk0.FridgeItem>(data['data']);
+    }
+    if (dataClassName == 'FridgeFoodMonthlyStat') {
+      return deserialize<_i9t4qv5h.FridgeFoodMonthlyStat>(data['data']);
+    }
+    if (dataClassName == 'FridgeStatEntry') {
+      return deserialize<_ien4nokt.FridgeStatEntry>(data['data']);
+    }
+    if (dataClassName == 'FridgeTransaction') {
+      return deserialize<_ix7hnkha.FridgeTransaction>(data['data']);
     }
     if (dataClassName == 'MealPlanEntry') {
       return deserialize<_iecttyo8.MealPlanEntry>(data['data']);
@@ -1350,6 +1491,8 @@ class Protocol extends _is.DatabaseSerializationManager {
         return _iqti4kgg.FoodItem.t;
       case _i9vgydk0.FridgeItem:
         return _i9vgydk0.FridgeItem.t;
+      case _ix7hnkha.FridgeTransaction:
+        return _ix7hnkha.FridgeTransaction.t;
       case _iecttyo8.MealPlanEntry:
         return _iecttyo8.MealPlanEntry.t;
       case _i4hta2am.MealRecipe:

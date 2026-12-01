@@ -16,6 +16,7 @@ import 'family_members_screen.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../../stats/presentation/stats_screen.dart';
 
 class FamilyScreen extends StatelessWidget {
   const FamilyScreen({
@@ -258,6 +259,18 @@ class FamilyScreen extends StatelessWidget {
                   onTap: () => _openPage(
                     context,
                     MealPlanScreen(controller: mealPlanController),
+                  ),
+                ),
+                _FamilyFeatureGridCard(
+                  icon: Icons.bar_chart_rounded,
+                  title: 'Thống kê',
+                  subtitle: 'Mua sắm & tiêu thụ',
+                  onTap: () => _openPage(
+                    context,
+                    StatsScreen(
+                      familySpacesController: familySpacesController,
+                      fridgeController: fridgeController,
+                    ),
                   ),
                 ),
               ],

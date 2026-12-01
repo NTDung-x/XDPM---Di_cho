@@ -27,6 +27,8 @@ import 'package:intelli_homemaker_client/src/protocol/family_task.dart'
     as _ijd0lc37;
 import 'package:intelli_homemaker_client/src/protocol/food_item.dart'
     as _ixm5jmpo;
+import 'package:intelli_homemaker_client/src/protocol/fridge_food_monthly_stat.dart'
+    as _i6zhq424;
 import 'package:intelli_homemaker_client/src/protocol/fridge_Item.dart'
     as _ifbb5uaf;
 import 'package:intelli_homemaker_client/src/protocol/meal_plan_entry.dart'
@@ -494,6 +496,30 @@ class EndpointFridgeItem extends _isc.EndpointRef {
         'delete',
         {'id': id},
       );
+}
+
+/// API thống kê mua sắm và tiêu thụ thực phẩm theo tháng của nhóm gia đình.
+/// {@category Endpoint}
+class EndpointFridgeStats extends _isc.EndpointRef {
+  EndpointFridgeStats(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'fridgeStats';
+
+  /// Lấy báo cáo thống kê thực phẩm của gia đình [familyGroupId] trong [year]/[month].
+  _ida.Future<List<_i6zhq424.FridgeFoodMonthlyStat>> getMonthlyStats(
+    _isc.UuidValue familyGroupId, {
+    required int year,
+    required int month,
+  }) => caller.callServerEndpoint<List<_i6zhq424.FridgeFoodMonthlyStat>>(
+    'fridgeStats',
+    'getMonthlyStats',
+    {
+      'familyGroupId': familyGroupId,
+      'year': year,
+      'month': month,
+    },
+  );
 }
 
 /// API xử lý ảnh (lưu trong storage `datacloud`).
@@ -1292,6 +1318,7 @@ class Client extends _isc.ServerpodClientShared {
     familyGroup = EndpointFamilyGroup(this);
     familyTask = EndpointFamilyTask(this);
     fridgeItem = EndpointFridgeItem(this);
+    fridgeStats = EndpointFridgeStats(this);
     image = EndpointImage(this);
     mealPlanEntry = EndpointMealPlanEntry(this);
     mealRecipe = EndpointMealRecipe(this);
@@ -1315,6 +1342,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointFamilyTask familyTask;
 
   late final EndpointFridgeItem fridgeItem;
+
+  late final EndpointFridgeStats fridgeStats;
 
   late final EndpointImage image;
 
@@ -1347,6 +1376,7 @@ class Client extends _isc.ServerpodClientShared {
     'familyGroup': familyGroup,
     'familyTask': familyTask,
     'fridgeItem': fridgeItem,
+    'fridgeStats': fridgeStats,
     'image': image,
     'mealPlanEntry': mealPlanEntry,
     'mealRecipe': mealRecipe,
