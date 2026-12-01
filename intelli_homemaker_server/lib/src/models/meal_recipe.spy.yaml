@@ -13,6 +13,7 @@ fields:
   ingredients: List<FoodItemInstance>
   step: List<MealRecipeStep>
   createdAt: DateTime?, defaultPersist=now
+  
   creatorName: String?, !persist
 
 indexes:

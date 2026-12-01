@@ -30,6 +30,8 @@ fridgeItem:
   - create:
   - update:
   - delete:
+fridgeStats:
+  - getMonthlyStats:
 image:
   - createFoodItemImage:
   - deleteFoodItemImage:

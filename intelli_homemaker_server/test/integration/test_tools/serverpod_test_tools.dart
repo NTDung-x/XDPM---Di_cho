@@ -28,6 +28,8 @@ import 'package:intelli_homemaker_server/src/generated/family_task.dart'
     as _in30pp4x;
 import 'package:intelli_homemaker_server/src/generated/food_item.dart'
     as _i75wpk44;
+import 'package:intelli_homemaker_server/src/generated/fridge_food_monthly_stat.dart'
+    as _ik8tle4g;
 import 'package:intelli_homemaker_server/src/generated/fridge_Item.dart'
     as _iopgzxz2;
 import 'package:intelli_homemaker_server/src/generated/meal_plan_entry.dart'
@@ -178,6 +180,8 @@ class TestEndpoints {
 
   late final _FridgeItemEndpoint fridgeItem;
 
+  late final _FridgeStatsEndpoint fridgeStats;
+
   late final _ImageEndpoint image;
 
   late final _MealPlanEntryEndpoint mealPlanEntry;
@@ -225,6 +229,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     fridgeItem = _FridgeItemEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    fridgeStats = _FridgeStatsEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1199,6 +1207,54 @@ class _FridgeItemEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _FridgeStatsEndpoint {
+  _FridgeStatsEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_ik8tle4g.FridgeFoodMonthlyStat>> getMonthlyStats(
+    _ist.TestSessionBuilder sessionBuilder,
+    _is.UuidValue familyGroupId, {
+    required int year,
+    required int month,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'fridgeStats',
+            method: 'getMonthlyStats',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'fridgeStats',
+          methodName: 'getMonthlyStats',
+          parameters: _ist.testObjectToJson({
+            'familyGroupId': familyGroupId,
+            'year': year,
+            'month': month,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_ik8tle4g.FridgeFoodMonthlyStat>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

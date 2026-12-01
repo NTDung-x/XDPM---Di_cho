@@ -62,6 +62,14 @@ class FridgeItemEndpoint extends Endpoint {
 
     final created = await _fridgeItems.create(session, item);
 
+    await _logTransaction(
+      session,
+      familyId: created.familyId,
+      foodItemId: created.foodItemId,
+      measuringUnitId: created.measuringUnitId,
+      quantityChange: created.quantity ?? 0,
+    );
+
     if (created.expiry != null) {
       final food = await FoodItem.db.findById(session, created.foodItemId);
       final foodName = food?.name ?? 'Thực phẩm';
@@ -109,6 +117,35 @@ class FridgeItemEndpoint extends Endpoint {
 
     await _requireMembership(session, existing.familyId, currentUser.id!);
     final updated = await _fridgeItems.update(session, item);
+
+    final oldQty = existing.quantity ?? 0;
+    final newQty = updated.quantity ?? 0;
+
+    if (existing.foodItemId == updated.foodItemId &&
+        existing.measuringUnitId == updated.measuringUnitId) {
+      await _logTransaction(
+        session,
+        familyId: updated.familyId,
+        foodItemId: updated.foodItemId,
+        measuringUnitId: updated.measuringUnitId,
+        quantityChange: newQty - oldQty,
+      );
+    } else {
+      await _logTransaction(
+        session,
+        familyId: existing.familyId,
+        foodItemId: existing.foodItemId,
+        measuringUnitId: existing.measuringUnitId,
+        quantityChange: -oldQty,
+      );
+      await _logTransaction(
+        session,
+        familyId: updated.familyId,
+        foodItemId: updated.foodItemId,
+        measuringUnitId: updated.measuringUnitId,
+        quantityChange: newQty,
+      );
+    }
 
     if (existing.expiry != updated.expiry) {
       final food = await FoodItem.db.findById(session, existing.foodItemId);
@@ -167,6 +204,14 @@ class FridgeItemEndpoint extends Endpoint {
       );
     }
 
+    await _logTransaction(
+      session,
+      familyId: existing.familyId,
+      foodItemId: existing.foodItemId,
+      measuringUnitId: existing.measuringUnitId,
+      quantityChange: -(existing.quantity ?? 0),
+    );
+
     return _fridgeItems.delete(session, id);
   }
 
@@ -216,5 +261,25 @@ class FridgeItemEndpoint extends Endpoint {
         'Bạn không phải là thành viên của nhóm gia đình này.',
       );
     }
+  }
+
+  Future<void> _logTransaction(
+    Session session, {
+    required UuidValue familyId,
+    required UuidValue foodItemId,
+    required UuidValue measuringUnitId,
+    required double quantityChange,
+  }) async {
+    if (quantityChange.abs() < 1e-9) return;
+    await FridgeTransaction.db.insertRow(
+      session,
+      FridgeTransaction(
+        familyId: familyId,
+        foodItemId: foodItemId,
+        measuringUnitId: measuringUnitId,
+        quantityChange: quantityChange,
+        createdAt: DateTime.now(),
+      ),
+    );
   }
 }

@@ -29,6 +29,7 @@ import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/family_group_endpoint.dart' as _is7fgvcm;
 import '../endpoints/family_task_endpoint.dart' as _iac57e8u;
 import '../endpoints/fridge_item_endpoint.dart' as _id6k2vj4;
+import '../endpoints/fridge_stats_endpoint.dart' as _ivbwkp4f;
 import '../endpoints/image_endpoint.dart' as _iu0td00j;
 import '../endpoints/meal_plan_entry_endpoint.dart' as _i9wzaosp;
 import '../endpoints/meal_recipe_endpoint.dart' as _iw8wqjnk;
@@ -73,6 +74,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'fridgeItem',
+          null,
+        ),
+      'fridgeStats': _ivbwkp4f.FridgeStatsEndpoint()
+        ..initialize(
+          server,
+          'fridgeStats',
           null,
         ),
       'image': _iu0td00j.ImageEndpoint()
@@ -755,6 +762,44 @@ class Endpoints extends _is.EndpointDispatch {
                       .delete(
                         session,
                         params['id'],
+                      ),
+        ),
+      },
+    );
+    connectors['fridgeStats'] = _is.EndpointConnector(
+      name: 'fridgeStats',
+      endpoint: endpoints['fridgeStats']!,
+      methodConnectors: {
+        'getMonthlyStats': _is.MethodConnector(
+          name: 'getMonthlyStats',
+          params: {
+            'familyGroupId': _is.ParameterDescription(
+              name: 'familyGroupId',
+              type: _is.getType<_is.UuidValue>(),
+              nullable: false,
+            ),
+            'year': _is.ParameterDescription(
+              name: 'year',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'month': _is.ParameterDescription(
+              name: 'month',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['fridgeStats'] as _ivbwkp4f.FridgeStatsEndpoint)
+                      .getMonthlyStats(
+                        session,
+                        params['familyGroupId'],
+                        year: params['year'],
+                        month: params['month'],
                       ),
         ),
       },
